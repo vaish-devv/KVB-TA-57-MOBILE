@@ -3,7 +3,6 @@ import {
   StyleSheet,
   Text,
   View,
-  ActivityIndicator,
   TouchableOpacity,
   Platform,
 } from "react-native";
@@ -176,17 +175,6 @@ const TravelApproverSummaryScreen = ({ navigation }) => {
     const status = statusOptions.find((option) => option.value === value);
     return status ? status.label : "Select Status";
   };
-
-  if (isFetching && page === 1) {
-    return (
-      <View style={globalStyles.loadingContainer}>
-        <ActivityIndicator size="large" color={CustomColors.appThemeColor} />
-        <Text allowFontScaling={false} style={globalStyles.loadingText}>
-          Please wait...
-        </Text>
-      </View>
-    );
-  }
 
   return (
     <SafeAreaView style={globalStyles.container}>

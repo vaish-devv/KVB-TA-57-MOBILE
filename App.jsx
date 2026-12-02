@@ -5,9 +5,10 @@ import { useFonts } from "expo-font";
 import { Provider } from "react-redux";
 import { PersistGate } from "redux-persist/integration/react";
 import { PersistedStore, persistor } from "./src/redux/store/PersistedStore";
-import { Alert, Platform, BackHandler, Appearance } from "react-native";
+import { Alert, Platform, BackHandler, Appearance, View } from "react-native";
 import Navigator from "./src/navigator/Navigator";
 import SplashScreenAnimated from "./src/screens/user/SplashScreen";
+import GlobalLoadingOverlay from "./src/TaComponents/loaders/GlobalLoadingOverlay";
 // import {
 //   startForegroundLocationTracking,
 //   startBackgroundLocationTracking,
@@ -44,7 +45,12 @@ function AppContent() {
 
   if (!themeLoaded) return null; // or a small loader
 
-  return <Navigator />;
+  return (
+    <View style={{ flex: 1 }}>
+      <Navigator />
+      <GlobalLoadingOverlay />
+    </View>
+  );
 }
 export default function App() {
   const [showSplash, setShowSplash] = useState(true);

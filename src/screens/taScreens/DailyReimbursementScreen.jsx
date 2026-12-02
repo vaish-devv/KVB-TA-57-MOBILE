@@ -9,7 +9,6 @@ import {
   Platform,
   UIManager,
   TextInput,
-  ActivityIndicator,
   KeyboardAvoidingView,
   Animated,
   Alert,
@@ -1117,15 +1116,6 @@ const DailyReimbursementScreen = ({ route }) => {
 
     setHasUnsavedChanges(hasChanges || localAddedItems.length > 0);
   }, [editedItemData, localAddedItems, travelExpenseDetails]);
-
-  if (isLoading || isFetching) {
-    return (
-      <View style={globalStyles.loadingContainer}>
-        <ActivityIndicator size="large" color={CustomColors.appThemeColor} />
-        <Text allowFontScaling={false} style={globalStyles.loadingText}>Please wait...</Text>
-      </View>
-    );
-  }
 
   return (
     <KeyboardAvoidingView

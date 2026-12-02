@@ -2,7 +2,6 @@ import {
   StyleSheet,
   Text,
   View,
-  ActivityIndicator,
   TouchableOpacity,
   Platform,
 
@@ -253,15 +252,6 @@ const AdminSummaryScreen = ({ navigation }) => {
     const status = travelStatusOptions.find((option) => option.value === value);
     return status ? status.label : "Select Travel Status";
   };
-
-  if (isFetching && page === 1) {
-    return (
-      <View style={globalStyles.loadingContainer}>
-        <ActivityIndicator size="large" color={CustomColors.appThemeColor} />
-        <Text allowFontScaling={false} style={globalStyles.loadingText}>Please wait...</Text>
-      </View>
-    );
-  }
 
   return (
     <SafeAreaView style={globalStyles.container}>

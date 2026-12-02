@@ -747,16 +747,18 @@ export const apiSlice = createApi({
 
     onBehalfList: builder.query({
       query: (params_data = {}) => {
+        const branch = params_data.branch ?? params_data.branchId ?? 0;
+        const { branch: _branch, branchId: _branchId, ...queryParams } = params_data;
         const params = new URLSearchParams();
 
-        Object.entries(params_data).forEach(([key, value]) => {
+        Object.entries(queryParams).forEach(([key, value]) => {
           if (value !== undefined && value !== null) {
             params.append(key, String(value));
           }
         });
 
         return {
-          url: `${Environment.taServiceUrl}/taserv/onbehalf_emp_get?${params.toString()}`,
+          url: `${Environment.taServiceUrl}/taserv/onbehalf_emp_get/${branch}?${params.toString()}`,
           method: "GET",
         };
       },

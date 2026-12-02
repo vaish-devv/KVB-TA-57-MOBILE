@@ -26,6 +26,7 @@ import CustomActionSheetPicker from "../../TaComponents/pickers/ActionSheetPicke
 import { getCustomColors } from "../../styles/CustomColors";
 import * as styles from "../../styles/StyleSheet";
 import { moderateScale } from "../../globalstyles/Metrics";
+import { horizontalScale, verticalScale } from "../../styles/Metrics";
 
 /* ------------------------------------------------------------------ */
 /* Constants & helpers                                                 */
@@ -321,7 +322,7 @@ const AdvanceEditScreen = ({ route, navigation }) => {
   const [approvalFlowList, setApprovalFlowList] = useState([]);
 
   /* ---------------- API hooks ---------------- */
-  const [fetchAdvanceDetails, { isLoading: isDetailsLoading }] = useSafeLazy(
+  const [fetchAdvanceDetails] = useSafeLazy(
     "useLazyGetAdvanceEditDetailsQuery",
     {}
   );
@@ -1625,17 +1626,6 @@ const AdvanceEditScreen = ({ route, navigation }) => {
   };
 
   /* ---------------- render ---------------- */
-  if (isDetailsLoading) {
-    return (
-      <View style={[uiStyles.centered, { backgroundColor: CustomColors.appScreenColor }]}>
-        <ActivityIndicator size="large" color={CustomColors.appThemeColor} />
-        <Text allowFontScaling={false} style={[uiStyles.loadingText, { color: CustomColors.textDark }]}>
-          Loading Advance Request...
-        </Text>
-      </View>
-    );
-  }
-
   const inputColors = (disabled) => ({
     backgroundColor: disabled ? CustomColors.disableInput : CustomColors.inputBackground,
     color: disabled ? CustomColors.disableText : CustomColors.textDark,
@@ -1643,9 +1633,15 @@ const AdvanceEditScreen = ({ route, navigation }) => {
   });
 
   const cardStyle = [uiStyles.card, { backgroundColor: CustomColors.cardBackground, borderColor: CustomColors.borderColor }];
+  const cardHeaderStyle = [uiStyles.cardHeaderRow, { borderBottomColor: CustomColors.borderColor }];
 
   const InfoItem = ({ label, value }) => (
-    <View style={uiStyles.infoItem}>
+    <View
+      style={[
+        uiStyles.infoItem,
+        { backgroundColor: CustomColors.backgroundGray2, borderColor: CustomColors.borderColor },
+      ]}
+    >
       <Text style={[uiStyles.infoLabel, { color: CustomColors.textLight }]}>{label}</Text>
       <Text style={[uiStyles.infoValue, { color: CustomColors.textDark }]}>{value || "-"}</Text>
     </View>
@@ -1672,8 +1668,8 @@ const AdvanceEditScreen = ({ route, navigation }) => {
 
           {/* 1. Tour Information */}
           <View style={cardStyle}>
-            <View style={uiStyles.cardHeaderRow}>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <View style={cardHeaderStyle}>
+              <View style={uiStyles.cardHeaderLeft}>
                 <View style={[uiStyles.iconBadge, { backgroundColor: CustomColors.primaryLight }]}>
                   <Icon name="flight-takeoff" size={20} color={CustomColors.appThemeColor} />
                 </View>
@@ -1703,8 +1699,8 @@ const AdvanceEditScreen = ({ route, navigation }) => {
 
           {/* 2. Employee & Advance Details */}
           <View style={cardStyle}>
-            <View style={uiStyles.cardHeaderRow}>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <View style={cardHeaderStyle}>
+              <View style={uiStyles.cardHeaderLeft}>
                 <View style={[uiStyles.iconBadge, { backgroundColor: CustomColors.primaryLight }]}>
                   <Icon name="person" size={20} color={CustomColors.appThemeColor} />
                 </View>
@@ -1733,10 +1729,15 @@ const AdvanceEditScreen = ({ route, navigation }) => {
 
           {/* 3. Advance Breakdown */}
           <View style={cardStyle}>
-            <View style={uiStyles.cardHeaderRow}>
-              <Text allowFontScaling={false} style={[uiStyles.cardHeaderTitle, { color: CustomColors.textDark }]}>
-                Advance Details
-              </Text>
+            <View style={cardHeaderStyle}>
+              <View style={uiStyles.cardHeaderLeft}>
+                <View style={[uiStyles.iconBadge, { backgroundColor: CustomColors.primaryLight }]}>
+                  <Icon name="account-balance-wallet" size={18} color={CustomColors.appThemeColor} />
+                </View>
+                <Text allowFontScaling={false} style={[uiStyles.cardHeaderTitle, { color: CustomColors.textDark }]}>
+                  Advance Details
+                </Text>
+              </View>
               <View style={{ flexDirection: "row", gap: 8 }}>
                 <TouchableOpacity
                   style={[
@@ -1900,10 +1901,15 @@ const AdvanceEditScreen = ({ route, navigation }) => {
           {/* 4. File Upload  (Angular: show_approvediv) */}
           {showUploadSection && (
             <View style={cardStyle}>
-              <View style={uiStyles.cardHeaderRow}>
-                <Text allowFontScaling={false} style={[uiStyles.cardHeaderTitle, { color: CustomColors.textDark }]}>
-                  File Upload
-                </Text>
+              <View style={cardHeaderStyle}>
+                <View style={uiStyles.cardHeaderLeft}>
+                  <View style={[uiStyles.iconBadge, { backgroundColor: CustomColors.primaryLight }]}>
+                    <Icon name="attach-file" size={18} color={CustomColors.appThemeColor} />
+                  </View>
+                  <Text allowFontScaling={false} style={[uiStyles.cardHeaderTitle, { color: CustomColors.textDark }]}>
+                    File Upload
+                  </Text>
+                </View>
                 <TouchableOpacity
                   style={[
                     uiStyles.smallOutlineBtn,
@@ -2024,9 +2030,16 @@ const AdvanceEditScreen = ({ route, navigation }) => {
           {/* 5. To Approver  (Angular: applevel != 1) */}
           {!isChecker && (
             <View style={cardStyle}>
-              <Text allowFontScaling={false} style={[uiStyles.cardHeaderTitle, { color: CustomColors.textDark, marginBottom: 10 }]}>
-                To Approver
-              </Text>
+              <View style={cardHeaderStyle}>
+                <View style={uiStyles.cardHeaderLeft}>
+                  <View style={[uiStyles.iconBadge, { backgroundColor: CustomColors.primaryLight }]}>
+                    <Icon name="send" size={18} color={CustomColors.appThemeColor} />
+                  </View>
+                  <Text allowFontScaling={false} style={[uiStyles.cardHeaderTitle, { color: CustomColors.textDark }]}>
+                    To Approver
+                  </Text>
+                </View>
+              </View>
 
               <View style={uiStyles.formGroup}>
                 <Text style={[uiStyles.inputLabel, { color: CustomColors.textDark }]}>Branch *</Text>
@@ -2449,7 +2462,11 @@ const uiStyles = StyleSheet.create({
   safeArea: { flex: 1 },
   centered: { flex: 1, justifyContent: "center", alignItems: "center" },
   loadingText: { marginTop: 10, fontSize: moderateScale(14) },
-  scrollContent: { padding: 12, paddingBottom: 20 },
+  scrollContent: {
+    paddingHorizontal: horizontalScale(14),
+    paddingTop: verticalScale(10),
+    paddingBottom: verticalScale(90),
+  },
 
   warningBox: {
     flexDirection: "row",
@@ -2465,58 +2482,91 @@ const uiStyles = StyleSheet.create({
   warningText: { flex: 1, fontSize: moderateScale(12), color: "#721C24", fontWeight: "600" },
 
   card: {
-    borderRadius: 12,
-    padding: 14,
-    marginBottom: 12,
+    borderRadius: moderateScale(14),
+    padding: moderateScale(16),
+    marginBottom: verticalScale(14),
     borderWidth: 1,
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
-    shadowRadius: 3,
+    shadowRadius: 6,
     elevation: 2,
   },
   cardHeaderRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 12,
+    paddingBottom: verticalScale(10),
+    marginBottom: verticalScale(14),
+    borderBottomWidth: 1,
   },
+  cardHeaderLeft: { flexDirection: "row", alignItems: "center", gap: horizontalScale(8) },
   cardHeaderTitle: { fontSize: moderateScale(15), fontWeight: "700" },
-  iconBadge: { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center" },
-  tourTag: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 },
+  iconBadge: {
+    width: moderateScale(30),
+    height: moderateScale(30),
+    borderRadius: moderateScale(8),
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  tourTag: {
+    paddingHorizontal: horizontalScale(8),
+    paddingVertical: verticalScale(4),
+    borderRadius: moderateScale(6),
+  },
   tourTagText: { fontSize: moderateScale(12), fontWeight: "600" },
 
-  gridTwoCol: { flexDirection: "row", gap: 12 },
-  infoItem: { flex: 1 },
-  infoLabel: { fontSize: moderateScale(11), fontWeight: "600", marginBottom: 2, textTransform: "uppercase" },
+  gridTwoCol: { flexDirection: "row", gap: horizontalScale(10), marginBottom: verticalScale(10) },
+  infoItem: {
+    flex: 1,
+    borderRadius: moderateScale(10),
+    paddingHorizontal: horizontalScale(12),
+    paddingVertical: verticalScale(10),
+    borderWidth: 1,
+  },
+  infoLabel: {
+    fontSize: moderateScale(10),
+    fontWeight: "600",
+    marginBottom: verticalScale(4),
+    textTransform: "uppercase",
+  },
   infoValue: { fontSize: moderateScale(13), fontWeight: "600" },
-  divider: { height: 1, marginVertical: 10 },
+  divider: { height: 1, marginVertical: verticalScale(10) },
 
-  itemCard: { borderRadius: 8, padding: 12, marginBottom: 10, borderWidth: 1 },
+  itemCard: {
+    borderRadius: moderateScale(12),
+    padding: moderateScale(14),
+    marginBottom: verticalScale(14),
+    borderWidth: 1,
+  },
   itemCardHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 8,
+    marginBottom: verticalScale(10),
   },
   itemCardIndex: { fontSize: moderateScale(12), fontWeight: "700" },
-  statusPill: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 12 },
+  statusPill: {
+    paddingHorizontal: horizontalScale(8),
+    paddingVertical: verticalScale(3),
+    borderRadius: moderateScale(12),
+  },
   statusPillText: { fontSize: moderateScale(10), fontWeight: "700" },
 
-  formGroup: { flex: 1, marginBottom: 8 },
-  inputLabel: { fontSize: moderateScale(11), fontWeight: "600", marginBottom: 4 },
+  formGroup: { flex: 1, marginBottom: verticalScale(12) },
+  inputLabel: { fontSize: moderateScale(12), fontWeight: "600", marginBottom: verticalScale(6) },
   textInput: {
     borderWidth: 1,
-    borderRadius: 6,
-    paddingHorizontal: 10,
-    paddingVertical: Platform.OS === "ios" ? 10 : 6,
+    borderRadius: moderateScale(10),
+    paddingHorizontal: horizontalScale(14),
+    paddingVertical: verticalScale(11),
     fontSize: moderateScale(13),
   },
   textInputDisabled: {
     borderWidth: 1,
-    borderRadius: 6,
-    paddingHorizontal: 10,
-    paddingVertical: Platform.OS === "ios" ? 10 : 6,
+    borderRadius: moderateScale(10),
+    paddingHorizontal: horizontalScale(14),
+    paddingVertical: verticalScale(11),
     fontSize: moderateScale(13),
   },
   pickerSelector: {
@@ -2524,9 +2574,9 @@ const uiStyles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     borderWidth: 1,
-    borderRadius: 6,
-    paddingHorizontal: 10,
-    paddingVertical: Platform.OS === "ios" ? 12 : 8,
+    borderRadius: moderateScale(10),
+    paddingHorizontal: horizontalScale(14),
+    paddingVertical: verticalScale(12),
   },
 
   deleteRowBtn: { flexDirection: "row", alignItems: "center", gap: 4, alignSelf: "flex-end", marginTop: 4 },
@@ -2575,18 +2625,32 @@ const uiStyles = StyleSheet.create({
   flowMeta: { fontSize: moderateScale(11), marginTop: 4 },
   flowComment: { fontSize: moderateScale(12), marginTop: 6, fontStyle: "italic" },
 
-  footerBar: { padding: 12, borderTopWidth: 1, elevation: 8 },
+  footerBar: {
+    paddingHorizontal: horizontalScale(16),
+    paddingVertical: verticalScale(12),
+    borderTopWidth: 1,
+    elevation: 6,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: -2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+  },
   primaryActionBtn: {
-    borderRadius: 8,
-    paddingVertical: 12,
+    borderRadius: moderateScale(12),
+    paddingVertical: verticalScale(14),
     alignItems: "center",
     justifyContent: "center",
     flexDirection: "row",
-    gap: 8,
+    gap: horizontalScale(8),
   },
   primaryActionBtnText: { fontSize: moderateScale(14), fontWeight: "700" },
-  checkerBtnGroup: { flexDirection: "row", gap: 10 },
-  checkerBtn: { flex: 1, paddingVertical: 12, borderRadius: 8, alignItems: "center" },
+  checkerBtnGroup: { flexDirection: "row", gap: horizontalScale(10) },
+  checkerBtn: {
+    flex: 1,
+    paddingVertical: verticalScale(14),
+    borderRadius: moderateScale(12),
+    alignItems: "center",
+  },
   checkerBtnText: { fontSize: moderateScale(13), fontWeight: "700" },
 
   modalContainer: { borderRadius: 12, maxHeight: "85%", width: "100%" },

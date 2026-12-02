@@ -8,7 +8,6 @@ import {
   Alert,
   Platform,
   ScrollView,
-  ActivityIndicator,
   TouchableOpacity, Button, TextInput, Modal,
   Linking, // Added for opening URLs directly where appropriate
 } from 'react-native';
@@ -121,9 +120,9 @@ const FuelAction = () => {
   const [commentError, setCommentError] = useState(false);
 
 
-  const { data: details, isLoading: isLoadingDetails, error: errorDetails } = useGetFuelAllowanceDetailsQuery(tourId);
-  const { data: docs, isLoading: isLoadingDocs, error: errorDocs } = useGetFuelDocumentsQuery(tourId);
-  const { data: cbbs, isLoading: isLoadingCbbs, error: errorCbbs } = useGetCbbsQuery(tourId);
+  const { data: details, error: errorDetails } = useGetFuelAllowanceDetailsQuery(tourId);
+  const { data: docs, error: errorDocs } = useGetFuelDocumentsQuery(tourId);
+  const { data: cbbs, error: errorCbbs } = useGetCbbsQuery(tourId);
   const [approveFuel, { isLoading: isApproving }] = useFuelApprovalMutation();
   const [rejectFuel, { isLoading: isRejecting }] = useFuelRejectMutation();
   const [returnFuel, { isLoading: isReturning }] = useFuelReturnMutation();
@@ -135,7 +134,6 @@ const FuelAction = () => {
   const { data: rmData, isLoading: isRm } = useRmApprovalMutation(tourId);
   //console.log(' rmData ->>>>>>>>>>:', rmData);
 
-  const isLoading = isLoadingDetails || isLoadingDocs || isLoadingCbbs;
   const hasError = errorDetails || errorDocs || errorCbbs;
   const styles = StyleSheet.create({
     container: {
@@ -148,11 +146,6 @@ const FuelAction = () => {
       justifyContent: 'center',
       alignItems: 'center',
       backgroundColor: CustomColors.textGray,
-    },
-    loadingText: {
-      marginTop: verticalScale(16),
-      fontSize: moderateScale(14),
-      color: CustomColors.textDarkGray,
     },
     errorText: {
       fontSize: moderateScale(16),
@@ -481,15 +474,6 @@ const FuelAction = () => {
       setIsDownloading(false);
     }
   };
-
-  if (isLoading) {
-    return (
-      <View style={styles.centeredContainer}>
-        <ActivityIndicator size="large" color={CustomColors.appThemeColor} />
-        <Text allowFontScaling={false} style={styles.loadingText}>Fetching fuel allowance details...</Text>
-      </View>
-    );
-  }
 
   if (hasError) {
     return (

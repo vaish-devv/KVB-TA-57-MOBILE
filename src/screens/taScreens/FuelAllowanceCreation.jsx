@@ -2,7 +2,6 @@ import {
   StyleSheet,
   Text,
   View,
-  ActivityIndicator,
   ScrollView,
   TextInput,
   TouchableOpacity,
@@ -119,12 +118,10 @@ const FuelAllowanceCreation = ({ route }) => {
   const csrfCookie = useSelector((s) => s.auth.csrfCookie);
   const {
     data: employeeDetails,
-    isLoading: isLoadingEmployeeDetails,
     error: employeeDetailsError,
   } = useGetEmployeeDetailsForFuelQuery();
   const {
     data: modeOfTravelOptions,
-    isLoading: isLoadingModeOfTravel,
     error: modeOfTravelError,
   } = useModeOfTravelQuery();
   const [
@@ -808,15 +805,6 @@ const handleSubmitFuelAllowance = async () => {
   }
 };
 
-
-  if (isLoadingEmployeeDetails || isLoadingModeOfTravel) {
-    return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color={CustomColors.appThemeColor} />
-        <Text allowFontScaling={false} style={{ color: CustomColors.textBlack }}> Loading details...</Text>
-      </View>
-    );
-  }
 
   return (
     <ScrollView style={styles.container}>

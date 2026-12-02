@@ -2,7 +2,6 @@ import {
   StyleSheet,
   Text,
   View,
-  ActivityIndicator,
   TouchableOpacity,
 } from "react-native";
 import React, { useEffect, useState, useCallback, useRef } from "react";
@@ -454,17 +453,6 @@ const TravelMakerSummaryScreen = ({ navigation, route }) => {
     setFilterModalVisible(false);
     handleRefresh({});
   };
-
-  if (isFetching && page === 1 && (!getRedux || getRedux.length === 0)) {
-    return (
-      <View style={globalStyles.loadingContainer}>
-        <ActivityIndicator size="large" color={CustomColors.appThemeColor} />
-        <Text allowFontScaling={false} style={globalStyles.loadingText}>
-          Please wait...
-        </Text>
-      </View>
-    );
-  }
 
   return (
     <SafeAreaView style={screenStyles.container}>

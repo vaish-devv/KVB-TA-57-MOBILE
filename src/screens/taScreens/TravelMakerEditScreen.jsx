@@ -4,6 +4,7 @@ import React, {
   useState,
   useRef,
   useCallback,
+  useMemo,
 } from "react";
 import {
   View,
@@ -77,6 +78,15 @@ const formatDateTime = (date) => {
   )}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.0`;
 };
 
+const formatDateAtNoon = (date) => {
+  if (!date) return null;
+
+  const d = new Date(date);
+  const pad = (n) => String(n).padStart(2, "0");
+
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} 12:00:00.0`;
+};
+
 const diffInDays = (start, end) => {
   if (!start || !end) return 0;
   const s = new Date(start);
@@ -120,6 +130,40 @@ const parseDateString = (dateString) => {
     }
   }
   return null;
+};
+
+const safeSearchText = (text) => {
+  if (typeof text === "string") return text;
+  if (text == null) return "";
+  if (typeof text === "object") {
+    if (text.nativeEvent && typeof text.nativeEvent.text === "string") {
+      return text.nativeEvent.text;
+    }
+    if (typeof text.text === "string") return text.text;
+    if (typeof text.value === "string") return text.value;
+    try {
+      const str = JSON.stringify(text);
+      if (str && str !== "{}") return str;
+    } catch (_) { /* ignore */ }
+    return "";
+  }
+  return String(text);
+};
+
+const formatCodeAndName = (code, name) => {
+  const cleanName = typeof name === "string" ? name.trim() : "";
+  const cleanCode = code != null ? String(code).trim() : "";
+  if (!cleanName) return cleanCode ? `(${cleanCode})` : "";
+  if (!cleanCode) return cleanName;
+  const escapedCode = cleanCode.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const codePrefixRegex = new RegExp(
+    `^(\\(\\s*${escapedCode}\\s*\\)|${escapedCode}(\\s*-\\s*|\\s+))`,
+    "i"
+  );
+  if (codePrefixRegex.test(cleanName)) {
+    return cleanName;
+  }
+  return `(${cleanCode}) ${cleanName}`;
 };
 
 const normalizePerson = (raw) => {
@@ -283,6 +327,307 @@ console.log("Tour ID:", tour_id, "From:", from, "ID:", Id);
   const isDark = useSelector((state) => state.theme.isDark);
   const CustomColors = getCustomColors(isDark);
   const styles = create_styles.create_styles(isDark);
+  const screenStyles = useMemo(
+    () =>
+      StyleSheet.create({
+        container: {
+          flex: 1,
+          backgroundColor: isDark ? CustomColors.screenBackground : "#f8fafc",
+          paddingHorizontal: horizontalScale(14),
+          paddingTop: verticalScale(10),
+        },
+        sectionCard: {
+          backgroundColor: isDark ? "#1e293b" : "#ffffff",
+          borderRadius: moderateScale(14),
+          padding: moderateScale(16),
+          marginBottom: verticalScale(14),
+          borderWidth: 1,
+          borderColor: isDark ? "#334155" : "#e2e8f0",
+          shadowColor: "#000",
+          shadowOffset: { width: 0, height: 2 },
+          shadowOpacity: 0.05,
+          shadowRadius: 6,
+          elevation: 2,
+        },
+        sectionHeaderWrap: {
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+          paddingBottom: verticalScale(10),
+          marginBottom: verticalScale(14),
+          borderBottomWidth: 1,
+          borderBottomColor: isDark ? "#334155" : "#f1f5f9",
+        },
+        sectionHeaderLeft: {
+          flexDirection: "row",
+          alignItems: "center",
+        },
+        sectionIconBadge: {
+          width: moderateScale(30),
+          height: moderateScale(30),
+          borderRadius: moderateScale(8),
+          backgroundColor: `${CustomColors.appThemeColor}18`,
+          alignItems: "center",
+          justifyContent: "center",
+          marginRight: horizontalScale(8),
+        },
+        sectionHeaderTitle: {
+          fontSize: moderateScale(15),
+          fontFamily: Fonts.bold,
+          color: CustomColors.textDark || "#0f172a",
+        },
+        infoGridRow: {
+          flexDirection: "row",
+          gap: horizontalScale(10),
+          marginBottom: verticalScale(10),
+        },
+        dateColumn: {
+          flex: 1,
+        },
+        infoTile: {
+          flex: 1,
+          backgroundColor: isDark ? "#0f172a" : "#f8fafc",
+          borderRadius: moderateScale(10),
+          paddingHorizontal: horizontalScale(12),
+          paddingVertical: verticalScale(10),
+          borderWidth: 1,
+          borderColor: isDark ? "#334155" : "#e2e8f0",
+        },
+        infoTileLabel: {
+          fontSize: moderateScale(10),
+          fontFamily: Fonts.medium,
+          color: isDark ? "#94a3b8" : "#64748b",
+          textTransform: "uppercase",
+          letterSpacing: 0.5,
+          marginBottom: verticalScale(4),
+        },
+        infoTileValueWrap: {
+          flexDirection: "row",
+          alignItems: "center",
+          gap: horizontalScale(6),
+        },
+        infoTileValueHighlight: {
+          fontSize: moderateScale(15),
+          fontFamily: Fonts.bold,
+          color: CustomColors.appThemeColor,
+        },
+        infoTileValue: {
+          fontSize: moderateScale(13),
+          fontFamily: Fonts.semiBold,
+          color: CustomColors.textDark || "#1e293b",
+        },
+        empProfileCard: {
+          flexDirection: "row",
+          alignItems: "center",
+          backgroundColor: isDark ? "#0f172a" : "#f1f5f9",
+          borderRadius: moderateScale(12),
+          padding: moderateScale(12),
+          marginBottom: verticalScale(12),
+          borderWidth: 1,
+          borderColor: isDark ? "#334155" : "#e2e8f0",
+        },
+        empAvatarWrap: {
+          width: moderateScale(42),
+          height: moderateScale(42),
+          borderRadius: moderateScale(21),
+          backgroundColor: `${CustomColors.appThemeColor}20`,
+          alignItems: "center",
+          justifyContent: "center",
+        },
+        empNameText: {
+          fontSize: moderateScale(14),
+          fontFamily: Fonts.bold,
+          color: CustomColors.textDark || "#0f172a",
+          marginBottom: verticalScale(2),
+        },
+        empCodeBadge: {
+          fontSize: moderateScale(11),
+          fontFamily: Fonts.medium,
+          color: CustomColors.appThemeColor,
+        },
+        fieldGroup: {
+          marginBottom: verticalScale(12),
+        },
+        fieldLabel: {
+          fontSize: moderateScale(12),
+          fontFamily: Fonts.semiBold,
+          color: CustomColors.textDark || "#334155",
+          marginBottom: verticalScale(6),
+        },
+        mandatory: {
+          color: "#ef4444",
+        },
+        fieldInput: {
+          backgroundColor: isDark ? "#0f172a" : "#ffffff",
+          borderWidth: 1,
+          borderColor: isDark ? "#334155" : "#cbd5e1",
+          borderRadius: moderateScale(10),
+          paddingHorizontal: horizontalScale(14),
+          paddingVertical: verticalScale(11),
+          fontSize: moderateScale(13),
+          color: CustomColors.textDark || "#0f172a",
+        },
+        fieldInputDisabled: {
+          backgroundColor: isDark ? "#111827" : "#f1f5f9",
+        },
+        fieldPicker: {
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+          backgroundColor: isDark ? "#0f172a" : "#ffffff",
+          borderWidth: 1,
+          borderColor: isDark ? "#334155" : "#cbd5e1",
+          borderRadius: moderateScale(10),
+          paddingHorizontal: horizontalScale(14),
+          paddingVertical: verticalScale(12),
+        },
+        fieldPickerText: {
+          flex: 1,
+          fontSize: moderateScale(13),
+          fontFamily: Fonts.medium,
+          color: CustomColors.textDark || "#0f172a",
+        },
+        fieldPickerPlaceholder: {
+          flex: 1,
+          fontSize: moderateScale(13),
+          fontFamily: Fonts.regular,
+          color: isDark ? "#64748b" : "#94a3b8",
+        },
+        errorBorder: {
+          borderColor: "#ef4444",
+          backgroundColor: isDark ? "#450a0a" : "#fef2f2",
+        },
+        durationBadgeWrap: {
+          flexDirection: "row",
+          alignItems: "center",
+          alignSelf: "flex-start",
+          backgroundColor: `${CustomColors.appThemeColor}12`,
+          paddingHorizontal: horizontalScale(12),
+          paddingVertical: verticalScale(8),
+          borderRadius: moderateScale(8),
+          marginVertical: verticalScale(10),
+        },
+        durationBadgeText: {
+          fontSize: moderateScale(12),
+          fontFamily: Fonts.medium,
+          color: CustomColors.appThemeColor,
+          marginLeft: horizontalScale(6),
+        },
+        itineraryLegCard: {
+          backgroundColor: isDark ? "#0f172a" : "#f8fafc",
+          borderRadius: moderateScale(12),
+          padding: moderateScale(14),
+          marginBottom: verticalScale(14),
+          borderWidth: 1,
+          borderColor: isDark ? "#334155" : "#e2e8f0",
+        },
+        itineraryLegHeader: {
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+          marginBottom: verticalScale(10),
+          paddingBottom: verticalScale(6),
+          borderBottomWidth: 1,
+          borderBottomColor: isDark ? "#334155" : "#e2e8f0",
+        },
+        legBadge: {
+          backgroundColor: `${CustomColors.appThemeColor}20`,
+          paddingHorizontal: horizontalScale(10),
+          paddingVertical: verticalScale(3),
+          borderRadius: moderateScale(6),
+        },
+        legBadgeText: {
+          fontSize: moderateScale(11),
+          fontFamily: Fonts.bold,
+          color: CustomColors.appThemeColor,
+        },
+        deleteLegBtn: {
+          flexDirection: "row",
+          alignItems: "center",
+          paddingHorizontal: horizontalScale(8),
+          paddingVertical: verticalScale(3),
+          borderRadius: moderateScale(6),
+          backgroundColor: isDark ? "#450a0a" : "#fef2f2",
+        },
+        deleteLegText: {
+          fontSize: moderateScale(11),
+          fontFamily: Fonts.semiBold,
+          color: "#ef4444",
+          marginLeft: horizontalScale(4),
+        },
+        fileActionRow: {
+          flexDirection: "row",
+          gap: horizontalScale(10),
+          marginBottom: verticalScale(12),
+        },
+        fileActionBtn: {
+          flex: 1,
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: CustomColors.appThemeColor,
+          paddingVertical: verticalScale(11),
+          borderRadius: moderateScale(10),
+          elevation: 1,
+        },
+        fileActionBtnCamera: {
+          backgroundColor: "#059669",
+        },
+        fileActionText: {
+          fontSize: moderateScale(13),
+          fontFamily: Fonts.bold,
+          color: "#ffffff",
+          marginLeft: horizontalScale(6),
+        },
+        attachmentActionBtn: {
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "center",
+          borderWidth: 1,
+          borderColor: CustomColors.appThemeColor,
+          borderRadius: moderateScale(10),
+          paddingVertical: verticalScale(11),
+          marginTop: verticalScale(6),
+        },
+        attachmentActionText: {
+          color: CustomColors.appThemeColor,
+          fontSize: moderateScale(13),
+          fontFamily: Fonts.semiBold,
+          marginLeft: horizontalScale(6),
+        },
+        submitBar: {
+          paddingHorizontal: horizontalScale(16),
+          paddingVertical: verticalScale(12),
+          backgroundColor: isDark ? "#0f172a" : "#ffffff",
+          borderTopWidth: 1,
+          borderTopColor: isDark ? "#334155" : "#e2e8f0",
+          elevation: 6,
+          shadowColor: "#000",
+          shadowOffset: { width: 0, height: -2 },
+          shadowOpacity: 0.08,
+          shadowRadius: 4,
+        },
+        submitBtn: {
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: CustomColors.appThemeColor,
+          paddingVertical: verticalScale(14),
+          borderRadius: moderateScale(12),
+          elevation: 2,
+        },
+        submitBtnDisabled: {
+          backgroundColor: isDark ? "#475569" : "#94a3b8",
+        },
+        submitBtnText: {
+          fontSize: moderateScale(16),
+          fontFamily: Fonts.bold,
+          color: "#ffffff",
+          marginLeft: horizontalScale(6),
+        },
+      }),
+    [isDark, CustomColors]
+  );
 
   const [files, setFiles] = useState([]);
   const [isApprovalModalVisible, setIsApprovalModalVisible] = useState(false);
@@ -298,24 +643,74 @@ console.log("Tour ID:", tour_id, "From:", from, "ID:", Id);
   // Action Sheet Pickers state
   const [isPermittedByPickerVisible, setIsPermittedByPickerVisible] = useState(false);
   const [permittedByList, setPermittedByList] = useState([]);
+  const [permittedByPage, setPermittedByPage] = useState(1);
+  const [hasMorePermittedBy, setHasMorePermittedBy] = useState(true);
+  const [isPermittedByLoading, setIsPermittedByLoading] = useState(false);
+  const [isPermittedByLoadingMore, setIsPermittedByLoadingMore] = useState(false);
+  const [isPermittedBySearchPending, setIsPermittedBySearchPending] = useState(false);
+  const [permittedBySearch, setPermittedBySearch] = useState("");
   const [isBranchPickerVisible, setIsBranchPickerVisible] = useState(false);
   const [branchList, setBranchList] = useState([]);
+  const [branchPage, setBranchPage] = useState(1);
+  const [hasMoreBranches, setHasMoreBranches] = useState(true);
+  const [isBranchLoading, setIsBranchLoading] = useState(false);
+  const [isBranchLoadingMore, setIsBranchLoadingMore] = useState(false);
+  const [branchSearch, setBranchSearch] = useState("");
+  const [isBranchSearchPending, setIsBranchSearchPending] = useState(false);
   const [isApproverPickerVisible, setIsApproverPickerVisible] = useState(false);
   const [approverList, setApproverList] = useState([]);
-// Replace your openReasonPicker and reason states with this:
+  const [approverPage, setApproverPage] = useState(1);
+  const [hasMoreApprovers, setHasMoreApprovers] = useState(true);
+  const [isApproverLoading, setIsApproverLoading] = useState(false);
+  const [isApproverLoadingMore, setIsApproverLoadingMore] = useState(false);
+  const [approverSearch, setApproverSearch] = useState("");
+  const [isApproverSearchPending, setIsApproverSearchPending] = useState(false);
+  const [approverBranchId, setApproverBranchId] = useState(null);
   const [isReasonPickerVisible, setIsReasonPickerVisible] = useState(false);
   const [reasonList, setReasonList] = useState([]);
-  
-  const [triggerReason, { isFetching: isReasonLoading }] = useLazyTourReasonListQuery();
+  const [reasonPage, setReasonPage] = useState(1);
+  const [hasMoreReasons, setHasMoreReasons] = useState(true);
+  const [isReasonLoading, setIsReasonLoading] = useState(false);
+  const [isReasonLoadingMore, setIsReasonLoadingMore] = useState(false);
+  const [reasonSearch, setReasonSearch] = useState("");
+  const [isReasonSearchPending, setIsReasonSearchPending] = useState(false);
+
+  const [triggerReason] = useLazyTourReasonListQuery();
 
  
   // RTK Query hooks
   const [triggerApprovalFlow] = useLazyGetApprovalFlowQuery();
-  const [triggerTourDataGet, { isLoading: isLoadingTourData, data: tourData }] =
+  const [triggerTourDataGet, { data: tourData }] =
     useLazyTourDataGetQuery();
   const [triggerMakerSummary] = useLazyTravelMakerSummaryQuery();
-  const [triggerEmployeeList, { isFetching: isEmpLoading }] = useLazyEmployeeListQuery();
-  const [triggerBranchList, { isFetching: isBranchLoading }] = useLazyBranchListQuery();
+  const [triggerEmployeeList] = useLazyEmployeeListQuery();
+  const [triggerBranchList] = useLazyBranchListQuery();
+
+  const reasonSearchTimeoutRef = useRef(null);
+  const permittedBySearchTimeoutRef = useRef(null);
+  const branchSearchTimeoutRef = useRef(null);
+  const approverSearchTimeoutRef = useRef(null);
+  const pickerRequestIdsRef = useRef({
+    permittedBy: 0,
+    branch: 0,
+    approver: 0,
+    reason: 0,
+  });
+  const pickerLoadMoreLocksRef = useRef({
+    permittedBy: false,
+    branch: false,
+    approver: false,
+    reason: false,
+  });
+  const pickerRequestHandlesRef = useRef({});
+
+  const getPickerErrorMessage = (error, fallback) => {
+    const message = error?.data?.message || error?.data?.detail;
+    if (message) return message;
+    return typeof error?.status === "number"
+      ? `${fallback} (HTTP ${error.status})`
+      : fallback;
+  };
 
   // Approver Mutations
   const [triggerTourApprove] = useTourApproveMutation();
@@ -620,56 +1015,413 @@ console.log("Tour ID:", tour_id, "From:", from, "ID:", Id);
     }
   }, [tourData, isMaker, from, isViewMode, dispatch]);
 
-  const handleOpenPermittedByPicker = async () => {
-    if (!isEditable) return;
-    setIsPermittedByPickerVisible(true);
-    try {
-      const result = await dispatch(
-        apiSlice.endpoints.searchEmployee.initiate({ query: "", page: 1 })
-      ).unwrap();
-      setPermittedByList(result?.data || []);
-    } catch (e) {}
-  };
-
-  const handleOpenBranchPicker = async () => {
-    if (!isEditable && !isChecker) return;
-    setIsBranchPickerVisible(true);
-    try {
-      const res = await triggerBranchList({ name: "", page: 1 }).unwrap();
-      setBranchList(res?.data || []);
-    } catch (e) {}
-  };
- const openReasonPicker = async () => {
-    if (!isEditable) return;
-    setIsReasonPickerVisible(true);
-    try {
-      const res = await triggerReason({ name: "", page: 1 }).unwrap();
-      setReasonList(res?.data || res || []);
-    } catch (e) {
-      ToastMessage("Failed to fetch tour reasons.");
+  const cancelPickerRequest = (requestKey) => {
+    pickerRequestIdsRef.current[requestKey] += 1;
+    pickerLoadMoreLocksRef.current[requestKey] = false;
+    const activeRequest = pickerRequestHandlesRef.current[requestKey];
+    if (activeRequest) {
+      activeRequest.abort();
+      activeRequest.unsubscribe?.();
+      pickerRequestHandlesRef.current[requestKey] = null;
     }
   };
-   const handleSearchReason = useCallback((query) => {
-    if (debounceTimeout.current) clearTimeout(debounceTimeout.current);
-    debounceTimeout.current = setTimeout(() => {
-      setCurrentReasonSearchQuery(query);
-      setReasonPage(1);
-      setHasMoreReasons(true);
-      dispatch(setReasonList({ data: [] }));
-      triggerReason({ name: query, page: 1 });
-    }, 500);
-  }, [triggerReason, dispatch]);
-  const handleOpenApproverPicker = async (branchId) => {
+
+  const cancelPickerSearch = (requestKey, timeoutRef, setSearchPending) => {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+    cancelPickerRequest(requestKey);
+    setSearchPending(false);
+  };
+
+  const schedulePickerSearch = ({
+    text,
+    requestKey,
+    timeoutRef,
+    setSearch,
+    setPage,
+    setList,
+    setHasMore,
+    setSearchPending,
+    fetchPage,
+    setLoading,
+    setLoadingMore,
+  }) => {
+    const query = safeSearchText(text).trim();
+    cancelPickerSearch(requestKey, timeoutRef, setSearchPending);
+    setSearch(query);
+    if (setPage) setPage(1);
+    setList([]);
+    setHasMore(false);
+    setSearchPending(true);
+    if (setLoadingMore) setLoadingMore(false);
+    if (setLoading) setLoading(true);
+
+    const runSearch = () => {
+      timeoutRef.current = null;
+      setHasMore(true);
+      fetchPage(query, 1);
+    };
+
+    if (!query) {
+      runSearch();
+      return;
+    }
+
+    timeoutRef.current = setTimeout(runSearch, 250);
+  };
+
+  useEffect(() => () => {
+    [
+      reasonSearchTimeoutRef,
+      permittedBySearchTimeoutRef,
+      branchSearchTimeoutRef,
+      approverSearchTimeoutRef,
+    ].forEach((timeoutRef) => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    });
+    Object.keys(pickerRequestHandlesRef.current).forEach((requestKey) => {
+      const requestHandle = pickerRequestHandlesRef.current[requestKey];
+      if (!requestHandle) return;
+      pickerRequestIdsRef.current[requestKey] += 1;
+      pickerRequestHandlesRef.current[requestKey] = null;
+      requestHandle.abort();
+      requestHandle.unsubscribe?.();
+    });
+  }, []);
+
+  const fetchPickerPage = async ({
+    request,
+    requestKey,
+    page,
+    append,
+    setList,
+    setPage,
+    setHasMore,
+    getKey,
+    setLoading,
+    setLoadingMore,
+    setSearchPending,
+    onError,
+  }) => {
+    if (append) {
+      if (pickerLoadMoreLocksRef.current[requestKey]) {
+        return pickerRequestIdsRef.current[requestKey];
+      }
+      pickerLoadMoreLocksRef.current[requestKey] = true;
+    } else {
+      cancelPickerRequest(requestKey);
+    }
+
+    const requestId = pickerRequestIdsRef.current[requestKey];
+    let requestHandle;
+    if (append) {
+      setLoadingMore?.(true);
+    } else {
+      setLoading?.(true);
+    }
+    setPage(page);
+
+    try {
+      requestHandle = request();
+      pickerRequestHandlesRef.current[requestKey] = requestHandle;
+      const response = await requestHandle.unwrap();
+      if (pickerRequestIdsRef.current[requestKey] !== requestId) return requestId;
+      const rawData = Array.isArray(response?.data) ? response.data : [];
+      const data = rawData;
+      setList((previous) => {
+        if (!append) return data;
+        const existingKeys = new Set(previous.map((item) => String(getKey(item))));
+        return [
+          ...previous,
+          ...data.filter((item) => !existingKeys.has(String(getKey(item)))),
+        ];
+      });
+      setPage(page);
+      setHasMore(
+        response?.pagination?.has_next ??
+          response?.has_next ??
+          data.length >= 10
+      );
+    } catch (error) {
+      if (pickerRequestIdsRef.current[requestKey] === requestId) {
+        onError(error);
+        if (!append) setList([]);
+        setHasMore(false);
+      }
+    } finally {
+      if (
+        pickerRequestIdsRef.current[requestKey] === requestId &&
+        (!requestHandle || pickerRequestHandlesRef.current[requestKey] === requestHandle)
+      ) {
+        if (requestHandle) {
+          pickerRequestHandlesRef.current[requestKey] = null;
+          requestHandle.unsubscribe?.();
+        }
+        if (append) {
+          setLoadingMore?.(false);
+          pickerLoadMoreLocksRef.current[requestKey] = false;
+        } else {
+          setLoading?.(false);
+        }
+        if (setSearchPending) setSearchPending(false);
+      }
+    }
+    return requestId;
+  };
+
+  const fetchPermittedByPage = async (query, page, append = false) => {
+    await fetchPickerPage({
+      request: () => dispatch(
+        apiSlice.endpoints.searchEmployee.initiate({ query, page })
+      ),
+      requestKey: "permittedBy",
+      page,
+      append,
+      setList: setPermittedByList,
+      setPage: setPermittedByPage,
+      setHasMore: setHasMorePermittedBy,
+      getKey: (item) => item.id ?? item.employeegid ?? item.code,
+      setLoading: setIsPermittedByLoading,
+      setLoadingMore: setIsPermittedByLoadingMore,
+      setSearchPending: setIsPermittedBySearchPending,
+      onError: (error) => {
+        ToastMessage(getPickerErrorMessage(error, "Failed to fetch employees."));
+      },
+    });
+  };
+
+  const handleOpenPermittedByPicker = () => {
+    if (!isEditable) return;
+    cancelPickerSearch("permittedBy", permittedBySearchTimeoutRef, setIsPermittedBySearchPending);
+    setIsPermittedByLoadingMore(false);
+    setIsPermittedByPickerVisible(true);
+    setPermittedBySearch("");
+    setPermittedByPage(1);
+    setHasMorePermittedBy(true);
+    setPermittedByList([]);
+    fetchPermittedByPage("", 1);
+  };
+
+  const handleSearchPermittedBy = (text) => {
+    schedulePickerSearch({
+      text,
+      requestKey: "permittedBy",
+      timeoutRef: permittedBySearchTimeoutRef,
+      setSearch: setPermittedBySearch,
+      setPage: setPermittedByPage,
+      setList: setPermittedByList,
+      setHasMore: setHasMorePermittedBy,
+      setSearchPending: setIsPermittedBySearchPending,
+      fetchPage: fetchPermittedByPage,
+      setLoading: setIsPermittedByLoading,
+      setLoadingMore: setIsPermittedByLoadingMore,
+    });
+  };
+
+  const handleLoadMorePermittedBy = () => {
+    if (
+      !hasMorePermittedBy ||
+      isPermittedByLoading ||
+      isPermittedByLoadingMore ||
+      pickerLoadMoreLocksRef.current.permittedBy ||
+      permittedByList.length === 0
+    ) return;
+    fetchPermittedByPage(permittedBySearch, permittedByPage + 1, true);
+  };
+
+  const fetchBranchPage = async (query, page, append = false) => {
+    await fetchPickerPage({
+      request: () => triggerBranchList({ name: query, page }),
+      requestKey: "branch",
+      page,
+      append,
+      setList: setBranchList,
+      setPage: setBranchPage,
+      setHasMore: setHasMoreBranches,
+      getKey: (item) => item.id ?? item.code,
+      setLoading: setIsBranchLoading,
+      setLoadingMore: setIsBranchLoadingMore,
+      setSearchPending: setIsBranchSearchPending,
+      onError: (error) => {
+        ToastMessage(getPickerErrorMessage(error, "Failed to fetch branches."));
+      },
+    });
+  };
+
+  const handleOpenBranchPicker = () => {
+    if (!isEditable && !isChecker) return;
+    cancelPickerSearch("branch", branchSearchTimeoutRef, setIsBranchSearchPending);
+    setIsBranchLoadingMore(false);
+    setIsBranchPickerVisible(true);
+    setBranchSearch("");
+    setBranchPage(1);
+    setHasMoreBranches(true);
+    setBranchList([]);
+    fetchBranchPage("", 1);
+  };
+
+  const handleSearchBranch = (text) => {
+    schedulePickerSearch({
+      text,
+      requestKey: "branch",
+      timeoutRef: branchSearchTimeoutRef,
+      setSearch: setBranchSearch,
+      setPage: setBranchPage,
+      setList: setBranchList,
+      setHasMore: setHasMoreBranches,
+      setSearchPending: setIsBranchSearchPending,
+      fetchPage: fetchBranchPage,
+      setLoading: setIsBranchLoading,
+      setLoadingMore: setIsBranchLoadingMore,
+    });
+  };
+
+  const handleLoadMoreBranches = () => {
+    if (
+      !hasMoreBranches ||
+      isBranchLoading ||
+      isBranchLoadingMore ||
+      pickerLoadMoreLocksRef.current.branch ||
+      branchList.length === 0
+    ) return;
+    fetchBranchPage(branchSearch, branchPage + 1, true);
+  };
+
+  const fetchReasonPage = async (query, page, append = false) => {
+    await fetchPickerPage({
+      request: () => triggerReason({ name: query, page }),
+      requestKey: "reason",
+      page,
+      append,
+      setList: setReasonList,
+      setPage: setReasonPage,
+      setHasMore: setHasMoreReasons,
+      getKey: (item) => item.id ?? item.code ?? item.name,
+      setLoading: setIsReasonLoading,
+      setLoadingMore: setIsReasonLoadingMore,
+      setSearchPending: setIsReasonSearchPending,
+      onError: (error) => {
+        ToastMessage(getPickerErrorMessage(error, "Failed to fetch tour reasons."));
+      },
+    });
+  };
+
+  const openReasonPicker = () => {
+    if (!isEditable) return;
+    cancelPickerSearch("reason", reasonSearchTimeoutRef, setIsReasonSearchPending);
+    setIsReasonLoadingMore(false);
+    setIsReasonPickerVisible(true);
+    setReasonSearch("");
+    setReasonPage(1);
+    setHasMoreReasons(true);
+    setReasonList([]);
+    fetchReasonPage("", 1);
+  };
+
+  const handleSearchReason = (text) => {
+    schedulePickerSearch({
+      text,
+      requestKey: "reason",
+      timeoutRef: reasonSearchTimeoutRef,
+      setSearch: setReasonSearch,
+      setPage: setReasonPage,
+      setList: setReasonList,
+      setHasMore: setHasMoreReasons,
+      setSearchPending: setIsReasonSearchPending,
+      fetchPage: fetchReasonPage,
+      setLoading: setIsReasonLoading,
+      setLoadingMore: setIsReasonLoadingMore,
+    });
+  };
+
+  const handleLoadMoreReasons = () => {
+    if (
+      !hasMoreReasons ||
+      isReasonLoading ||
+      isReasonLoadingMore ||
+      pickerLoadMoreLocksRef.current.reason ||
+      reasonList.length === 0
+    ) return;
+    fetchReasonPage(reasonSearch, reasonPage + 1, true);
+  };
+
+  const fetchApproverPage = async (branchId, query, page, append = false) => {
+    await fetchPickerPage({
+      request: () => triggerEmployeeList({
+        branch: branchId,
+        name: query,
+        page,
+      }),
+      requestKey: "approver",
+      page,
+      append,
+      setList: setApproverList,
+      setPage: setApproverPage,
+      setHasMore: setHasMoreApprovers,
+      getKey: (item) => item.id ?? item.employeegid ?? item.code,
+      setLoading: setIsApproverLoading,
+      setLoadingMore: setIsApproverLoadingMore,
+      setSearchPending: setIsApproverSearchPending,
+      onError: (error) => {
+        ToastMessage(getPickerErrorMessage(error, "Failed to fetch approvers."));
+      },
+    });
+  };
+
+  const handleOpenApproverPicker = (branchId) => {
     if (!isEditable && !isChecker) return;
     if (!isValidId(branchId)) {
       ToastMessage("Please select a branch first.");
       return;
     }
+    cancelPickerSearch("approver", approverSearchTimeoutRef, setIsApproverSearchPending);
+    setIsApproverLoadingMore(false);
     setIsApproverPickerVisible(true);
-    try {
-      const res = await triggerEmployeeList({ branch: branchId, query: "", page: 1 }).unwrap();
-      setApproverList(res?.data || []);
-    } catch (e) {}
+    setApproverBranchId(branchId);
+    setApproverSearch("");
+    setApproverPage(1);
+    setHasMoreApprovers(true);
+    setApproverList([]);
+    fetchApproverPage(branchId, "", 1);
+  };
+
+  const handleSearchApprovers = (text) => {
+    schedulePickerSearch({
+      text,
+      requestKey: "approver",
+      timeoutRef: approverSearchTimeoutRef,
+      setSearch: setApproverSearch,
+      setPage: setApproverPage,
+      setList: setApproverList,
+      setHasMore: setHasMoreApprovers,
+      setSearchPending: setIsApproverSearchPending,
+      setLoading: setIsApproverLoading,
+      setLoadingMore: setIsApproverLoadingMore,
+      fetchPage: (search, page) => {
+        if (approverBranchId) {
+          fetchApproverPage(approverBranchId, search, page);
+        } else {
+          setIsApproverLoading(false);
+          setIsApproverLoadingMore(false);
+          setIsApproverSearchPending(false);
+          setHasMoreApprovers(false);
+        }
+      },
+    });
+  };
+
+  const handleLoadMoreApprovers = () => {
+    if (
+      !approverBranchId ||
+      !hasMoreApprovers ||
+      isApproverLoading ||
+      isApproverLoadingMore ||
+      pickerLoadMoreLocksRef.current.approver ||
+      approverList.length === 0
+    ) return;
+    fetchApproverPage(approverBranchId, approverSearch, approverPage + 1, true);
   };
 
   const handlePickLocalFiles = async () => {
@@ -1024,8 +1776,8 @@ const handleReturn = async (values) => {
         requestno: values.tourNo ? String(values.tourNo).toUpperCase() : "NEW",
         requestdate: formatDateTime(values.requestDate || new Date()),
         reason: reasonId,
-        startdate: formatDateTime(values.startDate),
-        enddate: formatDateTime(values.endDate),
+        startdate: formatDateAtNoon(values.startDate),
+        enddate: formatDateAtNoon(values.endDate),
         durationdays: Number(values.durationDays || 1),
         ordernoremarks: values.remarks,
         permittedby: Number(values.permittedby?.id || 0),
@@ -1040,8 +1792,8 @@ const handleReturn = async (values) => {
 
         detail: (values.details || []).map((item) => ({
           ...(item.id ? { id: item.id } : {}),
-          startdate: formatDateTime(item.detailStartDate),
-          enddate: formatDateTime(item.detailEndDate),
+          startdate: formatDateAtNoon(item.detailStartDate),
+          enddate: formatDateAtNoon(item.detailEndDate),
           startingpoint: String(item.startingpoint?.name || item.startingpoint).trim(),
           placeofvisit: String(item.placeofvisit?.name || item.placeofvisit).trim(),
           purposeofvisit: String(item.purposeofvisit).trim(),
@@ -1114,40 +1866,38 @@ console.log("Submit Response:", response);
     }
   };
 
-  const renderDropdownItem = ({ options, onPress, setPickerStatus, selected }) => {
-    const isSelected = selected && selected.value === options.value;
+  const RenderDropdownItem = ({ options, onPress, setPickerStatus, selected }) => {
+    const isSelected = selected?.value != null &&
+      options?.value != null &&
+      String(selected.value) === String(options.value);
     return (
       <TouchableOpacity
         onPress={() => {
           onPress(options);
           setPickerStatus(false);
         }}
-        style={{
-          padding: 12,
-          borderBottomWidth: 1,
-          borderBottomColor: CustomColors.borderLight,
-        }}
+        style={[styles.actionSheetOption, isSelected && styles.actionSheetOptionSelected]}
       >
-        <Text style={{ fontSize: moderateScale(14), color: isSelected ? CustomColors.appThemeColor : CustomColors.textDark }}>
-          {options.label}
+        <Text allowFontScaling={false} style={[styles.actionSheetOptionText, isSelected && styles.actionSheetOptionTextSelected]}>
+          {typeof options.label === "string" ? options.label : String(options.label ?? "")}
         </Text>
       </TouchableOpacity>
     );
   };
 
-  if (isLoadingTourData && !travelForm?.tourNo && !travelForm?.empName) {
-    return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={CustomColors.appThemeColor} />
-        <Text allowFontScaling={false} style={styles.loadingText}>
-          Loading Tour Data...
-        </Text>
-      </View>
-    );
-  }
-
   const totalAttachmentCount =
     (travelForm.DocumentData?.tour_maker?.length || 0) + files.length;
+  const renderSectionHeader = (icon, title, trailing = null) => (
+    <View style={screenStyles.sectionHeaderWrap}>
+      <View style={screenStyles.sectionHeaderLeft}>
+        <View style={screenStyles.sectionIconBadge}>
+          <Ionicons name={icon} size={moderateScale(18)} color={CustomColors.appThemeColor} />
+        </View>
+        <Text allowFontScaling={false} style={screenStyles.sectionHeaderTitle}>{title}</Text>
+      </View>
+      {trailing}
+    </View>
+  );
 
   return (
     <KeyboardAvoidingView
@@ -1158,117 +1908,181 @@ console.log("Submit Response:", response);
         <Formik enableReinitialize initialValues={travelForm} onSubmit={handleSubmit}>
           {({ values, handleChange, handleSubmit: formikSubmit, setFieldValue }) => (
             <>
-              <ScrollView style={styles.container} keyboardShouldPersistTaps="handled" ref={scrollViewRef}>
+              <ScrollView style={screenStyles.container} keyboardShouldPersistTaps="handled" ref={scrollViewRef}>
 
-                <View style={styles.sectionCard}>
-                  <Text allowFontScaling={false} style={styles.sectionHeader}>Tour Information</Text>
-                  <Text allowFontScaling={false} style={styles.label}>Tour No</Text>
-                  <TextInput style={styles.input} value={values.tourNo?.toString()} editable={false} allowFontScaling={false} />
-                  <Text allowFontScaling={false} style={styles.label}>Request Date</Text>
-                  <TextInput style={styles.input} value={formatDate(values.requestDate)} editable={false} allowFontScaling={false} />
+                <View style={screenStyles.sectionCard}>
+                  {renderSectionHeader("information-circle-outline", "Tour Information")}
+                  <View style={screenStyles.infoGridRow}>
+                    <View style={screenStyles.infoTile}>
+                      <Text allowFontScaling={false} style={screenStyles.infoTileLabel}>Tour No</Text>
+                      <View style={screenStyles.infoTileValueWrap}>
+                        <Ionicons name="pricetag-outline" size={moderateScale(15)} color={CustomColors.appThemeColor} />
+                        <Text allowFontScaling={false} style={screenStyles.infoTileValueHighlight}>
+                          {values.tourNo?.toString() || "-"}
+                        </Text>
+                      </View>
+                    </View>
+                    <View style={screenStyles.infoTile}>
+                      <Text allowFontScaling={false} style={screenStyles.infoTileLabel}>Requested Date</Text>
+                      <View style={screenStyles.infoTileValueWrap}>
+                        <Ionicons name="calendar-outline" size={moderateScale(15)} color={CustomColors.textGray} />
+                        <Text allowFontScaling={false} style={screenStyles.infoTileValue}>
+                          {formatDate(values.requestDate)}
+                        </Text>
+                      </View>
+                    </View>
+                  </View>
                 </View>
 
-                <View style={styles.sectionCard}>
-                  <Text allowFontScaling={false} style={styles.sectionHeader}>Employee Details</Text>
-                  <Text allowFontScaling={false} style={styles.label}>Employee Name</Text>
-                  <TextInput style={styles.input} value={values.empName} editable={false} allowFontScaling={false} />
-                  <Text allowFontScaling={false} style={styles.label}>Employee Code</Text>
-                  <TextInput style={styles.input} value={values.empCode} editable={false} allowFontScaling={false} />
-                  <Text allowFontScaling={false} style={styles.label}>Designation</Text>
-                  <TextInput style={styles.input} value={values.empDesign} editable={false} allowFontScaling={false} />
-                  <Text allowFontScaling={false} style={styles.label}>Employee Grade</Text>
-                  <TextInput style={styles.input} value={values.empGrade} editable={false} allowFontScaling={false} />
+                <View style={screenStyles.sectionCard}>
+                  {renderSectionHeader("person-outline", "Employee Details")}
+                  <View style={screenStyles.empProfileCard}>
+                    <View style={screenStyles.empAvatarWrap}>
+                      <Ionicons name="person" size={moderateScale(22)} color={CustomColors.appThemeColor} />
+                    </View>
+                    <View style={{ flex: 1, marginLeft: horizontalScale(10) }}>
+                      <Text allowFontScaling={false} style={screenStyles.empNameText}>
+                        {values.empName || "Employee Name"}
+                      </Text>
+                      <Text allowFontScaling={false} style={screenStyles.empCodeBadge}>
+                        Emp Code: {values.empCode || "N/A"}
+                      </Text>
+                    </View>
+                  </View>
+                  <View style={screenStyles.infoGridRow}>
+                    <View style={screenStyles.infoTile}>
+                      <Text allowFontScaling={false} style={screenStyles.infoTileLabel}>Designation</Text>
+                      <Text allowFontScaling={false} style={screenStyles.infoTileValue} numberOfLines={1}>
+                        {values.empDesign || "-"}
+                      </Text>
+                    </View>
+                    <View style={screenStyles.infoTile}>
+                      <Text allowFontScaling={false} style={screenStyles.infoTileLabel}>Grade</Text>
+                      <Text allowFontScaling={false} style={screenStyles.infoTileValue} numberOfLines={1}>
+                        {values.empGrade || "-"}
+                      </Text>
+                    </View>
+                  </View>
                 </View>
 
-              <View style={styles.sectionCard}>
-  <Text allowFontScaling={false} style={styles.sectionHeader}>Tour Details</Text>
-  
-  <Text allowFontScaling={false} style={styles.label}>
-    Tour Reason <Text allowFontScaling={false} style={styles.mandatory}>*</Text>
-  </Text>
-  
-  <TouchableOpacity 
-    onPress={openReasonPicker} 
-    style={[styles.input, !isEditable && { opacity: 0.85 }]} 
-    disabled={!isEditable}
-  >
-    <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-      <Text
-        allowFontScaling={false}
-        style={{
-          color:
-            values.reason?.name || (typeof values.reason === "string" && values.reason)
-              ? CustomColors.textDark
-              : CustomColors.textGray,
-        }}
-      >
-        {values.reason?.name
-          ? String(values.reason.name)
-          : typeof values.reason === "string" && values.reason
-          ? values.reason
-          : "Select Reason"}
-      </Text>
-      {isEditable && <Ionicons name="chevron-down" size={20} color={CustomColors.textGray} />}
-    </View>
-  </TouchableOpacity>
-
-                  <View style={styles.dateRow}>
+                <View style={screenStyles.sectionCard}>
+                  {renderSectionHeader("briefcase-outline", "Tour Details")}
+                  <View style={screenStyles.fieldGroup}>
+                    <Text allowFontScaling={false} style={screenStyles.fieldLabel}>
+                      Tour Reason <Text style={screenStyles.mandatory}>*</Text>
+                    </Text>
                     <TouchableOpacity
-                      style={styles.dateColumn}
+                      onPress={openReasonPicker}
+                      style={[screenStyles.fieldPicker, !isEditable && screenStyles.fieldInputDisabled]}
+                      disabled={!isEditable}
+                      activeOpacity={0.8}
+                    >
+                      <Text
+                        allowFontScaling={false}
+                        style={values.reason?.name || (typeof values.reason === "string" && values.reason)
+                          ? screenStyles.fieldPickerText
+                          : screenStyles.fieldPickerPlaceholder}
+                        numberOfLines={1}
+                      >
+                        {values.reason?.name
+                          ? String(values.reason.name)
+                          : typeof values.reason === "string" && values.reason
+                          ? values.reason
+                          : "Select Reason"}
+                      </Text>
+                      {isEditable && <Ionicons name="chevron-down" size={18} color={CustomColors.mediumGray} />}
+                    </TouchableOpacity>
+                  </View>
+
+                  <View style={screenStyles.infoGridRow}>
+                    <TouchableOpacity
+                      style={screenStyles.dateColumn}
                       disabled={!isEditable}
                       onPress={() => {
                         setDateTargetField("startDate");
                         setIsDatePickerVisible(true);
                       }}
                     >
-                      <Text allowFontScaling={false} style={styles.label}>Tour Start Date</Text>
-                      <TextInput style={styles.input} value={formatDate(values.startDate)} editable={false} pointerEvents="none" allowFontScaling={false} />
+                      <Text allowFontScaling={false} style={screenStyles.fieldLabel}>Tour Start Date</Text>
+                      <View style={[screenStyles.fieldPicker, !isEditable && screenStyles.fieldInputDisabled]}>
+                        <Text allowFontScaling={false} style={values.startDate ? screenStyles.fieldPickerText : screenStyles.fieldPickerPlaceholder}>
+                          {formatDate(values.startDate) || "Start Date"}
+                        </Text>
+                        <Ionicons name="calendar-outline" size={18} color={CustomColors.appThemeColor} />
+                      </View>
                     </TouchableOpacity>
 
                     <TouchableOpacity
-                      style={styles.dateColumn}
+                      style={screenStyles.dateColumn}
                       disabled={!isEditable}
                       onPress={() => {
                         setDateTargetField("endDate");
                         setIsDatePickerVisible(true);
                       }}
                     >
-                      <Text allowFontScaling={false} style={styles.label}>Tour End Date</Text>
-                      <TextInput style={styles.input} value={formatDate(values.endDate)} editable={false} pointerEvents="none" allowFontScaling={false} />
+                      <Text allowFontScaling={false} style={screenStyles.fieldLabel}>Tour End Date</Text>
+                      <View style={[screenStyles.fieldPicker, !isEditable && screenStyles.fieldInputDisabled]}>
+                        <Text allowFontScaling={false} style={values.endDate ? screenStyles.fieldPickerText : screenStyles.fieldPickerPlaceholder}>
+                          {formatDate(values.endDate) || "End Date"}
+                        </Text>
+                        <Ionicons name="calendar-outline" size={18} color={CustomColors.appThemeColor} />
+                      </View>
                     </TouchableOpacity>
                   </View>
 
-                  <Text allowFontScaling={false} style={styles.label}>No of Tour Days</Text>
-                  <TextInput style={styles.input} value={String(values.durationDays || 0)} editable={false} allowFontScaling={false} />
+                  <View style={screenStyles.durationBadgeWrap}>
+                    <Ionicons name="time-outline" size={16} color={CustomColors.appThemeColor} />
+                    <Text allowFontScaling={false} style={screenStyles.durationBadgeText}>
+                      Total Tour Days: <Text style={{ fontFamily: Fonts.bold }}>{String(values.durationDays || 0)} Days</Text>
+                    </Text>
+                  </View>
 
-                  <Text allowFontScaling={false} style={styles.label}>Order No or Remarks</Text>
-                  <TextInput
-                    style={styles.input}
-                    value={values.remarks}
-                    onChangeText={handleChange("remarks")}
-                    editable={isEditable}
-                    allowFontScaling={false}
-                  />
-
-                  {/* Permitted By Field */}
-                  <Text allowFontScaling={false} style={styles.label}>Permitted By</Text>
-                  <TouchableOpacity onPress={handleOpenPermittedByPicker} disabled={!isEditable}>
+                  <View style={screenStyles.fieldGroup}>
+                    <Text allowFontScaling={false} style={screenStyles.fieldLabel}>Order No or Remarks</Text>
                     <TextInput
-                      style={styles.input}
-                      value={
-                        values.permittedby?.full_name
-                          ? `(${values.permittedby.code || ""}) ${values.permittedby.full_name}`.trim()
-                          : ""
-                      }
-                      editable={false}
-                      pointerEvents="none"
+                      style={[screenStyles.fieldInput, !isEditable && screenStyles.fieldInputDisabled]}
+                      value={values.remarks}
+                      onChangeText={handleChange("remarks")}
+                      editable={isEditable}
                       allowFontScaling={false}
                     />
-                  </TouchableOpacity>
+                  </View>
+
+                  <View style={screenStyles.fieldGroup}>
+                    <Text allowFontScaling={false} style={screenStyles.fieldLabel}>Permitted By</Text>
+                    <TouchableOpacity
+                      onPress={handleOpenPermittedByPicker}
+                      disabled={!isEditable}
+                      style={[screenStyles.fieldPicker, !isEditable && screenStyles.fieldInputDisabled]}
+                      activeOpacity={0.8}
+                    >
+                      <Text
+                        allowFontScaling={false}
+                        style={(values.permittedby?.full_name || values.permittedby?.name)
+                          ? screenStyles.fieldPickerText
+                          : screenStyles.fieldPickerPlaceholder}
+                        numberOfLines={1}
+                      >
+                        {formatCodeAndName(
+                          values.permittedby?.code,
+                          values.permittedby?.full_name || values.permittedby?.name
+                        ) || "Select Employee"}
+                      </Text>
+                      {isEditable && <Ionicons name="chevron-down" size={18} color={CustomColors.mediumGray} />}
+                    </TouchableOpacity>
+                  </View>
                 </View>
 
-                <View style={styles.sectionCard}>
-                  <Text allowFontScaling={false} style={styles.sectionHeader}>Tour Itinerary Table</Text>
+                <View style={screenStyles.sectionCard}>
+                  {renderSectionHeader(
+                    "map-outline",
+                    "Tour Itinerary",
+                    <View style={screenStyles.legBadge}>
+                      <Text allowFontScaling={false} style={screenStyles.legBadgeText}>
+                        {values.details?.length || 0} {(values.details?.length || 0) === 1 ? "Stop" : "Stops"}
+                      </Text>
+                    </View>
+                  )}
                   {(!values.details || values.details.length === 0) ? (
                     <Text
                       allowFontScaling={false}
@@ -1282,12 +2096,16 @@ console.log("Submit Response:", response);
                     </Text>
                   ) : (
                     (values.details || []).map((item, index) => (
-                      <View key={index} style={{ borderBottomWidth: 1, borderBottomColor: CustomColors.borderLight, paddingBottom: 15, marginBottom: 15 }}>
-                        <Text style={[styles.label, { color: CustomColors.appThemeColor }]}>S.No: {index + 1}</Text>
+                      <View key={index} style={screenStyles.itineraryLegCard}>
+                        <View style={screenStyles.itineraryLegHeader}>
+                          <View style={screenStyles.legBadge}>
+                            <Text allowFontScaling={false} style={screenStyles.legBadgeText}>Leg {index + 1}</Text>
+                          </View>
+                        </View>
 
-                        <View style={styles.dateRow}>
+                        <View style={screenStyles.infoGridRow}>
                           <TouchableOpacity
-                            style={styles.dateColumn}
+                            style={screenStyles.dateColumn}
                             disabled={!isEditable}
                             onPress={() => {
                               if (!values?.startDate || !values?.endDate) {
@@ -1299,12 +2117,17 @@ console.log("Submit Response:", response);
                               setIsDatePickerVisible(true);
                             }}
                           >
-                            <Text allowFontScaling={false} style={styles.label}>Start Date</Text>
-                            <TextInput style={styles.input} value={formatDate(item.detailStartDate)} editable={false} pointerEvents="none" allowFontScaling={false} />
+                            <Text allowFontScaling={false} style={screenStyles.fieldLabel}>Start Date</Text>
+                            <View style={[screenStyles.fieldPicker, !isEditable && screenStyles.fieldInputDisabled]}>
+                              <Text allowFontScaling={false} style={item.detailStartDate ? screenStyles.fieldPickerText : screenStyles.fieldPickerPlaceholder}>
+                                {formatDate(item.detailStartDate) || "Start Date"}
+                              </Text>
+                              <Ionicons name="calendar-outline" size={17} color={CustomColors.appThemeColor} />
+                            </View>
                           </TouchableOpacity>
 
                           <TouchableOpacity
-                            style={styles.dateColumn}
+                            style={screenStyles.dateColumn}
                             disabled={!isEditable}
                             onPress={() => {
                               if (!values?.startDate || !values?.endDate) {
@@ -1316,32 +2139,37 @@ console.log("Submit Response:", response);
                               setIsDatePickerVisible(true);
                             }}
                           >
-                            <Text allowFontScaling={false} style={styles.label}>End Date</Text>
-                            <TextInput style={styles.input} value={formatDate(item.detailEndDate)} editable={false} pointerEvents="none" allowFontScaling={false} />
+                            <Text allowFontScaling={false} style={screenStyles.fieldLabel}>End Date</Text>
+                            <View style={[screenStyles.fieldPicker, !isEditable && screenStyles.fieldInputDisabled]}>
+                              <Text allowFontScaling={false} style={item.detailEndDate ? screenStyles.fieldPickerText : screenStyles.fieldPickerPlaceholder}>
+                                {formatDate(item.detailEndDate) || "End Date"}
+                              </Text>
+                              <Ionicons name="calendar-outline" size={17} color={CustomColors.appThemeColor} />
+                            </View>
                           </TouchableOpacity>
                         </View>
 
-                        <Text allowFontScaling={false} style={styles.label}>Starting Point</Text>
+                        <Text allowFontScaling={false} style={screenStyles.fieldLabel}>Starting Point</Text>
                         <TextInput
-                          style={styles.input}
+                          style={[screenStyles.fieldInput, !isEditable && screenStyles.fieldInputDisabled]}
                           value={item.startingpoint}
                           onChangeText={(text) => setFieldValue(`details[${index}].startingpoint`, text)}
                           editable={isEditable}
                           allowFontScaling={false}
                         />
 
-                        <Text allowFontScaling={false} style={styles.label}>Place of Visit</Text>
+                        <Text allowFontScaling={false} style={screenStyles.fieldLabel}>Place of Visit</Text>
                         <TextInput
-                          style={styles.input}
+                          style={[screenStyles.fieldInput, !isEditable && screenStyles.fieldInputDisabled]}
                           value={item.placeofvisit}
                           onChangeText={(text) => setFieldValue(`details[${index}].placeofvisit`, text)}
                           editable={isEditable}
                           allowFontScaling={false}
                         />
 
-                        <Text allowFontScaling={false} style={styles.label}>Purpose of Visit</Text>
+                        <Text allowFontScaling={false} style={screenStyles.fieldLabel}>Purpose of Visit</Text>
                         <TextInput
-                          style={styles.input}
+                          style={[screenStyles.fieldInput, !isEditable && screenStyles.fieldInputDisabled]}
                           value={item.purposeofvisit}
                           onChangeText={(text) => setFieldValue(`details[${index}].purposeofvisit`, text)}
                           editable={isEditable}
@@ -1353,19 +2181,23 @@ console.log("Submit Response:", response);
                 </View>
 
                 {/* Upload Attachments Section */}
-                <View style={styles.sectionCard}>
-                  <Text allowFontScaling={false} style={styles.sectionHeader}>Upload Attachments</Text>
-                  
+                <View style={screenStyles.sectionCard}>
+                  {renderSectionHeader("attach-outline", "Upload Attachments")}
+
                   {(isEditable || isChecker) && (
-                    <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: verticalScale(10) }}>
-                      <TouchableOpacity style={modalstyles.pickFileBtn} onPress={handlePickLocalFiles}>
-                        <Ionicons name="document-attach-outline" size={20} color={CustomColors.white} />
-                        <Text style={modalstyles.btnText}> Pick Files</Text>
+                    <View style={screenStyles.fileActionRow}>
+                      <TouchableOpacity style={screenStyles.fileActionBtn} onPress={handlePickLocalFiles} activeOpacity={0.8}>
+                        <Ionicons name="document-attach-outline" size={20} color="#ffffff" />
+                        <Text allowFontScaling={false} style={screenStyles.fileActionText}>Pick Files</Text>
                       </TouchableOpacity>
 
-                      <TouchableOpacity style={modalstyles.cameraBtn} onPress={openCamera}>
-                        <Ionicons name="camera-outline" size={20} color={CustomColors.white} />
-                        <Text style={modalstyles.btnText}> Camera</Text>
+                      <TouchableOpacity
+                        style={[screenStyles.fileActionBtn, screenStyles.fileActionBtnCamera]}
+                        onPress={openCamera}
+                        activeOpacity={0.8}
+                      >
+                        <Ionicons name="camera-outline" size={20} color="#ffffff" />
+                        <Text allowFontScaling={false} style={screenStyles.fileActionText}>Camera</Text>
                       </TouchableOpacity>
                     </View>
                   )}
@@ -1380,63 +2212,75 @@ console.log("Submit Response:", response);
                     />
                   )}
 
-                  <TouchableOpacity style={modalstyles.attachmentBtn} onPress={() => setIsAttachmentModalVisible(true)}>
-                    <Ionicons name="attach-outline" size={20} color={CustomColors.white} />
-                    <Text allowFontScaling={false} style={modalstyles.attachmentBtnText}>
+                  <TouchableOpacity
+                    style={screenStyles.attachmentActionBtn}
+                    onPress={() => setIsAttachmentModalVisible(true)}
+                    activeOpacity={0.8}
+                  >
+                    <Ionicons name="attach-outline" size={18} color={CustomColors.appThemeColor} />
+                    <Text allowFontScaling={false} style={screenStyles.attachmentActionText}>
                       View All Attachments ({totalAttachmentCount})
                     </Text>
                   </TouchableOpacity>
                 </View>
 
                 {/* To Approver Section */}
-                <View style={styles.sectionCard}>
-                  <Text allowFontScaling={false} style={styles.sectionHeader}>To Approver</Text>
+                <View style={screenStyles.sectionCard}>
+                  {renderSectionHeader("shield-checkmark-outline", "To Approver")}
 
-                  <Text allowFontScaling={false} style={styles.label}>Branch</Text>
-                  <TouchableOpacity onPress={handleOpenBranchPicker} disabled={!isEditable && !isChecker}>
-                    <TextInput
-                      style={styles.input}
-                      value={
-                        values.empbranchgid?.name
-                          ? `(${values.empbranchgid.code || ""}) ${values.empbranchgid.name}`.trim()
-                          : ""
-                      }
-                      editable={false}
-                      pointerEvents="none"
-                      allowFontScaling={false}
-                    />
-                  </TouchableOpacity>
+                  <View style={screenStyles.fieldGroup}>
+                    <Text allowFontScaling={false} style={screenStyles.fieldLabel}>
+                      Approver Branch <Text style={screenStyles.mandatory}>*</Text>
+                    </Text>
+                    <TouchableOpacity
+                      onPress={handleOpenBranchPicker}
+                      disabled={!isEditable && !isChecker}
+                      style={[screenStyles.fieldPicker, !isEditable && !isChecker && screenStyles.fieldInputDisabled]}
+                      activeOpacity={0.8}
+                    >
+                      <Text allowFontScaling={false} style={values.empbranchgid?.name ? screenStyles.fieldPickerText : screenStyles.fieldPickerPlaceholder} numberOfLines={1}>
+                        {formatCodeAndName(values.empbranchgid?.code, values.empbranchgid?.name) || "Select Branch"}
+                      </Text>
+                      {(isEditable || isChecker) && <Ionicons name="chevron-down" size={18} color={CustomColors.mediumGray} />}
+                    </TouchableOpacity>
+                  </View>
 
-                  <Text allowFontScaling={false} style={styles.label}>Approver Employee</Text>
-                  <TouchableOpacity
-                    onPress={() => handleOpenApproverPicker(values.empbranchgid?.id)}
-                    disabled={(!isEditable && !isChecker) || !isValidId(values.empbranchgid?.id)}
-                  >
-                    <TextInput
-                      style={styles.input}
-                      value={
-                        values.approval?.full_name
-                          ? `(${values.approval.code || ""}) ${values.approval.full_name}`.trim()
-                          : ""
-                      }
-                      editable={false}
-                      pointerEvents="none"
-                      allowFontScaling={false}
-                    />
-                  </TouchableOpacity>
+                  <View style={screenStyles.fieldGroup}>
+                    <Text allowFontScaling={false} style={screenStyles.fieldLabel}>
+                      Approver Employee <Text style={screenStyles.mandatory}>*</Text>
+                    </Text>
+                    <TouchableOpacity
+                      onPress={() => handleOpenApproverPicker(values.empbranchgid?.id)}
+                      disabled={(!isEditable && !isChecker) || !isValidId(values.empbranchgid?.id)}
+                      style={[screenStyles.fieldPicker, !isEditable && !isChecker && screenStyles.fieldInputDisabled]}
+                      activeOpacity={0.8}
+                    >
+                      <Text
+                        allowFontScaling={false}
+                        style={(values.approval?.full_name || values.approval?.name)
+                          ? screenStyles.fieldPickerText
+                          : screenStyles.fieldPickerPlaceholder}
+                        numberOfLines={1}
+                      >
+                        {formatCodeAndName(
+                          values.approval?.code,
+                          values.approval?.full_name || values.approval?.name
+                        ) || "Select Employee"}
+                      </Text>
+                      {(isEditable || isChecker) && <Ionicons name="chevron-down" size={18} color={CustomColors.mediumGray} />}
+                    </TouchableOpacity>
+                  </View>
                 </View>
 
                 {/* Approver Remarks Section */}
                 {(from === "CHECKER") || (from === "CANCEL_MAKER") ? (
-                  <View style={styles.sectionCard}>
-                    <Text allowFontScaling={false} style={styles.sectionHeader}>
-                      {isChecker ? "Approver Remarks" : "Cancel Remarks"}
-                    </Text>
+                  <View style={screenStyles.sectionCard}>
+                    {renderSectionHeader("chatbox-ellipses-outline", isChecker ? "Approver Remarks" : "Cancel Remarks")}
                     <TextInput
-                      style={[styles.input, { minHeight: verticalScale(80), textAlignVertical: "top" }]}
+                      style={[screenStyles.fieldInput, { minHeight: verticalScale(80), textAlignVertical: "top" }]}
                       editable={true}
                       placeholder="Enter remarks here..."
-                      placeholderTextColor={CustomColors.textGray}
+                      placeholderTextColor={isDark ? "#64748b" : "#94a3b8"}
                       value={values.approverRemarks}
                       onChangeText={handleChange("approverRemarks")}
                       multiline
@@ -1449,13 +2293,20 @@ console.log("Submit Response:", response);
               </ScrollView>
 
               {/* Action Buttons Container */}
-              <View style={styles.submitButtonContainer}>
+              <View style={screenStyles.submitBar}>
                 {from === "MAKER" && isMaker && (
-                  <TouchableOpacity style={styles.submitButtonFullWidth} onPress={formikSubmit} disabled={isSubmitting || !isEditable}>
+                  <TouchableOpacity
+                    style={[
+                      screenStyles.submitBtn,
+                      (isSubmitting || !isEditable) && screenStyles.submitBtnDisabled,
+                    ]}
+                    onPress={formikSubmit}
+                    disabled={isSubmitting || !isEditable}
+                  >
                     {isSubmitting ? (
                       <ActivityIndicator color={CustomColors.textWhite} />
                     ) : (
-                      <Text allowFontScaling={false} style={styles.submitButtonText}>Update Tour</Text>
+                      <Text allowFontScaling={false} style={screenStyles.submitBtnText}>Update Tour</Text>
                     )}
                   </TouchableOpacity>
                 )}
@@ -1502,21 +2353,21 @@ console.log("Submit Response:", response);
                 {/* Cancel Maker Actions */}
                 {isCancelMaker && (
                   <TouchableOpacity
-                    style={styles.submitButtonFullWidth}
+                    style={screenStyles.submitBtn}
                     onPress={() => handleCancelSubmit(values)}
                     disabled={isSubmitting}
                   >
-                    <Text allowFontScaling={false} style={styles.submitButtonText}>Submit Cancel Request</Text>
+                    <Text allowFontScaling={false} style={screenStyles.submitBtnText}>Submit Cancel Request</Text>
                   </TouchableOpacity>
                 )}
 
                 {/* View Mode Back Button */}
                 {isViewMode && (
                   <TouchableOpacity
-                    style={[styles.submitButtonFullWidth, { backgroundColor: CustomColors.appThemeColor }]}
+                    style={screenStyles.submitBtn}
                     onPress={() => navigation.goBack()}
                   >
-                    <Text allowFontScaling={false} style={styles.submitButtonText}>Back</Text>
+                    <Text allowFontScaling={false} style={screenStyles.submitBtnText}>Back</Text>
                   </TouchableOpacity>
                 )}
               </View>
@@ -1587,73 +2438,145 @@ console.log("Submit Response:", response);
                   />
                 );
               })()}
-<CustomActionSheetPicker
-  pickerStatus={isReasonPickerVisible}
-  setPickerStatus={setIsReasonPickerVisible}
-  title="Select Tour Reason"
-  optionsData={reasonList.map((reason) => ({
-    label: reason.name,
-    value: reason.id,
-    raw: reason,
-  }))}
-  RenderItem={renderDropdownItem}
-  onPress={(selected) => {
-    setFieldValue("reason", { id: selected.raw.id, name: selected.raw.name });
-    setIsReasonPickerVisible(false);
-  }}
-  isLoading={isReasonLoading}
-/>
-              <CustomActionSheetPicker
-                pickerStatus={isPermittedByPickerVisible}
-                setPickerStatus={setIsPermittedByPickerVisible}
-                title="Select Permitted By"
-                optionsData={permittedByList.map((emp) => ({
-                  label: `(${emp.code}) ${emp.full_name || emp.name}`,
-                  value: emp.id,
-                  raw: emp,
-                }))}
-                RenderItem={renderDropdownItem}
-                onPress={(selected) => {
-                  setFieldValue("permittedby", normalizePerson(selected.raw));
-                  setIsPermittedByPickerVisible(false);
-                }}
-                isLoading={isEmpLoading}
-              />
+              {isReasonPickerVisible && (
+                <CustomActionSheetPicker
+                  pickerStatus={isReasonPickerVisible}
+                  setPickerStatus={(visible) => {
+                    if (!visible) {
+                      cancelPickerSearch("reason", reasonSearchTimeoutRef, setIsReasonSearchPending);
+                      setIsReasonLoading(false);
+                      setIsReasonLoadingMore(false);
+                    }
+                    setIsReasonPickerVisible(visible);
+                  }}
+                  title="Select Reason"
+                  optionsData={reasonList.map((reason) => ({
+                    label: String(reason.name ?? ""),
+                    value: reason.id,
+                    raw: reason,
+                  }))}
+                  RenderItem={RenderDropdownItem}
+                  onPress={(selected) => {
+                    setFieldValue("reason", { id: selected.raw.id, name: selected.raw.name });
+                    setIsReasonPickerVisible(false);
+                  }}
+                  selected={{
+                    label: values.reason?.name,
+                    value: values.reason?.id,
+                  }}
+                  onSearch={handleSearchReason}
+                  isLoading={isReasonLoading || isReasonSearchPending}
+                  isFetchingMore={isReasonLoadingMore}
+                  onEndReached={handleLoadMoreReasons}
+                  hasMoreData={hasMoreReasons}
+                />
+              )}
 
-              <CustomActionSheetPicker
-                pickerStatus={isBranchPickerVisible}
-                setPickerStatus={setIsBranchPickerVisible}
-                title="Select Branch"
-                optionsData={branchList.map((branch) => ({
-                  label: `(${branch.code}) ${branch.name}`,
-                  value: branch.id,
-                  raw: branch,
-                }))}
-                RenderItem={renderDropdownItem}
-                onPress={(selected) => {
-                  setFieldValue("empbranchgid", normalizeBranch(selected.raw));
-                  setFieldValue("approval", null);
-                  setIsBranchPickerVisible(false);
-                }}
-                isLoading={isBranchLoading}
-              />
+              {isPermittedByPickerVisible && (
+                <CustomActionSheetPicker
+                  pickerStatus={isPermittedByPickerVisible}
+                  setPickerStatus={(visible) => {
+                    if (!visible) {
+                      cancelPickerSearch("permittedBy", permittedBySearchTimeoutRef, setIsPermittedBySearchPending);
+                      setIsPermittedByLoading(false);
+                      setIsPermittedByLoadingMore(false);
+                    }
+                    setIsPermittedByPickerVisible(visible);
+                  }}
+                  title="Select Permitted By"
+                  optionsData={permittedByList.map((emp) => ({
+                    label: formatCodeAndName(emp.code, emp.full_name || emp.name || ""),
+                    value: emp.id ?? emp.employeegid,
+                    raw: emp,
+                  }))}
+                  RenderItem={RenderDropdownItem}
+                  onPress={(selected) => {
+                    setFieldValue("permittedby", normalizePerson(selected.raw));
+                    setIsPermittedByPickerVisible(false);
+                  }}
+                  selected={{
+                    label: values.permittedby?.full_name || values.permittedby?.name,
+                    value: values.permittedby?.id,
+                  }}
+                  onSearch={handleSearchPermittedBy}
+                  isLoading={isPermittedByLoading || isPermittedBySearchPending}
+                  isFetchingMore={isPermittedByLoadingMore}
+                  onEndReached={handleLoadMorePermittedBy}
+                  hasMoreData={hasMorePermittedBy}
+                />
+              )}
 
-              <CustomActionSheetPicker
-                pickerStatus={isApproverPickerVisible}
-                setPickerStatus={setIsApproverPickerVisible}
-                title="Select Approver Employee"
-                optionsData={approverList.map((emp) => ({
-                  label: `(${emp.code}) ${emp.full_name || emp.name}`,
-                  value: emp.id,
-                  raw: emp,
-                }))}
-                RenderItem={renderDropdownItem}
-                onPress={(selected) => {
-                  setFieldValue("approval", normalizePerson(selected.raw));
-                  setIsApproverPickerVisible(false);
-                }}
-                isLoading={isEmpLoading}
-              />
+              {isBranchPickerVisible && (
+                <CustomActionSheetPicker
+                  pickerStatus={isBranchPickerVisible}
+                  setPickerStatus={(visible) => {
+                    if (!visible) {
+                      cancelPickerSearch("branch", branchSearchTimeoutRef, setIsBranchSearchPending);
+                      setIsBranchLoading(false);
+                      setIsBranchLoadingMore(false);
+                    }
+                    setIsBranchPickerVisible(visible);
+                  }}
+                  title="Select Approver Branch"
+                  optionsData={branchList.map((branch) => ({
+                    label: formatCodeAndName(branch.code, branch.name || ""),
+                    value: branch.id,
+                    raw: branch,
+                  }))}
+                  RenderItem={RenderDropdownItem}
+                  onPress={(selected) => {
+                    setFieldValue("empbranchgid", normalizeBranch(selected.raw));
+                    setFieldValue("approval", null);
+                    setIsBranchPickerVisible(false);
+                  }}
+                  selected={{
+                    label: values.empbranchgid?.name,
+                    value: values.empbranchgid?.id,
+                  }}
+                  onSearch={handleSearchBranch}
+                  isLoading={isBranchLoading || isBranchSearchPending}
+                  isFetchingMore={isBranchLoadingMore}
+                  onEndReached={handleLoadMoreBranches}
+                  hasMoreData={hasMoreBranches}
+                />
+              )}
+
+              {isApproverPickerVisible && (
+                <CustomActionSheetPicker
+                  pickerStatus={isApproverPickerVisible}
+                  setPickerStatus={(visible) => {
+                    if (!visible) {
+                      cancelPickerSearch("approver", approverSearchTimeoutRef, setIsApproverSearchPending);
+                      setIsApproverLoading(false);
+                      setIsApproverLoadingMore(false);
+                    }
+                    setIsApproverPickerVisible(visible);
+                  }}
+                  title="Select Approver Employee"
+                  optionsData={approverList.map((emp) => ({
+                    label: formatCodeAndName(
+                      emp.code,
+                      emp.full_name || emp.name || emp.employee_name || ""
+                    ),
+                    value: emp.id ?? emp.employeegid,
+                    raw: emp,
+                  }))}
+                  RenderItem={RenderDropdownItem}
+                  onPress={(selected) => {
+                    setFieldValue("approval", normalizePerson(selected.raw));
+                    setIsApproverPickerVisible(false);
+                  }}
+                  selected={{
+                    label: values.approval?.full_name || values.approval?.name,
+                    value: values.approval?.id,
+                  }}
+                  onSearch={handleSearchApprovers}
+                  isLoading={isApproverLoading || isApproverSearchPending}
+                  isFetchingMore={isApproverLoadingMore}
+                  onEndReached={handleLoadMoreApprovers}
+                  hasMoreData={hasMoreApprovers}
+                />
+              )}
             </>
           )}
         </Formik>

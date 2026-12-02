@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import {
   Modal,
   View,
@@ -15,6 +15,7 @@ import { useDispatch, useSelector, shallowEqual } from "react-redux";
 import { getCustomColors } from "../../styles/CustomColors";
 import { styles } from "../../styles/StyleSheet";
 import CustomActionSheetPicker from "../pickers/ActionSheetPicker";
+import ToastMessage from "../toast/ToastMessage";
 import {
   useLazyBranchListQuery,
   useLazyEmployeeListQuery
@@ -74,8 +75,16 @@ const FilterModal = ({
   const { branchs } = useSelector((state) => state.Dropdowns, shallowEqual);
 
   // RTK Queries
-  const [fetchBranchList, { data: branchListData, isLoading: isBranchLoading }] = useLazyBranchListQuery();
-  const [fetchEmployeeList, { data: employeeListData, isLoading: isEmployeeLoading }] = useLazyEmployeeListQuery();
+  const [fetchBranchList, {
+    currentData: branchListData,
+    isFetching: isBranchFetching,
+    originalArgs: branchListArgs,
+  }] = useLazyBranchListQuery();
+  const [fetchEmployeeList, {
+    currentData: employeeListData,
+    isFetching: isEmployeeFetching,
+    originalArgs: employeeListArgs,
+  }] = useLazyEmployeeListQuery();
 
   const [localFilters, setLocalFilters] = useState(filters);
   const [showDatePicker, setShowDatePicker] = useState(false);
@@ -88,6 +97,8 @@ const FilterModal = ({
   // Employee state
   const [employeeOptions, setEmployeeOptions] = useState([]);
   const [employeeSearchText, setEmployeeSearchText] = useState("");
+  const [employeePage, setEmployeePage] = useState(1);
+  const [hasMoreEmployees, setHasMoreEmployees] = useState(true);
 
   const [pickerStates, setPickerStates] = useState({
     status: false,
@@ -97,6 +108,23 @@ const FilterModal = ({
     bookingStatus: false,
     travelStatus: false,
   });
+
+  const requestBranchPage = useCallback(
+    (args) =>
+      fetchBranchList(args).unwrap().catch((error) => {
+        setHasMoreBranches(false);
+        ToastMessage(error?.data?.message || "Failed to fetch branches.");
+      }),
+    [fetchBranchList]
+  );
+  const requestEmployeePage = useCallback(
+    (args) =>
+      fetchEmployeeList(args).unwrap().catch((error) => {
+        setHasMoreEmployees(false);
+        ToastMessage(error?.data?.message || "Failed to fetch employees.");
+      }),
+    [fetchEmployeeList]
+  );
 
   // Memoized branch dropdown options
   const employeeBranchOptions = useMemo(
@@ -116,7 +144,7 @@ const FilterModal = ({
   // Fetch branches on open
   useEffect(() => {
     if (pickerStates.employeeBranch && branchs.length === 0) {
-      fetchBranchList({ name: branchSearchText, page: 1 });
+      requestBranchPage({ name: branchSearchText, page: 1 });
       setBranchPage(1);
     }
   }, [pickerStates.employeeBranch]);
@@ -124,18 +152,23 @@ const FilterModal = ({
   // Update branches in Redux
   useEffect(() => {
     if (branchListData?.data) {
-      branchPage === 1
+      const page = branchListArgs?.page ?? 1;
+      page === 1
         ? dispatch(setBranchList(branchListData))
         : dispatch(updateBranchList(branchListData));
+      setBranchPage(page);
       setHasMoreBranches(branchListData.pagination?.has_next ?? branchListData.data.length >= 10);
     }
-  }, [branchListData]);
+  }, [branchListData, branchListArgs, dispatch]);
 
   // Fetch branchwise/search employees when picker opens or branch changes
   useEffect(() => {
     if (pickerStates.employeeName) {
       const branchId = localFilters.employeeBranch?.value || 0;
-      fetchEmployeeList({ branchId, name: employeeSearchText, page: 1 });
+      setEmployeeOptions([]);
+      setEmployeePage(1);
+      setHasMoreEmployees(true);
+      requestEmployeePage({ branchId, name: employeeSearchText, page: 1 });
     }
   }, [pickerStates.employeeName, localFilters.employeeBranch]);
 
@@ -148,9 +181,24 @@ const FilterModal = ({
         code: emp.code,
         name: emp.name,
       }));
-      setEmployeeOptions(mappedEmployees);
+      const page = employeeListArgs?.page ?? 1;
+      setEmployeePage(page);
+      setEmployeeOptions((previous) => {
+        if (page === 1) return mappedEmployees;
+        const existingIds = new Set(previous.map((employee) => String(employee.value)));
+        return [
+          ...previous,
+          ...mappedEmployees.filter((employee) => !existingIds.has(String(employee.value))),
+        ];
+      });
+      setHasMoreEmployees(
+        employeeListData.pagination?.has_next ?? employeeListData.data.length >= 10
+      );
+    } else if (employeeListData && (employeeListArgs?.page ?? 1) === 1) {
+      setEmployeeOptions([]);
+      setHasMoreEmployees(false);
     }
-  }, [employeeListData]);
+  }, [employeeListData, employeeListArgs]);
 
   const handleDateChange = (event, selectedDate) => {
     setShowDatePicker(Platform.OS === "ios");
@@ -251,26 +299,50 @@ const FilterModal = ({
               ? (text) => {
                 if (key === "employeeBranch") {
                   setBranchSearchText(text);
-                  fetchBranchList({ name: text, page: 1 });
+                  requestBranchPage({ name: text, page: 1 });
                   setBranchPage(1);
                 } else if (key === "employeeName") {
                   setEmployeeSearchText(text);
+                  setEmployeeOptions([]);
+                  setEmployeePage(1);
+                  setHasMoreEmployees(true);
                   const branchId = localFilters.employeeBranch?.value || 0;
-                  fetchEmployeeList({ branchId, name: text, page: 1 });
+                  requestEmployeePage({ branchId, name: text, page: 1 });
                 }
               }
               : null
           }
-          isLoading={key === "employeeBranch" ? isBranchLoading : key === "employeeName" ? isEmployeeLoading : false}
-          isFetchingMore={false}
+          isLoading={
+            key === "employeeBranch"
+              ? isBranchFetching && branchPage === 1
+              : key === "employeeName" && isEmployeeFetching && employeePage === 1
+          }
+          isFetchingMore={
+            key === "employeeBranch"
+              ? isBranchFetching && branchPage > 1
+              : key === "employeeName" && isEmployeeFetching && employeePage > 1
+          }
           onEndReached={() => {
-            if (key === "employeeBranch" && !isBranchLoading && hasMoreBranches) {
+            if (key === "employeeBranch" && !isBranchFetching && hasMoreBranches) {
               const nextPage = branchPage + 1;
-              fetchBranchList({ name: branchSearchText, page: nextPage });
+              requestBranchPage({ name: branchSearchText, page: nextPage });
               setBranchPage(nextPage);
+            } else if (key === "employeeName" && !isEmployeeFetching && hasMoreEmployees) {
+              const nextPage = employeePage + 1;
+              const branchId = localFilters.employeeBranch?.value || 0;
+              requestEmployeePage({
+                branchId,
+                name: employeeSearchText,
+                page: nextPage,
+              });
+              setEmployeePage(nextPage);
             }
           }}
-          hasMoreData={key === "employeeBranch" ? hasMoreBranches : false}
+          hasMoreData={
+            key === "employeeBranch"
+              ? hasMoreBranches
+              : key === "employeeName" && hasMoreEmployees
+          }
         />
       )}
     </>

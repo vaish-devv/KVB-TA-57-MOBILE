@@ -2,7 +2,6 @@ import {
   StyleSheet,
   Text,
   View,
-  ActivityIndicator,
   TouchableOpacity,
   Platform,
 } from "react-native";
@@ -58,7 +57,7 @@ const TravelMakerSummaryScreen = ({ navigation }) => {
     (state) => state.selfOrOnBehalf
   );
 
-  const [trigger, { isLoading, isFetching, isError, error, data }] =
+  const [trigger, { isFetching, isError, error, data }] =
     useLazyExpenseApprovalSummarryQuery();
 
   const [page, setPage] = useState(1);
@@ -259,40 +258,6 @@ const TravelMakerSummaryScreen = ({ navigation }) => {
         listWrap: {
           flex: 1,
           paddingHorizontal: horizontalScale(14),
-        },
-        loadingContainer: {
-          flex: 1,
-          alignItems: "center",
-          justifyContent: "center",
-          padding: moderateScale(24),
-          backgroundColor: isDark ? CustomColors.screenBackground : "#f8fafc",
-        },
-        loadingCard: {
-          backgroundColor: CustomColors.cardBackground || "#fff",
-          borderRadius: moderateScale(14),
-          padding: moderateScale(24),
-          alignItems: "center",
-          borderWidth: 1,
-          borderColor: isDark ? "#334155" : "#e2e8f0",
-          elevation: 2,
-          shadowColor: "#000",
-          shadowOpacity: 0.05,
-          shadowOffset: { width: 0, height: 2 },
-          shadowRadius: 6,
-          width: "80%",
-        },
-        loadingTitle: {
-          marginTop: verticalScale(12),
-          fontSize: moderateScale(15),
-          fontFamily: Fonts.semiBold,
-          color: CustomColors.textDark,
-        },
-        loadingSubtitle: {
-          marginTop: verticalScale(4),
-          fontSize: moderateScale(12),
-          fontFamily: Fonts.regular,
-          color: CustomColors.textMuted || "#64748b",
-          textAlign: "center",
         },
         noDataContainer: {
           flex: 1,
@@ -501,22 +466,6 @@ const TravelMakerSummaryScreen = ({ navigation }) => {
     setFiltersCleared(true);
     setFilterModalVisible(false);
   };
-
-  if (isFetching && page === 1) {
-    return (
-      <View style={screenStyles.loadingContainer}>
-        <View style={screenStyles.loadingCard}>
-          <ActivityIndicator size="large" color={CustomColors.appThemeColor} />
-          <Text allowFontScaling={false} style={screenStyles.loadingTitle}>
-            Loading Approvals
-          </Text>
-          <Text allowFontScaling={false} style={screenStyles.loadingSubtitle}>
-            Fetching expense records, please wait...
-          </Text>
-        </View>
-      </View>
-    );
-  }
 
   return (
     <SafeAreaView style={screenStyles.container} edges={['bottom', 'left', 'right']}>

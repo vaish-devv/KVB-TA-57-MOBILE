@@ -19,7 +19,6 @@ import {
   KeyboardAvoidingView,
   Modal,
   FlatList,
-  Pressable,
 } from "react-native";
 import { Fonts } from '../../styles/Fonts';
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -86,6 +85,18 @@ const formatDateTime = (date) => {
   const pad = (n) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.0`;
 };
+
+
+const formatDateAtNoon = (date) => {
+  if (!date) return null;
+
+  const d = new Date(date);
+
+  const pad = (n) => String(n).padStart(2, "0");
+
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} 12:00:00.0`;
+};
+
 
 const safeSearchText = (text) => {
   if (typeof text === "string") return text;
@@ -516,12 +527,24 @@ const TravelMakerCreateScreen = ({ navigation, route }) => {
   const [permittedByList, setPermittedByList] = useState([]);
   const [permittedByPage, setPermittedByPage] = useState(1);
   const [hasMorePermittedBy, setHasMorePermittedBy] = useState(true);
-  const [permittedBySearch, setPermittedBySearch] = useState("");
   const [isPermittedByFetching, setIsPermittedByFetching] = useState(false);
   const [isPermittedByFetchingMore, setIsPermittedByFetchingMore] = useState(false);
-  const [selectedPermittedBy, setSelectedPermittedBy] = useState(null);
   const permittedByDebounceRef = useRef(null);
   const permittedBySearchRef = useRef("");
+  const permittedByRequestRef = useRef(null);
+  const permittedByRequestIdRef = useRef(0);
+  useEffect(() => () => {
+    if (permittedByDebounceRef.current) {
+      clearTimeout(permittedByDebounceRef.current);
+    }
+    permittedByRequestIdRef.current += 1;
+    const request = permittedByRequestRef.current;
+    permittedByRequestRef.current = null;
+    if (request) {
+      request.abort();
+      request.unsubscribe?.();
+    }
+  }, []);
 
   // Other picker lists
   const [approverBranchList, setApproverBranchList] = useState([]);
@@ -533,9 +556,13 @@ const TravelMakerCreateScreen = ({ navigation, route }) => {
   const [approverEmpPage, setApproverEmpPage] = useState(1);
   const [hasMoreApproverEmp, setHasMoreApproverEmp] = useState(true);
   const [currentApproverEmpSearchQuery, setCurrentApproverEmpSearchQuery] = useState("");
+  const approverBranchSearchTimeoutRef = useRef(null);
+  const approverEmpSearchTimeoutRef = useRef(null);
+  const approverBranchLoadMoreRef = useRef(false);
+  const approverEmpLoadMoreRef = useRef(false);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [reasonPage, setReasonPage] = useState(0);
+  const [reasonPage, setReasonPage] = useState(1);
   const [CityPage, setCityPage] = useState(1);
   const [hasMoreReasons, setHasMoreReasons] = useState(true);
   const [hasMoreCity, setHasMoreCity] = useState(true);
@@ -544,7 +571,7 @@ const TravelMakerCreateScreen = ({ navigation, route }) => {
   const [currentCitySearchQuery, setCurrentCitySearchQuery] = useState("");
   const [selectedFieldTitle, setSelectedFieldTitle] = useState("");
 
-  const [triggerPermittedByList, { isFetching: isPermittedByLoading }] = useLazyEmployeeListQuery();
+  const [triggerPermittedByList] = useLazyEmployeeListQuery();
   const [triggerBranchList, { isFetching: isBranchLoading }] = useLazyBranchListQuery();
   const [triggerApproverEmpList, { isFetching: isApproverEmpLoading }] = useLazyApproverListQuery();
 
@@ -620,9 +647,17 @@ const TravelMakerCreateScreen = ({ navigation, route }) => {
   // RTK Query hooks
   // --------------------------------------------
   const [triggerEmpDetails, { data: EmpDetailsData, isLoading: isLoadingEmpDetails }] = useLazyEmpDetailsQuery();
-  const [triggerReason, { data: ReasonData, isFetching: isFetchingReason }] = useLazyTourReasonListQuery();
+  const [triggerReason, {
+    data: ReasonData,
+    isFetching: isFetchingReason,
+    originalArgs: reasonArgs,
+  }] = useLazyTourReasonListQuery();
   const [triggerHolidayCheck] = useHolidayCheckMutation();
-  const [triggerCity, { data: CityData, isLoading: isLoadingCity }] = useLazyCityListQuery();
+  const [triggerCity, {
+    data: CityData,
+    isFetching: isFetchingCity,
+    originalArgs: cityArgs,
+  }] = useLazyCityListQuery();
 
   const debounceTimeout = useRef(null);
   const authToken = useSelector((s) => s.auth.user?.token);
@@ -812,27 +847,36 @@ const TravelMakerCreateScreen = ({ navigation, route }) => {
 
   // Handle Reason list
   useEffect(() => {
-    if (ReasonData?.data) {
-      if (reasonPage === 1) {
+    if (ReasonData?.data && reasonArgs && !isFetchingReason) {
+      if (reasonArgs.page === 1) {
         dispatch(setReasonList(ReasonData));
       } else {
         dispatch(updateReasonList(ReasonData));
       }
-      setHasMoreReasons(ReasonData.data.length > 0);
+      setHasMoreReasons(
+        ReasonData.pagination
+          ? Boolean(ReasonData.pagination.has_next)
+          : ReasonData.data.length > 0
+      );
     }
-  }, [ReasonData, dispatch, reasonPage]);
+  }, [ReasonData, reasonArgs, isFetchingReason, dispatch]);
 
   // Handle City list
   useEffect(() => {
-    if (CityData?.data) {
-      if (CityPage === 1) {
+    if (CityData?.data && cityArgs && !isFetchingCity) {
+      if (cityArgs.page === 1) {
         dispatch(setCityList(CityData));
       } else {
         dispatch(updateCityList(CityData));
       }
-      setHasMoreCity(CityData.pagination ? CityData.pagination.has_next : CityData.data.length > 0);
+      setCityPage(cityArgs.page);
+      setHasMoreCity(
+        CityData.pagination
+          ? Boolean(CityData.pagination.has_next)
+          : CityData.data.length >= 10
+      );
     }
-  }, [CityData, dispatch, CityPage]);
+  }, [CityData, cityArgs, isFetchingCity, dispatch]);
 
   // --------------------------------------------
   // Sync Redux travelForm into Formik without wiping out values
@@ -1027,7 +1071,7 @@ const TravelMakerCreateScreen = ({ navigation, route }) => {
       if (mainDatesChanged) {
         setFieldValue("startDate", newStartDate);
         setFieldValue("endDate", newEndDate);
-        setFieldValue("durationDays", getNumberOfDatesBetween(newStartDate, newEndDate));
+        setFieldValue("durationDays", calculateDurationDays(newStartDate, newEndDate));
 
         if (values.details && values.details.length > 0) {
           const updatedDetails = values.details.map((leg) => {
@@ -1099,6 +1143,14 @@ const TravelMakerCreateScreen = ({ navigation, route }) => {
     }, 500);
   };
 
+  const loadMoreCities = () => {
+    if (!hasMoreCity || isFetchingCity || cities.length === 0) return;
+
+    const nextPage = CityPage + 1;
+    setCityPage(nextPage);
+    triggerCity({ city_name: currentCitySearchQuery, page: nextPage });
+  };
+
   const openReasonPicker = () => {
     setReasonPickerVisibility(true);
     if (reasons.length === 0) {
@@ -1106,10 +1158,19 @@ const TravelMakerCreateScreen = ({ navigation, route }) => {
     }
   };
 
+  const loadMoreReasons = () => {
+    if (!hasMoreReasons || isFetchingReason || reasons.length === 0) return;
+
+    const nextPage = reasonPage + 1;
+    setReasonPage(nextPage);
+    triggerReason({ name: currentReasonSearchQuery, page: nextPage });
+  };
+
   const openCityPicker = (field, index, title) => {
     setSelectedFieldTitle(title);
     setCityPickerVisibility(true);
     if (cities.length === 0) {
+      setCityPage(1);
       triggerCity({ city_name: "", page: 1 });
     }
   };
@@ -1118,9 +1179,21 @@ const TravelMakerCreateScreen = ({ navigation, route }) => {
   // --------------------------------------------
   // Permitted By custom modal
   // --------------------------------------------
-  const fetchPermittedBy = (branchId, search = "", page = 1, append = false) => {
+  const cancelPermittedByRequest = () => {
+    permittedByRequestIdRef.current += 1;
+    const activeRequest = permittedByRequestRef.current;
+    permittedByRequestRef.current = null;
+    if (activeRequest) {
+      activeRequest.abort();
+      activeRequest.unsubscribe?.();
+    }
+  };
+
+  const fetchPermittedBy = async (branchId, search = "", page = 1, append = false) => {
     if (append && (isPermittedByFetching || isPermittedByFetchingMore)) return;
 
+    cancelPermittedByRequest();
+    const requestId = ++permittedByRequestIdRef.current;
     if (append) {
       setIsPermittedByFetchingMore(true);
     } else {
@@ -1128,46 +1201,57 @@ const TravelMakerCreateScreen = ({ navigation, route }) => {
     }
 
     const sanitizedSearch = safeSearchText(search).trim();
-
-    triggerPermittedByList({
+    const onBehalfId =
+      selectedOnBehalfEmp?.id ?? selectedOnBehalfEmp?.employeegid;
+    const params = {
       branch: branchId,
-      maker: EmpDetailsData?.id,
+      ...(EmpDetailsData?.id != null && EmpDetailsData.id !== ""
+        ? { maker: EmpDetailsData.id }
+        : {}),
       name: sanitizedSearch,
-      query: sanitizedSearch,
-      onbehalfof: selectedOnBehalfEmp?.id || selectedOnBehalfEmp?.employeegid || "",
       page,
-    })
-      .unwrap()
-      .then((res) => {
-        const newData = res?.data || [];
-        setPermittedByList((prev) => {
-          if (!append) return newData;
-          const existingIds = new Set(prev.map((i) => String(i.id || i.employeegid || i.code)));
-          const filteredNew = newData.filter((i) => !existingIds.has(String(i.id || i.employeegid || i.code)));
-          return [...prev, ...filteredNew];
-        });
+      ...(onBehalfId != null && onBehalfId !== ""
+        ? { onbehalfof: onBehalfId }
+        : {}),
+    };
+    const request = triggerPermittedByList(params);
+    permittedByRequestRef.current = request;
 
-        const more =
-          res?.pagination?.has_next !== undefined
-            ? !!res.pagination.has_next
-            : res?.has_next !== undefined
-              ? !!res.has_next
-              : newData.length >= 10;
+    try {
+      const res = await request.unwrap();
+      if (requestId !== permittedByRequestIdRef.current) return;
+      const newData = Array.isArray(res?.data) ? res.data : [];
+      setPermittedByList((prev) => {
+        if (!append) return newData;
+        const existingIds = new Set(prev.map((item) => String(item.id ?? item.employeegid ?? item.code)));
+        const filteredNew = newData.filter(
+          (item) => !existingIds.has(String(item.id ?? item.employeegid ?? item.code))
+        );
+        return [...prev, ...filteredNew];
+      });
 
-        setHasMorePermittedBy(more);
-        setPermittedByPage(page);
-      })
-      .catch(() => {
-        if (!append) setPermittedByList([]);
-        setHasMorePermittedBy(false);
-      })
-      .finally(() => {
+      setHasMorePermittedBy(
+        res?.pagination?.has_next ??
+          res?.has_next ??
+          newData.length >= 10
+      );
+      setPermittedByPage(page);
+    } catch {
+      if (requestId !== permittedByRequestIdRef.current) return;
+      if (!append) setPermittedByList([]);
+      setHasMorePermittedBy(false);
+      ToastMessage("Unable to load Permitted By employees. Please try again.");
+    } finally {
+      if (permittedByRequestRef.current === request) {
+        permittedByRequestRef.current = null;
+        request.unsubscribe?.();
         if (append) {
           setIsPermittedByFetchingMore(false);
         } else {
           setIsPermittedByFetching(false);
         }
-      });
+      }
+    }
   };
 
   const openPermittedByPicker = () => {
@@ -1178,9 +1262,10 @@ const TravelMakerCreateScreen = ({ navigation, route }) => {
     }
     if (permittedByDebounceRef.current) {
       clearTimeout(permittedByDebounceRef.current);
+      permittedByDebounceRef.current = null;
     }
+    cancelPermittedByRequest();
     setPermittedByModalVisible(true);
-    setPermittedBySearch("");
     permittedBySearchRef.current = "";
     setPermittedByPage(1);
     setHasMorePermittedBy(true);
@@ -1203,32 +1288,114 @@ const TravelMakerCreateScreen = ({ navigation, route }) => {
   };
 
   const onPermittedBySearch = (text) => {
-    const safeText = safeSearchText(text);
-    setPermittedBySearch(safeText);
+    const safeText = safeSearchText(text).trim();
     permittedBySearchRef.current = safeText;
 
     if (permittedByDebounceRef.current) {
       clearTimeout(permittedByDebounceRef.current);
+      permittedByDebounceRef.current = null;
     }
+    cancelPermittedByRequest();
+    setPermittedByList([]);
+    setHasMorePermittedBy(false);
+    setIsPermittedByFetching(true);
+    setIsPermittedByFetchingMore(false);
 
-    permittedByDebounceRef.current = setTimeout(() => {
+    const runSearch = () => {
+      permittedByDebounceRef.current = null;
       const branchId = getBranchId();
-      if (!branchId) return;
+      if (!branchId) {
+        setIsPermittedByFetching(false);
+        setHasMorePermittedBy(false);
+        ToastMessage("Please ensure you have a valid branch assigned.");
+        return;
+      }
       setPermittedByPage(1);
       setHasMorePermittedBy(true);
       fetchPermittedBy(branchId, safeText, 1, false);
-    }, 350);
+    };
+
+    if (!safeText) {
+      runSearch();
+      return;
+    }
+    permittedByDebounceRef.current = setTimeout(runSearch, 250);
+  };
+
+  const setPermittedByPickerStatus = (visible) => {
+    if (!visible) {
+      if (permittedByDebounceRef.current) {
+        clearTimeout(permittedByDebounceRef.current);
+        permittedByDebounceRef.current = null;
+      }
+      cancelPermittedByRequest();
+      setIsPermittedByFetching(false);
+      setIsPermittedByFetchingMore(false);
+    }
+    setPermittedByModalVisible(visible);
   };
 
   // --------------------------------------------
   // Approver Branch / Employee pickers
   // --------------------------------------------
+  const fetchApproverBranches = async (query, page, append = false) => {
+    try {
+      const res = await triggerBranchList({ name: query, page }).unwrap();
+      const newData = Array.isArray(res?.data) ? res.data : [];
+      setApproverBranchList((prev) => {
+        if (!append) return newData;
+        const existingIds = new Set(prev.map((item) => String(item.id ?? item.code)));
+        return [
+          ...prev,
+          ...newData.filter((item) => !existingIds.has(String(item.id ?? item.code))),
+        ];
+      });
+      setApproverBranchPage(page);
+      setHasMoreApproverBranch(
+        res?.pagination?.has_next ?? res?.has_next ?? newData.length >= 10
+      );
+    } catch (error) {
+      console.error("Failed to load approver branches:", error);
+      setHasMoreApproverBranch(false);
+      if (!append) setApproverBranchList([]);
+      ToastMessage("Unable to load approver branches. Please try again.");
+    }
+  };
+
+  const fetchApproverEmployees = async (branch, query, page, append = false) => {
+    try {
+      const res = await triggerApproverEmpList({ branch, name: query, page }).unwrap();
+      const newData = Array.isArray(res?.data) ? res.data : [];
+      setApproverEmpList((prev) => {
+        if (!append) return newData;
+        const existingIds = new Set(prev.map((item) => String(item.id ?? item.employeegid ?? item.code)));
+        return [
+          ...prev,
+          ...newData.filter((item) => !existingIds.has(String(item.id ?? item.employeegid ?? item.code))),
+        ];
+      });
+      setApproverEmpPage(page);
+      setHasMoreApproverEmp(
+        res?.pagination?.has_next ?? res?.has_next ?? newData.length >= 10
+      );
+    } catch (error) {
+      console.error("Failed to load approver employees:", error);
+      setHasMoreApproverEmp(false);
+      if (!append) setApproverEmpList([]);
+      ToastMessage("Unable to load approver employees. Please try again.");
+    }
+  };
+
   const openApproverBranchPicker = () => {
+    if (approverBranchSearchTimeoutRef.current) {
+      clearTimeout(approverBranchSearchTimeoutRef.current);
+    }
     setApproverBranchPickerVisibility(true);
-    triggerBranchList({ name: "", page: 1 })
-      .unwrap()
-      .then((res) => setApproverBranchList(res?.data || []))
-      .catch(() => setApproverBranchList([]));
+    setCurrentApproverBranchSearchQuery("");
+    setApproverBranchPage(1);
+    setHasMoreApproverBranch(true);
+    setApproverBranchList([]);
+    fetchApproverBranches("", 1);
   };
 
   const openApproverEmpPicker = (selectedBranchId) => {
@@ -1237,18 +1404,96 @@ const TravelMakerCreateScreen = ({ navigation, route }) => {
       ToastMessage("Please select an Approver Branch first.");
       return;
     }
+    if (approverEmpSearchTimeoutRef.current) {
+      clearTimeout(approverEmpSearchTimeoutRef.current);
+    }
     setApproverEmpPickerVisibility(true);
-    triggerApproverEmpList({ branch: targetBranch, name: "", page: 1 })
-      .unwrap()
-      .then((res) => setApproverEmpList(res?.data || []))
-      .catch(() => setApproverEmpList([]));
+    setCurrentApproverEmpSearchQuery("");
+    setApproverEmpPage(1);
+    setHasMoreApproverEmp(true);
+    setApproverEmpList([]);
+    fetchApproverEmployees(targetBranch, "", 1);
+  };
+
+  const loadMoreApproverBranches = async () => {
+    if (
+      !hasMoreApproverBranch ||
+      approverBranchList.length === 0 ||
+      isBranchLoading ||
+      approverBranchLoadMoreRef.current
+    ) return;
+
+    approverBranchLoadMoreRef.current = true;
+    try {
+      await fetchApproverBranches(
+        currentApproverBranchSearchQuery,
+        approverBranchPage + 1,
+        true
+      );
+    } finally {
+      approverBranchLoadMoreRef.current = false;
+    }
+  };
+
+  const loadMoreApproverEmployees = async (branch) => {
+    if (
+      !branch ||
+      !hasMoreApproverEmp ||
+      approverEmpList.length === 0 ||
+      isApproverEmpLoading ||
+      approverEmpLoadMoreRef.current
+    ) return;
+
+    approverEmpLoadMoreRef.current = true;
+    try {
+      await fetchApproverEmployees(
+        branch,
+        currentApproverEmpSearchQuery,
+        approverEmpPage + 1,
+        true
+      );
+    } finally {
+      approverEmpLoadMoreRef.current = false;
+    }
+  };
+
+  const searchApproverBranches = (text) => {
+    const query = safeSearchText(text);
+    setCurrentApproverBranchSearchQuery(query);
+    setHasMoreApproverBranch(false);
+    if (approverBranchSearchTimeoutRef.current) {
+      clearTimeout(approverBranchSearchTimeoutRef.current);
+    }
+    approverBranchSearchTimeoutRef.current = setTimeout(() => {
+      setApproverBranchPage(1);
+      setHasMoreApproverBranch(true);
+      setApproverBranchList([]);
+      fetchApproverBranches(query, 1);
+    }, 350);
+  };
+
+  const searchApproverEmployees = (text, branch) => {
+    const query = safeSearchText(text);
+    setCurrentApproverEmpSearchQuery(query);
+    setHasMoreApproverEmp(false);
+    if (approverEmpSearchTimeoutRef.current) {
+      clearTimeout(approverEmpSearchTimeoutRef.current);
+    }
+    approverEmpSearchTimeoutRef.current = setTimeout(() => {
+      setApproverEmpPage(1);
+      setHasMoreApproverEmp(true);
+      setApproverEmpList([]);
+      if (branch) fetchApproverEmployees(branch, query, 1);
+    }, 350);
   };
 
   // --------------------------------------------
   // Render dropdown item (shared)
   // --------------------------------------------
   const RenderDropdownItem = ({ options, onPress, setPickerStatus, selected }) => {
-    const isSelected = selected && selected.value === options.value;
+    const isSelected = selected?.value != null &&
+      options?.value != null &&
+      String(selected.value) === String(options.value);
     return (
       <TouchableOpacity
         onPress={() => {
@@ -1264,23 +1509,19 @@ const TravelMakerCreateScreen = ({ navigation, route }) => {
     );
   };
 
-  const renderPermittedByItem = ({ item }) => {
-    const label = item.full_name || item.name || "";
-    const isSelected = selectedPermittedBy?.id === item.id;
-    return (
-      <TouchableOpacity
-        style={[styles.actionSheetOption, isSelected && styles.actionSheetOptionSelected]}
-        onPress={() => {
-          setSelectedPermittedBy(item);
-        }}
-      >
-        <Text allowFontScaling={false} style={[styles.actionSheetOptionText, isSelected && styles.actionSheetOptionTextSelected]}>
-          {label}
-        </Text>
-      </TouchableOpacity>
-    );
-  };
+const calculateDurationDays = (startDate, endDate) => {
+  if (!startDate || !endDate) return 0;
 
+  const start = new Date(startDate);
+  const end = new Date(endDate);
+
+  start.setHours(0, 0, 0, 0);
+  end.setHours(0, 0, 0, 0);
+
+  const diffTime = end.getTime() - start.getTime();
+
+  return Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
+};
   // --------------------------------------------
   // Submit handler
   // --------------------------------------------
@@ -1403,8 +1644,8 @@ const TravelMakerCreateScreen = ({ navigation, route }) => {
         requestno: "NEW",
         requestdate: formatDateTime(values.requestDate || new Date()),
         reason: reasonId,
-        startdate: formatDateTime(values.startDate),
-        enddate: formatDateTime(values.endDate),
+        startdate: formatDateAtNoon(values.startDate),
+        enddate: formatDateAtNoon(values.endDate),
         durationdays: Number(values.durationDays || 1),
         ordernoremarks: values.remarks,
         permittedby: Number(values.permittedby.id),
@@ -1422,8 +1663,8 @@ const TravelMakerCreateScreen = ({ navigation, route }) => {
           : {}),
 
         detail: (values.details || []).map((item) => ({
-          startdate: formatDateTime(item.detailStartDate),
-          enddate: formatDateTime(item.detailEndDate),
+          startdate: formatDateAtNoon(item.detailStartDate),
+          enddate: formatDateAtNoon(item.detailEndDate),
           startingpoint: String(item.startingpoint?.name || item.startingpoint).trim(),
           placeofvisit: String(item.placeofvisit?.name || item.placeofvisit).trim(),
           purposeofvisit: String(item.purposeofvisit).trim(),
@@ -1475,6 +1716,7 @@ const TravelMakerCreateScreen = ({ navigation, route }) => {
         <SelfOrOnBehalfModal
           visible={isSelfModalVisible}
           onSubmit={handleSelfOrOnBehalfSubmit}
+          onClose={() => setIsSelfModalVisible(false)}
         />
 
         <Formik
@@ -2034,163 +2276,48 @@ const TravelMakerCreateScreen = ({ navigation, route }) => {
                       selected={{ label: values.reason?.name, value: values.reason?.id }}
                       onSearch={handleSearchReason}
                       isLoading={isFetchingReason}
+                      isFetchingMore={isFetchingReason}
+                      onEndReached={loadMoreReasons}
+                      hasMoreData={hasMoreReasons}
                     />
                   )}
 
-                  {/* CUSTOM PERMITTED BY MODAL */}
-                  <Modal
-                    visible={isPermittedByModalVisible}
-                    transparent={true}
-                    animationType="slide"
-                    statusBarTranslucent
-                    onRequestClose={() => setPermittedByModalVisible(false)}
-                  >
-                    <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' }}>
-                      <Pressable
-                        style={StyleSheet.absoluteFillObject}
-                        onPress={() => setPermittedByModalVisible(false)}
-                      />
-                      <KeyboardAvoidingView
-                        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-                        style={{ width: '100%', maxHeight: '85%' }}
-                        pointerEvents="box-none"
-                      >
-                        <View
-                          style={{
-                            backgroundColor: isDark ? "#1e293b" : "#ffffff",
-                            borderTopLeftRadius: 20,
-                            borderTopRightRadius: 20,
-                            paddingHorizontal: moderateScale(16),
-                            paddingTop: moderateScale(16),
-                            paddingBottom: Platform.OS === 'ios' ? moderateScale(28) : moderateScale(16),
-                            height: 520,
-                            maxHeight: '100%',
-                          }}
-                        >
-                          {/* Top drag handle indicator */}
-                          <View style={{ alignItems: 'center', marginBottom: 8 }}>
-                            <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: isDark ? "#475569" : "#cbd5e1" }} />
-                          </View>
-
-                          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-                            <Text allowFontScaling={false} style={{ fontSize: moderateScale(17), fontFamily: Fonts.bold, color: CustomColors.textDark || "#0f172a" }}>
-                              Select Permitted By
-                            </Text>
-                            <TouchableOpacity onPress={() => setPermittedByModalVisible(false)} style={{ padding: 4 }}>
-                              <Ionicons name="close" size={24} color={CustomColors.textDark || "#0f172a"} />
-                            </TouchableOpacity>
-                          </View>
-
-                          <View style={{ marginBottom: 12 }}>
-                            <View style={{
-                              flexDirection: 'row',
-                              alignItems: 'center',
-                              backgroundColor: isDark ? "#0f172a" : "#f1f5f9",
-                              borderRadius: moderateScale(10),
-                              paddingHorizontal: horizontalScale(12),
-                              borderWidth: 1,
-                              borderColor: isDark ? "#334155" : "#cbd5e1",
-                            }}>
-                              <Ionicons name="search-outline" size={18} color={CustomColors.textSecondary || "#64748b"} style={{ marginRight: 8 }} />
-                              <TextInput
-                                style={{
-                                  flex: 1,
-                                  paddingVertical: verticalScale(10),
-                                  fontSize: moderateScale(14),
-                                  fontFamily: Fonts.medium,
-                                  color: CustomColors.textDark || "#0f172a",
-                                }}
-                                placeholder="Search employee by name or code..."
-                                placeholderTextColor={CustomColors.textLightGray || "#94a3b8"}
-                                value={permittedBySearch}
-                                onChangeText={onPermittedBySearch}
-                                allowFontScaling={false}
-                                returnKeyType="search"
-                                autoCorrect={false}
-                                autoCapitalize="none"
-                              />
-                              {permittedBySearch ? (
-                                <TouchableOpacity onPress={() => onPermittedBySearch("")} style={{ padding: 4 }}>
-                                  <Ionicons name="close-circle" size={18} color={CustomColors.textLightGray || "#94a3b8"} />
-                                </TouchableOpacity>
-                              ) : null}
-                            </View>
-                          </View>
-
-                          {isPermittedByFetching && permittedByList.length === 0 ? (
-                            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-                              <ActivityIndicator size="large" color={CustomColors.appThemeColor} />
-                            </View>
-                          ) : (
-                            <FlatList
-                              data={permittedByList}
-                              keyExtractor={(item, index) => String(item.id || item.employeegid || item.code || index)}
-                              renderItem={({ item }) => {
-                                const isSelected = selectedPermittedBy?.id === item.id || values.permittedby?.id === item.id;
-                                const displayText = item.code
-                                  ? `(${item.code}) ${item.full_name || item.name || ""}`
-                                  : (item.full_name || item.name || "");
-                                return (
-                                  <TouchableOpacity
-                                    style={[
-                                      styles.actionSheetOption,
-                                      isSelected && styles.actionSheetOptionSelected,
-                                      { borderRadius: 8, marginVertical: 2 }
-                                    ]}
-                                    onPress={() => {
-                                      const selectedObj = {
-                                        id: item.id || item.employeegid,
-                                        code: item.code || "",
-                                        full_name: item.full_name || item.name || "",
-                                        name: item.full_name || item.name || "",
-                                      };
-                                      setSelectedPermittedBy(selectedObj);
-                                      setFieldValue("permittedby", selectedObj);
-                                      setErrors((prev) => ({ ...prev, permittedby: false }));
-                                      setPermittedByModalVisible(false);
-                                    }}
-                                  >
-                                    <Text
-                                      allowFontScaling={false}
-                                      style={[
-                                        styles.actionSheetOptionText,
-                                        isSelected && styles.actionSheetOptionTextSelected,
-                                        { fontSize: moderateScale(15) }
-                                      ]}
-                                    >
-                                      {displayText}
-                                    </Text>
-                                  </TouchableOpacity>
-                                );
-                              }}
-                              onEndReached={loadMorePermittedBy}
-                              onEndReachedThreshold={0.3}
-                              keyboardShouldPersistTaps="handled"
-                              ListFooterComponent={
-                                isPermittedByFetchingMore ? (
-                                  <View style={{ paddingVertical: 12 }}>
-                                    <ActivityIndicator size="small" color={CustomColors.appThemeColor} />
-                                  </View>
-                                ) : null
-                              }
-                              ListEmptyComponent={
-                                !isPermittedByFetching ? (
-                                  <View style={{ paddingVertical: 30, alignItems: 'center' }}>
-                                    <Ionicons name="people-outline" size={36} color={CustomColors.textLightGray || "#94a3b8"} style={{ marginBottom: 8 }} />
-                                    <Text allowFontScaling={false} style={{ textAlign: 'center', color: CustomColors.textSecondary || "#64748b", fontFamily: Fonts.medium }}>
-                                      No employees found
-                                    </Text>
-                                  </View>
-                                ) : null
-                              }
-                              style={{ flex: 1 }}
-                              contentContainerStyle={{ paddingBottom: moderateScale(16) }}
-                            />
-                          )}
-                        </View>
-                      </KeyboardAvoidingView>
-                    </View>
-                  </Modal>
+                  {isPermittedByModalVisible && (
+                    <CustomActionSheetPicker
+                      pickerStatus={isPermittedByModalVisible}
+                      setPickerStatus={setPermittedByPickerStatus}
+                      title="Select Permitted By"
+                      optionsData={permittedByList.map((employee) => ({
+                        label: employee.code
+                          ? `(${employee.code}) ${employee.full_name || employee.name || ""}`
+                          : employee.full_name || employee.name || "",
+                        value: employee.id ?? employee.employeegid,
+                        raw: employee,
+                      }))}
+                      RenderItem={RenderDropdownItem}
+                      onPress={(selectedOption) => {
+                        const employee = selectedOption.raw;
+                        const selectedObj = {
+                          id: employee.id ?? employee.employeegid,
+                          code: employee.code || "",
+                          full_name: employee.full_name || employee.name || "",
+                          name: employee.full_name || employee.name || "",
+                        };
+                        setFieldValue("permittedby", selectedObj);
+                        setErrors((prev) => ({ ...prev, permittedby: false }));
+                        setPermittedByModalVisible(false);
+                      }}
+                      selected={{
+                        label: values.permittedby?.full_name || values.permittedby?.name,
+                        value: values.permittedby?.id,
+                      }}
+                      onSearch={onPermittedBySearch}
+                      isLoading={isPermittedByFetching}
+                      isFetchingMore={isPermittedByFetchingMore}
+                      onEndReached={loadMorePermittedBy}
+                      hasMoreData={hasMorePermittedBy}
+                    />
+                  )}
 
                   {/* Approver Branch Picker */}
                   {isApproverBranchPickerVisible && (
@@ -2205,14 +2332,15 @@ const TravelMakerCreateScreen = ({ navigation, route }) => {
                         setFieldValue("approval", null);
                         setApproverBranchPickerVisibility(false);
                       }}
-                      selected={{ label: values.empbranchgid?.name }}
-                      onSearch={(text) => {
-                        triggerBranchList({ name: safeSearchText(text), page: 1 })
-                          .unwrap()
-                          .then((res) => setApproverBranchList(res?.data || []))
-                          .catch(() => setApproverBranchList([]));
+                      selected={{
+                        label: values.empbranchgid?.name,
+                        value: values.empbranchgid?.id,
                       }}
+                      onSearch={searchApproverBranches}
                       isLoading={isBranchLoading}
+                      isFetchingMore={isBranchLoading && approverBranchList.length > 0}
+                      onEndReached={loadMoreApproverBranches}
+                      hasMoreData={hasMoreApproverBranch}
                     />
                   )}
 
@@ -2230,14 +2358,16 @@ const TravelMakerCreateScreen = ({ navigation, route }) => {
                         setApproverEmpPickerVisibility(false);
                       }}
                       selected={{ label: `(${values.approval?.code || ''})${values.approval?.full_name || values.approval?.name}`, value: values.approval?.id }}
-                      onSearch={(text) => {
-                        const targetBranch = values.empbranchgid?.id || getBranchId();
-                        triggerApproverEmpList({ branch: targetBranch, name: safeSearchText(text), page: 1 })
-                          .unwrap()
-                          .then((res) => setApproverEmpList(res?.data || []))
-                          .catch(() => setApproverEmpList([]));
-                      }}
+                      onSearch={(text) => searchApproverEmployees(
+                        text,
+                        values.empbranchgid?.id || getBranchId()
+                      )}
                       isLoading={isApproverEmpLoading}
+                      isFetchingMore={isApproverEmpLoading && approverEmpList.length > 0}
+                      onEndReached={() => loadMoreApproverEmployees(
+                        values.empbranchgid?.id || getBranchId()
+                      )}
+                      hasMoreData={hasMoreApproverEmp}
                     />
                   )}
 
@@ -2255,7 +2385,10 @@ const TravelMakerCreateScreen = ({ navigation, route }) => {
                       }}
                       selected={{ label: values.debit_branch?.name }}
                       onSearch={handleSearchCity}
-                      isLoading={isLoadingCity}
+                      isLoading={isFetchingCity && CityPage === 1}
+                      isFetchingMore={isFetchingCity && CityPage > 1}
+                      onEndReached={loadMoreCities}
+                      hasMoreData={hasMoreCity}
                     />
                   )}
                 </ScrollView>

@@ -3,12 +3,22 @@ import { logout, setCsrf } from "../../redux/slices/AuthSlice";
 import ToastMessage from "../../TaComponents/toast/ToastMessage";
 import ErrorMessage from "../../utilities/ErrorMessage";
 import { NavigationService } from "../../navigator/NavigationService";
-import { Alert, Platform } from "react-native";
+import { Alert, BackHandler, Platform } from "react-native";
+
+let sessionExpiredPromptShown = false;
 
 export const baseQueryWithRefresh = async (args, api, extraOptions) => {
   const result = await baseQuery(args, api, extraOptions);
 
   const { data, error, meta } = result;
+  const requestUrl = meta?.request?.url || "";
+  const isAuthApi =
+    requestUrl.includes("/auth_token") ||
+    requestUrl.includes("/get_public_key");
+
+  if (data && api.endpoint === "login") {
+    sessionExpiredPromptShown = false;
+  }
 
   const csrfToken = meta?.response?.headers?.get("X-CSRFToken");
   const csrfCookie = meta?.response?.headers?.get("X-CSRFCookie");
@@ -59,45 +69,47 @@ export const baseQueryWithRefresh = async (args, api, extraOptions) => {
 
     const status = error?.status || "unknown";
 
-    const backendMessage =
-      error?.data?.error ||
-      error?.data?.message ||
-      error?.data?.detail;
+    const isSessionExpired = (status === 401 || status === 403) && !isAuthApi;
+    if (isSessionExpired) {
+      const currentToken = api.getState()?.auth?.token;
+      const requestToken = meta?.request?.headers?.get?.("Authorization");
 
-    const fallbackMessage = ErrorMessage(status);
+      if (
+        !currentToken ||
+        (requestToken && requestToken !== `Token ${currentToken}`) ||
+        sessionExpiredPromptShown
+      ) {
+        return result;
+      }
 
-    const message = backendMessage || fallbackMessage;
-
-    ToastMessage(message, true);
-
-    const requestUrl = meta?.request?.url || "";
-    const isAuthApi = requestUrl.includes("/auth_token") || requestUrl.includes("/get_public_key");
-
-    if ((status === 401 || status === 403) && !isAuthApi) {
+      sessionExpiredPromptShown = true;
       api.dispatch(logout());
-
-      setTimeout(() => {
-        Alert.alert(
-          "Session Expired",
-          "Your session has expired. Do you want to exit the app?",
-          [
-            {
-              text: "Exit",
-              style: "destructive",
-              onPress: () => {
-                if (Platform.OS === "android") {
-                  // BackHandler.exitApp();
-                  NavigationService.navigate("login");
-
-                } else {
-                  NavigationService.navigate("login");
-                }
-              },
+      Alert.alert(
+        "Session Expired",
+        "Your session has expired. Do you want to exit the app?",
+        [
+          {
+            text: "Exit",
+            style: "destructive",
+            onPress: () => {
+              if (Platform.OS === "android") {
+                BackHandler.exitApp();
+              } else {
+                NavigationService.navigate("login");
+              }
             },
-          ],
-          { cancelable: false }
-        );
-      }, 1500);
+          },
+        ],
+        { cancelable: false }
+      );
+    } else {
+      const backendMessage =
+        error?.data?.error ||
+        error?.data?.message ||
+        error?.data?.detail;
+
+      const fallbackMessage = ErrorMessage(status);
+      ToastMessage(backendMessage || fallbackMessage, true);
     }
   }
 

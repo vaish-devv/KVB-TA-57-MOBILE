@@ -802,13 +802,7 @@ const TourReportScreen = ({ navigation, isEmbedded = false }) => {
       </View>
 
       {/* 2. REPORT LIST OR EMPTY STATE */}
-      {isFetching && !isRefreshing && reportList.length === 0 ? (
-        <View style={stateStyles.centeredContainer}>
-          <ActivityIndicator size="large" color={CustomColors.appThemeColor} />
-          <Text style={stateStyles.loadingText}>Loading tour reports...</Text>
-        </View>
-      ) : (
-        <FlatList
+      <FlatList
           data={reportList}
           keyExtractor={(item, index) => `${item.id || item.requestno || item.tourid}_${index}`}
           renderItem={renderItem}
@@ -851,7 +845,6 @@ const TourReportScreen = ({ navigation, isEmbedded = false }) => {
             </View>
           }
         />
-      )}
 
       {/* 3. ADVANCED FILTER POPUP MODAL */}
       <Modal
@@ -1987,12 +1980,6 @@ const getHistoryStyles = (isDark, CustomColors) =>
 
 const getStateStyles = (isDark, CustomColors) =>
   StyleSheet.create({
-    centeredContainer: {
-      flex: 1,
-      alignItems: "center",
-      justifyContent: "center",
-      padding: 20,
-    },
     loadingText: {
       marginTop: 10,
       fontSize: moderateScale(13),

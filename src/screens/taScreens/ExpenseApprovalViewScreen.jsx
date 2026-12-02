@@ -14,6 +14,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useSelector, useDispatch } from "react-redux";
+import { setLoading as setGlobalLoading } from "../../redux/slices/UserModulesSlice";
 import { MaterialIcons as Icon } from "@expo/vector-icons";
 import * as IntentLauncher from "expo-intent-launcher";
 import * as WebBrowser from "expo-web-browser";
@@ -213,7 +214,6 @@ const ExpenseApprovalViewScreen = ({ route, navigation }) => {
     (typeof tourId === "string" ? tourId : String(tourId || ""));
 
   // Loading States
-  const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Header & Employee Details
@@ -408,11 +408,11 @@ const ExpenseApprovalViewScreen = ({ route, navigation }) => {
   // Load Screen Data
   const loadScreenData = useCallback(async () => {
     if (!tourId) {
-      setIsLoading(false);
+      dispatch(setGlobalLoading(false));
       return;
     }
 
-    setIsLoading(true);
+    dispatch(setGlobalLoading(true));
     const headers = buildHeaders();
 
     try {
@@ -683,9 +683,9 @@ const ExpenseApprovalViewScreen = ({ route, navigation }) => {
       console.error("General error loading expense approval details:", err);
       ToastMessage("Failed to load some expense details.");
     } finally {
-      setIsLoading(false);
+      dispatch(setGlobalLoading(false));
     }
-  }, [tourId, appLevel, statusId, loginId, buildHeaders]);
+  }, [tourId, appLevel, statusId, loginId, buildHeaders, dispatch]);
 
   useEffect(() => {
     loadScreenData();
@@ -1170,17 +1170,6 @@ const ExpenseApprovalViewScreen = ({ route, navigation }) => {
         return `Expense Type ${id}`;
     }
   };
-
-  if (isLoading) {
-    return (
-      <View style={[uiStyles.centered, { backgroundColor: CustomColors.appScreenColor }]}>
-        <ActivityIndicator size="large" color={CustomColors.appThemeColor} />
-        <Text allowFontScaling={false} style={[uiStyles.loadingText, { color: CustomColors.textDark }]}>
-          Loading Expense Details...
-        </Text>
-      </View>
-    );
-  }
 
   return (
     <SafeAreaView edges={["bottom"]} style={[uiStyles.container, { backgroundColor: CustomColors.appScreenColor }]}>

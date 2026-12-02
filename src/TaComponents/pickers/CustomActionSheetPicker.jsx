@@ -10,7 +10,7 @@ import {
     TextInput,
     ActivityIndicator,
     Platform,
-    KeyboardAvoidingView,
+    Keyboard,
     Animated,
     Dimensions,
     Pressable,
@@ -103,6 +103,7 @@ const CustomActionSheetPicker = ({
     const [hasMore, setHasMore] = useState(false);
     const [loading, setLoading] = useState(false);
     const [fetchingMore, setFetchingMore] = useState(false);
+    const [keyboardHeight, setKeyboardHeight] = useState(0);
 
     // ── Refs ──────────────────────────────────────────────────────────────────
     const slideAnim = useRef(new Animated.Value(SHEET_HEIGHT)).current;
@@ -118,6 +119,22 @@ const CustomActionSheetPicker = ({
     const isAppendingRef = useRef(false);  // true while load-more is in flight
 
     const isRemoteMode = typeof fetchData === 'function';
+
+    useEffect(() => {
+        const showEvent = Platform.OS === 'ios' ? 'keyboardWillChangeFrame' : 'keyboardDidShow';
+        const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+        const showSubscription = Keyboard.addListener(showEvent, (event) => {
+            setKeyboardHeight(event.endCoordinates?.height || 0);
+        });
+        const hideSubscription = Keyboard.addListener(hideEvent, () => {
+            setKeyboardHeight(0);
+        });
+
+        return () => {
+            showSubscription.remove();
+            hideSubscription.remove();
+        };
+    }, []);
 
     // ── Shimmer ───────────────────────────────────────────────────────────────
     useEffect(() => {
@@ -309,7 +326,11 @@ const CustomActionSheetPicker = ({
         (isRemoteMode && showPagination && total > pageSize ? PAGINATION_H : 0) +
         SAFE_BOTTOM;
 
-    const listHeight = SHEET_HEIGHT - reservedHeight;
+    const visibleSheetHeight = Math.min(
+        SHEET_HEIGHT,
+        Math.max(220, SCREEN_H - keyboardHeight)
+    );
+    const listHeight = Math.max(0, visibleSheetHeight - reservedHeight);
     const handleClose = () => setPickerStatus(false);
 
     const s = useRef(null);
@@ -337,13 +358,15 @@ const CustomActionSheetPicker = ({
             </Animated.View>
 
             {/* Sheet column — sits at bottom, never lets touches through */}
-            <KeyboardAvoidingView
-                style={s.current.sheetWrapper}
-                behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+            <View
+                style={[
+                    s.current.sheetWrapper,
+                    { bottom: keyboardHeight, height: visibleSheetHeight },
+                ]}
                 pointerEvents="box-none"
             >
                 <Animated.View
-                    style={[s.current.sheet, { height: SHEET_HEIGHT, transform: [{ translateY: slideAnim }] }]}
+                    style={[s.current.sheet, { height: visibleSheetHeight, transform: [{ translateY: slideAnim }] }]}
                     pointerEvents="auto"
                 >
                     <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
@@ -526,7 +549,7 @@ const CustomActionSheetPicker = ({
 
                     </SafeAreaView>
                 </Animated.View>
-            </KeyboardAvoidingView>
+            </View>
         </Modal>
     );
 };

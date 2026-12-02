@@ -60,6 +60,33 @@ const GST_REGEX =
 
 const PERMANENT_LODGE_GST = '33AAACT3373J1ZD';
 
+const formatBankGstOptions = (response) => {
+  const rawList = Array.isArray(response?.data)
+    ? response.data
+    : Array.isArray(response?.data?.data)
+      ? response.data.data
+      : Array.isArray(response)
+        ? response
+        : [];
+  return rawList.map((g) => ({
+    id: String(g.id || g.gstin || ''),
+    gstin: g.gstin || '',
+    code: g.code || '',
+    codename: g.codename || '',
+    value: g.gstin || '',
+    name: `${g.gstin} - ${g.codename || g.name || g.code || ''}`,
+    label: `${g.gstin} - ${g.codename || g.name || g.code || ''}`,
+  }));
+};
+
+const mergeBankGstOptions = (existing, incoming) => {
+  const merged = new Map((existing || []).map((item) => [item.id, item]));
+  (incoming || []).forEach((item) => {
+    if (!merged.has(item.id)) merged.set(item.id, item);
+  });
+  return Array.from(merged.values());
+};
+
 const YES_NO_OPTIONS = [
   { id: '1', name: 'Yes', value: '1' },
   { id: '0', name: 'No', value: '0' },
@@ -724,7 +751,9 @@ const LodgingScreen = ({ route }) => {
     useLodgingApproveMutation();
   const [deleteLodgingRow] = useDeleteLodgingMutation();
   const [deleteDependent] = useDeleteLodgingDependentMutation();
-  const [fetchBankGst] = useLazyGetBankGstListQuery();
+  const [fetchBankGst, {
+    isFetching: isBankGstFetching,
+  }] = useLazyGetBankGstListQuery();
   const [fetchCommonDropdown] = useLazyCommonDropDownGetQuery();
   const [fetchCities, { isLoading: isSearchingCity }] =
     useLazyInsertCityQuery();
@@ -735,10 +764,49 @@ const LodgingScreen = ({ route }) => {
   const [branchGst, setBranchGst] = useState(permanentBranchGst);
   const [centerList, setCenterList] = useState([]);
   const [bankGstList, setBankGstList] = useState([]);
+  const [bankGstPage, setBankGstPage] = useState(1);
+  const [hasMoreBankGst, setHasMoreBankGst] = useState(true);
+  const [bankGstSearchQuery, setBankGstSearchQuery] = useState('');
 
   // Modals & Action Sheet state
   const [activePicker, setActivePicker] = useState(null);
   const [isActionSheetOpen, setIsActionSheetOpen] = useState(false);
+  const fetchBankGstPage = useCallback(async (query, page, append = false) => {
+    setBankGstPage(page);
+    try {
+      const response = await fetchBankGst({
+        bankacc_gstno: query,
+        page,
+      }).unwrap();
+      const options = formatBankGstOptions(response);
+      setBankGstList((previous) =>
+        append ? mergeBankGstOptions(previous, options) : options
+      );
+      setActivePicker((previous) => {
+        if (previous?.type !== 'bankacc_gstno') return previous;
+        return {
+          ...previous,
+          options: append
+            ? mergeBankGstOptions(previous.options, options)
+            : options,
+        };
+      });
+      setHasMoreBankGst(
+        response?.pagination?.has_next ??
+          response?.data?.pagination?.has_next ??
+          options.length >= 10
+      );
+    } catch (error) {
+      console.warn('Bank GST fetch error:', error);
+      if (isActionSheetOpen) {
+        ToastMessage(error?.data?.message || 'Failed to load Bank GST options.');
+      }
+      if (!append) {
+        setBankGstList([]);
+        setHasMoreBankGst(false);
+      }
+    }
+  }, [fetchBankGst, isActionSheetOpen]);
 
   // Search Modals (City, HSN)
   const [cityModalVisible, setCityModalVisible] = useState(false);
@@ -859,17 +927,14 @@ const LodgingScreen = ({ route }) => {
     fetchBankGst({ bankacc_gstno: '', page: 1 })
       .unwrap()
       .then((res) => {
-        const rawList = res?.data || res || [];
-        const formatted = (Array.isArray(rawList) ? rawList : []).map((g) => ({
-          id: String(g.id || g.gstin || ''),
-          gstin: g.gstin || '',
-          code: g.code || '',
-          codename: g.codename || '',
-          value: g.gstin || '',
-          name: `${g.gstin} - ${g.codename || g.name || g.code || ''}`,
-          label: `${g.gstin} - ${g.codename || g.name || g.code || ''}`,
-        }));
+        const formatted = formatBankGstOptions(res);
         setBankGstList(formatted);
+        setBankGstPage(1);
+        setHasMoreBankGst(
+          res?.pagination?.has_next ??
+            res?.data?.pagination?.has_next ??
+            formatted.length >= 10
+        );
       })
       .catch((err) => {
         console.warn('Bank GST fetch error:', err);
@@ -1405,57 +1470,40 @@ const LodgingScreen = ({ route }) => {
   const handleBankGstPickerSearch = useCallback(
     (text) => {
       const q = String(text || '').trim();
-      fetchBankGst({ bankacc_gstno: q, page: 1 })
-        .unwrap()
-        .then((res) => {
-          const rawList = res?.data || res || [];
-          const formatted = (Array.isArray(rawList) ? rawList : []).map((g) => ({
-            id: String(g.id || g.gstin || ''),
-            gstin: g.gstin || '',
-            code: g.code || '',
-            codename: g.codename || '',
-            value: g.gstin || '',
-            name: `${g.gstin} - ${g.codename || g.name || g.code || ''}`,
-            label: `${g.gstin} - ${g.codename || g.name || g.code || ''}`,
-          }));
-          setActivePicker((prev) => (prev ? { ...prev, options: formatted } : prev));
-        })
-        .catch(() => {});
+      setBankGstSearchQuery(q);
+      setHasMoreBankGst(false);
+      setBankGstPage(1);
+      setActivePicker((prev) =>
+        prev?.type === 'bankacc_gstno' ? { ...prev, options: [] } : prev
+      );
+      fetchBankGstPage(q, 1);
     },
-    [fetchBankGst]
+    [fetchBankGstPage]
   );
 
-  const openBankGstPicker = async (index) => {
+  const handleLoadMoreBankGst = () => {
+    if (
+      activePicker?.type !== 'bankacc_gstno' ||
+      !hasMoreBankGst ||
+      isBankGstFetching
+    ) return;
+    fetchBankGstPage(bankGstSearchQuery, bankGstPage + 1, true);
+  };
+
+  const openBankGstPicker = (index) => {
     if (!isGloballyEditable) return;
-
-    let currentList = bankGstList;
-    if (!currentList || currentList.length === 0) {
-      try {
-        const res = await fetchBankGst({ bankacc_gstno: '', page: 1 }).unwrap();
-        const rawList = res?.data || res || [];
-        currentList = (Array.isArray(rawList) ? rawList : []).map((g) => ({
-          id: String(g.id || g.gstin || ''),
-          gstin: g.gstin || '',
-          code: g.code || '',
-          codename: g.codename || '',
-          value: g.gstin || '',
-          name: `${g.gstin} - ${g.codename || g.name || g.code || ''}`,
-          label: `${g.gstin} - ${g.codename || g.name || g.code || ''}`,
-        }));
-        setBankGstList(currentList);
-      } catch (err) {
-        console.warn('Error loading Bank GST on picker open:', err);
-      }
-    }
-
+    setBankGstSearchQuery('');
+    setBankGstPage(1);
+    setHasMoreBankGst(true);
     setActivePicker({
       type: 'bankacc_gstno',
       index,
       title: 'Select Bank GST No',
-      options: currentList || [],
+      options: bankGstList,
       selected: lodgingList[index]?.bankacc_gstno,
     });
     setIsActionSheetOpen(true);
+    fetchBankGstPage('', 1);
   };
 
   const handleActionSheetSelect = (selectedOption) => {
@@ -3927,6 +3975,10 @@ const LodgingScreen = ({ route }) => {
         onPress={handleActionSheetSelect}
         selected={activePicker?.selected}
         onSearch={activePicker?.type === 'bankacc_gstno' ? handleBankGstPickerSearch : undefined}
+        onEndReached={activePicker?.type === 'bankacc_gstno' ? handleLoadMoreBankGst : undefined}
+        hasMoreData={activePicker?.type === 'bankacc_gstno' && hasMoreBankGst}
+        isLoading={activePicker?.type === 'bankacc_gstno' && isBankGstFetching && bankGstPage === 1}
+        isFetchingMore={activePicker?.type === 'bankacc_gstno' && isBankGstFetching && bankGstPage > 1}
       />
 
       {/* ======================================================================

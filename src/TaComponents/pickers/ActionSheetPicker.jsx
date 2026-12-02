@@ -21,6 +21,13 @@ import {
   moderateScale,
 } from "../../styles/Metrics";
 
+const getOptionKey = (item) => {
+  if (item == null) return null;
+  if (typeof item !== "object") return String(item);
+  const key = item.value ?? item.id ?? item.code ?? item.employee_id ?? item.employeegid;
+  return key == null ? null : String(key);
+};
+
 const CustomActionSheetPicker = ({
   pickerStatus,
   setPickerStatus,
@@ -53,6 +60,8 @@ const CustomActionSheetPicker = ({
       borderTopLeftRadius: 20,
       borderTopRightRadius: 20,
       maxHeight: '70%',
+      height: '70%',
+      flexShrink: 1,
       shadowColor: CustomColors.textBlack,
       shadowOffset: {
         width: 0,
@@ -110,6 +119,9 @@ const CustomActionSheetPicker = ({
     flatListContent: {
       paddingBottom: 20,
     },
+    optionsList: {
+      flex: 1,
+    },
     emptyListText: {
       textAlign: 'center',
       marginTop: 30,
@@ -126,7 +138,7 @@ const CustomActionSheetPicker = ({
       onRequestClose={() => setPickerStatus(false)}
     >
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.keyboardAvoidingContainer}
       >
         <View style={styles.overlay}>
@@ -157,8 +169,9 @@ const CustomActionSheetPicker = ({
             )}
 
             <FlatList
+              style={styles.optionsList}
               data={optionsData || []}
-              keyExtractor={(item, index) => index.toString()}
+              keyExtractor={(item, index) => getOptionKey(item) || index.toString()}
               nestedScrollEnabled={true}
               onEndReachedThreshold={0.8}
               onEndReached={() => {
@@ -171,13 +184,18 @@ const CustomActionSheetPicker = ({
                   return (
                     <RenderItem
                       options={item}
-                      onPress={onPress}
+                      onPress={(selectedItem) => {
+                        if (typeof onPress === 'function') onPress(selectedItem);
+                        if (typeof setPickerStatus === 'function') setPickerStatus(false);
+                      }}
                       setPickerStatus={setPickerStatus}
                       selected={selected}
                     />
                   );
                 }
-                const isSelected = selected && (selected.value === item.value || selected === item.value);
+                const itemKey = getOptionKey(item);
+                const selectedKey = getOptionKey(selected);
+                const isSelected = itemKey != null && itemKey === selectedKey;
                 return (
                   <TouchableOpacity
                     onPress={() => {
@@ -204,6 +222,15 @@ const CustomActionSheetPicker = ({
               ListEmptyComponent={() => (
                 !isLoading && <Text allowFontScaling={false} style={styles.emptyListText}>No items found.</Text>
               )}
+              ListFooterComponent={
+                isFetchingMore ? (
+                  <ActivityIndicator
+                    size="small"
+                    color={CustomColors.appThemeColor}
+                    style={{ paddingVertical: 12 }}
+                  />
+                ) : null
+              }
               keyboardShouldPersistTaps="always"
               contentContainerStyle={styles.flatListContent}
             />

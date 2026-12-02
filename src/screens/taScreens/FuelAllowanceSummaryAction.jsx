@@ -6,7 +6,6 @@ import {
   Alert,
   Platform,
   ScrollView,
-  ActivityIndicator,
   TouchableOpacity, Button, TextInput, Modal,
   Linking, // Added for opening URLs directly where appropriate
 } from 'react-native';
@@ -100,11 +99,10 @@ const FuelAllowanceSummaryAction = () => {
   const isDark = useSelector(state => state.theme.isDark);
   const CustomColors = getCustomColors(isDark);
 
-  const { data: docs, isLoading: isLoadingDocs, error: errorDocs } = useGetFuelDocumentsQuery(tourId);
-  const { data: cbbs, isLoading: isLoadingCbbs, error: errorCbbs } = useGetCbbsQuery(tourId);
-  const { data: details, isLoading: isLoadingDetails, error: errorDetails } = useGetFuelAllowanceDetailsQuery(tourId);
+  const { data: docs, error: errorDocs } = useGetFuelDocumentsQuery(tourId);
+  const { data: cbbs, error: errorCbbs } = useGetCbbsQuery(tourId);
+  const { data: details, error: errorDetails } = useGetFuelAllowanceDetailsQuery(tourId);
 
-  const isLoading = isLoadingDetails || isLoadingDocs || isLoadingCbbs;
   const hasError = errorDetails || errorDocs || errorCbbs;
 
 
@@ -121,12 +119,6 @@ const FuelAllowanceSummaryAction = () => {
       justifyContent: 'center',
       alignItems: 'center',
       backgroundColor: CustomColors.textGray,
-    },
-    loadingText: {
-      marginTop: verticalScale(10),
-      fontSize: moderateScale(16),
-      color: CustomColors.textGray,
-      fontFamily: 'System',
     },
     errorText: {
       fontSize: moderateScale(16),
@@ -419,15 +411,6 @@ const FuelAllowanceSummaryAction = () => {
       setIsDownloading(false);
     }
   };
-
-  if (isLoading) {
-    return (
-      <View style={styles.centeredContainer}>
-        <ActivityIndicator size="large" color={CustomColors.appThemeColor} />
-        <Text allowFontScaling={false} style={styles.loadingText}>Fetching fuel allowance details...</Text>
-      </View>
-    );
-  }
 
 
 

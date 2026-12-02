@@ -2,7 +2,6 @@ import React, { useState, useEffect, useCallback, useLayoutEffect, useRef } from
 import {
   Text,
   View,
-  ActivityIndicator,
   TouchableOpacity,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -208,17 +207,6 @@ const AdvanceRequestCreateScreen = ({ navigation }) => {
     (props) => <TravelMakerSummaryCard {...props} isAdvance={true} />,
     []
   );
-
-  if (isInitialLoading && advanceRequestList.length === 0) {
-    return (
-      <View style={globalStyles.loadingContainer}>
-        <ActivityIndicator size="large" color={CustomColors.appThemeColor} />
-        <Text allowFontScaling={false} style={globalStyles.loadingText}>
-          Loading eligible tours...
-        </Text>
-      </View>
-    );
-  }
 
   return (
     <SafeAreaView style={globalStyles.container}>

@@ -46,6 +46,7 @@ import {
   clearCcbsSplits, setIsApprovalFlowLoading
   //  setSubmittedSplits, addSubmittedSplit, clearSubmittedSplits
 } from '../../redux/slices/ExpenseSlice';
+import { setLoading as setGlobalLoading } from '../../redux/slices/UserModulesSlice';
 import * as  create_styles from "../../styles/StyleSheet"; // Using create_styles for card themes
 import { Picker } from '@react-native-picker/picker';
 import { useDispatch, useSelector } from "react-redux";
@@ -132,7 +133,6 @@ const [filesByExpense, setFilesByExpense] = useState({});
 
   const [tempLocalFiles, setTempLocalFiles] = useState([]);
   const [getExpenseId, setGetExpenseId] = useState(null);
-  const [loading, setLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isModalLoading, setIsModalLoading] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
@@ -146,9 +146,12 @@ const [filesByExpense, setFilesByExpense] = useState({});
   const [availableExpenseList, setAvailableExpenseList] = useState([]);
   const [triggerApproverList, { isFetching: isApproverLoading }] = useLazyApproverListQuery();
   const [approverList, setApproverList] = useState([]);
+  const [approverPage, setApproverPage] = useState(1);
+  const [hasMoreApprovers, setHasMoreApprovers] = useState(true);
+  const [approverSearchQuery, setApproverSearchQuery] = useState("");
   const [selectedApprover, setSelectedApprover] = useState(null);
   const [isApproverPickerVisible, setIsApproverPickerVisible] = useState(false);
-  const [CcPage, setCcPage] = useState(0);
+  const [CcPage, setCcPage] = useState(1);
   const [hasMoreCc, sethasMoreCc] = useState(true);
   const [currentCcSearchQuery, setcurrentCcSearchQuery] = useState("");
   const [triggerGetDetails] = useLazyGetExpenseDetailsQuery();
@@ -171,6 +174,8 @@ const [filesByExpense, setFilesByExpense] = useState({});
   const ccbsSplits = useSelector(state => state.expense.ccbsSplits);
   const businessList = useSelector((state) => state.expense.businessList);
   const costCenterList = useSelector((state) => state.expense.costCenterList);
+  const costCenterListRef = useRef(costCenterList);
+  costCenterListRef.current = costCenterList;
   // //console.log('businessList',businessList,'costCenterList',costCenterList)
   const getBusinessName = (id) => {//console.log('BS_IDDDDD', id) 
     return businessList?.find(b => b.id === id)?.name || '-';
@@ -187,6 +192,12 @@ const [filesByExpense, setFilesByExpense] = useState({});
 
 
   const debounceTimeout = useRef(null);
+  const approverSearchTimeout = useRef(null);
+  useEffect(() => () => {
+    if (approverSearchTimeout.current) {
+      clearTimeout(approverSearchTimeout.current);
+    }
+  }, []);
   const [currentSplit, setCurrentSplit] = useState({
     business: null,
     cc: null,
@@ -194,15 +205,16 @@ const [filesByExpense, setFilesByExpense] = useState({});
     amount: '',
   });
   const [triggerbs, {
-    data: bsData,
+    currentData: bsData,
     isLoading: isLoadingBS,
     isFetching: isFetchingBS
   }] = useLazyGetBusinessSegmentsQuery();
 
   const [triggercc, {
-    data: ccData,
+    currentData: ccData,
     isLoading: isLoadingCC,
-    isFetching: isFetchingCC
+    isFetching: isFetchingCC,
+    originalArgs: ccArgs,
   }] = useLazyGetCcSegmentsQuery();
   //useExpenseSubmitMutation
   const [
@@ -260,12 +272,6 @@ const [filesByExpense, setFilesByExpense] = useState({});
       alignItems: 'center',
       backgroundColor: CustomColors.appScreenColor,
       padding: moderateScale(20),
-    },
-    loadingText: {
-      marginTop: verticalScale(10),
-      color: CustomColors.textDark,
-      fontFamily: Fonts.regular,
-      fontSize: moderateScale(14),
     },
     errorText: {
       color: CustomColors.dangerRed,
@@ -1088,7 +1094,6 @@ useFocusEffect(
     if (!tourNo) {
       return;
     }
-    setLoading(true);
     setIsAppoverEditable(expense?.claim_status_id === 2);
     triggerGetDetails(tourNo)
       .unwrap()
@@ -1098,8 +1103,7 @@ useFocusEffect(
       })
       .catch((err) => {
         setFetchError(err);
-      })
-      .finally(() => setLoading(false));
+      });
   }, [tourNo, triggerGetDetails, dispatch, expense?.claim_status_id])
 );
 
@@ -1267,11 +1271,23 @@ useFocusEffect(
   }, [bsData, dispatch]);
   useEffect(() => {
     if (ccData) {
-      if (ccData.data && ccData.data.length > 0) {
-        dispatch(setCostCenterList(ccData.data));
+      const page = ccArgs?.page ?? CcPage;
+      const data = Array.isArray(ccData.data) ? ccData.data : [];
+      if (page === 1) {
+        dispatch(setCostCenterList(data));
+      } else {
+        const existingIds = new Set(
+          (costCenterListRef.current || []).map((item) => String(item.id))
+        );
+        dispatch(setCostCenterList([
+          ...(costCenterListRef.current || []),
+          ...data.filter((item) => !existingIds.has(String(item.id))),
+        ]));
       }
+      setCcPage(page);
+      sethasMoreCc(ccData.pagination?.has_next ?? data.length >= 10);
     }
-  }, [ccData, dispatch]);
+  }, [ccData, ccArgs, dispatch]);
   // useEffect(() => {
   //   if (bsData?.data) dispatch(setBusinessList(bsData.data));
   // }, [bsData]);
@@ -1355,6 +1371,15 @@ useFocusEffect(
       });
     }
   };
+  const requestCostCenterPage = useCallback(
+    (args) =>
+      triggercc(args).unwrap().catch((error) => {
+        sethasMoreCc(false);
+        ToastMessage(error?.data?.message || "Failed to fetch cost centers.");
+      }),
+    [triggercc]
+  );
+
   //CC
   const handleSearchCc = useCallback(
     (query) => {
@@ -1368,14 +1393,13 @@ useFocusEffect(
       }
       debounceTimeout.current = setTimeout(() => {
         setcurrentCcSearchQuery(query);
-        triggercc({ query: query, bs_id: bsId }).then((res) => {
-          if (res?.data?.data) {
-            dispatch(setCostCenterList(res.data.data));
-          }
-        });
+        setCcPage(1);
+        sethasMoreCc(true);
+        dispatch(setCostCenterList([]));
+        requestCostCenterPage({ query, bs_id: bsId, page: 1 });
       }, 400);
     },
-    [triggercc, dispatch, currentSplit?.business]
+    [requestCostCenterPage, dispatch, currentSplit?.business]
   );
   const openCcPicker = () => {
     const bsId = currentSplit?.business?.id || currentSplit?.business?.value;
@@ -1386,12 +1410,18 @@ useFocusEffect(
     setCcPickerVisible(true);
     if (!costCenterList || costCenterList.length === 0 || currentCcSearchQuery !== "") {
       setcurrentCcSearchQuery("");
-      triggercc({ query: "", bs_id: bsId }).then((res) => {
-        if (res?.data?.data) {
-          dispatch(setCostCenterList(res.data.data));
-        }
-      });
+      setCcPage(1);
+      sethasMoreCc(true);
+      dispatch(setCostCenterList([]));
+      requestCostCenterPage({ query: "", bs_id: bsId, page: 1 });
     }
+  };
+  const handleLoadMoreCc = () => {
+    const bsId = currentSplit?.business?.id || currentSplit?.business?.value;
+    if (!bsId || !hasMoreCc || isFetchingCC || costCenterList.length === 0) return;
+    const nextPage = CcPage + 1;
+    setCcPage(nextPage);
+    requestCostCenterPage({ query: currentCcSearchQuery, bs_id: bsId, page: nextPage });
   };
   const onChangeAmount = (val) => {
     const cleaned = val.replace(/[^0-9.]/g, '');
@@ -1437,31 +1467,89 @@ useFocusEffect(
     setSelectedIndex(null);
     setCurrentSplit({ business: null, cc: null, percentage: '', amount: '' });
   };
+  const getApproverBranchId = () =>
+    expense?.branch_id ||
+    expense?.empbranchgid ||
+    expenseDetails?.branch_id ||
+    authRedux?.user?.employee_branch_id ||
+    authRedux?.user?.branch_id ||
+    authRedux?.user?.branch;
+
+  const fetchApproverPage = async (branchId, query, page, append = false) => {
+    setApproverPage(page);
+    try {
+      const response = await triggerApproverList({
+        branch: branchId,
+        name: query,
+        page,
+        type: "tour",
+      }).unwrap();
+      const data = Array.isArray(response?.data) ? response.data : [];
+      const options = data.map((emp) => ({
+        label: `(${emp.code}) ${emp.full_name || emp.name} - ${emp.employee_designation || ""}`,
+        value: emp.id,
+        raw: emp,
+      }));
+      setApproverList((previous) => {
+        if (!append) return options;
+        const existingIds = new Set(previous.map((option) => String(option.value)));
+        return [
+          ...previous,
+          ...options.filter((option) => !existingIds.has(String(option.value))),
+        ];
+      });
+      setHasMoreApprovers(
+        response?.pagination?.has_next ?? data.length >= 10
+      );
+    } catch (error) {
+      ToastMessage(error?.data?.message || "Failed to fetch approvers.");
+      if (!append) setApproverList([]);
+      setHasMoreApprovers(false);
+    }
+  };
+
+  const openApproverPicker = () => {
+    const branchId = getApproverBranchId();
+    if (!branchId) {
+      ToastMessage("Unable to load approvers without a branch.");
+      return;
+    }
+    if (approverSearchTimeout.current) {
+      clearTimeout(approverSearchTimeout.current);
+    }
+    setIsApproverPickerVisible(true);
+    setApproverSearchQuery("");
+    setApproverList([]);
+    setApproverPage(1);
+    setHasMoreApprovers(true);
+    fetchApproverPage(branchId, "", 1);
+  };
+
+  const handleApproverSearch = (query) => {
+    const branchId = getApproverBranchId();
+    setApproverSearchQuery(query);
+    setApproverPage(1);
+    setHasMoreApprovers(false);
+    setApproverList([]);
+    if (approverSearchTimeout.current) {
+      clearTimeout(approverSearchTimeout.current);
+    }
+    approverSearchTimeout.current = setTimeout(() => {
+      if (branchId) fetchApproverPage(branchId, query, 1);
+    }, 350);
+  };
+
+  const handleLoadMoreApprovers = () => {
+    const branchId = getApproverBranchId();
+    if (!branchId || !hasMoreApprovers || isApproverLoading || !approverList.length) return;
+    fetchApproverPage(branchId, approverSearchQuery, approverPage + 1, true);
+  };
+
   const openSubmitModal = async () => {
     setIsRemarksModalVisible(true);
-    const branchId =
-      expense?.branch_id ||
-      expense?.empbranchgid ||
-      expenseDetails?.branch_id ||
-      authRedux?.user?.employee_branch_id ||
-      authRedux?.user?.branch_id ||
-      authRedux?.user?.branch;
-
+    const branchId = getApproverBranchId();
     if (branchId && (!approverList || approverList.length === 0)) {
-      try {
-        const res = await triggerApproverList({ branch: branchId, page: 1, type: "tour" }).unwrap();
-        if (Array.isArray(res?.data)) {
-          setApproverList(
-            res.data.map((emp) => ({
-              label: `(${emp.code}) ${emp.full_name || emp.name} - ${emp.employee_designation || ""}`,
-              value: emp.id,
-              raw: emp,
-            }))
-          );
-        }
-      } catch (e) {
-        // console.warn("Failed to load approver list:", e);
-      }
+      await fetchApproverPage(branchId, "", 1);
     }
   };
 
@@ -2231,7 +2319,7 @@ console.log(await FileSystem.getInfoAsync(response.uri));
   // --- View Web File (for already uploaded files on cards) ---
 const handleWebViewFile = async (file) => {
   try {
-    setLoading(true);
+    dispatch(setGlobalLoading(true));
 
     const fileExtension = file.file_name.split(".").pop().toLowerCase();
     // const downloadUrl = `${Environment.taServiceUrl}/taserv/doc_download/${file.file_id}`;
@@ -2294,7 +2382,7 @@ console.log("File written to local URI:", localUri);
     console.log("VIEW ERROR:", e);
     ToastMessage(e.message);
   } finally {
-    setLoading(false);
+    dispatch(setGlobalLoading(false));
   }
 };
   const [deleteDocument, { data: deleteDocumentData }] = useDeleteDocumentMutation();
@@ -2485,15 +2573,6 @@ const handleUpload = async (typeId) => {
   };
 
 
-
-  if (refreshing || loading) {
-    return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color={CustomColors.appThemeColor} />
-        <Text allowFontScaling={false} style={styles.loadingText}>Please Wait...</Text>
-      </View>
-    );
-  }
 
   if (!expenseDetails && !fetchError && expenseItems.length === 0) {
     return (
@@ -2808,15 +2887,7 @@ const handleUpload = async (typeId) => {
               </TouchableOpacity>
               <Text allowFontScaling={false} style={styles.modalTitle}>Approval Flow</Text>
 
-              {isApprovalFlowLoading ? (
-                <View style={globalStyle.loadingContainer}>
-                  <ActivityIndicator style={{ padding: 10 }} />
-                  <Text style={globalStyle.loadingText}> Please wait...</Text>
-
-                </View>
-
-
-              ) : approvalFlow?.approve && approvalFlow.approve.length > 0 ? (
+              {isApprovalFlowLoading ? null : approvalFlow?.approve && approvalFlow.approve.length > 0 ? (
                 <ScrollView style={styles.approvalListContainer}>
                   {approvalFlow.approve.map((step, index) => {
                     const getAppLevelRole = (level) => {
@@ -2959,32 +3030,7 @@ const handleUpload = async (typeId) => {
                   Approver *
                 </Text>
                 <TouchableOpacity
-                  onPress={() => {
-                    const branchId =
-                      expense?.branch_id ||
-                      expense?.empbranchgid ||
-                      expenseDetails?.branch_id ||
-                      authRedux?.user?.employee_branch_id ||
-                      authRedux?.user?.branch_id ||
-                      authRedux?.user?.branch;
-                    if (branchId && (!approverList || approverList.length === 0)) {
-                      triggerApproverList({ branch: branchId, page: 1, type: "tour" })
-                        .unwrap()
-                        .then((res) => {
-                          if (Array.isArray(res?.data)) {
-                            setApproverList(
-                              res.data.map((emp) => ({
-                                label: `(${emp.code}) ${emp.full_name || emp.name} - ${emp.employee_designation || ""}`,
-                                value: emp.id,
-                                raw: emp,
-                              }))
-                            );
-                          }
-                        })
-                        .catch(() => {});
-                    }
-                    setIsApproverPickerVisible(true);
-                  }}
+                  onPress={openApproverPicker}
                   style={{
                     flexDirection: "row",
                     alignItems: "center",
@@ -3062,32 +3108,11 @@ const handleUpload = async (typeId) => {
             setIsApproverPickerVisible(false);
           }}
           selected={selectedApprover ? { value: selectedApprover.id, label: selectedApprover.fullLabel } : null}
-          onSearch={(query) => {
-            const branchId =
-              expense?.branch_id ||
-              expense?.empbranchgid ||
-              expenseDetails?.branch_id ||
-              authRedux?.user?.employee_branch_id ||
-              authRedux?.user?.branch_id ||
-              authRedux?.user?.branch;
-            if (branchId) {
-              triggerApproverList({ branch: branchId, name: query, page: 1, type: "tour" })
-                .unwrap()
-                .then((res) => {
-                  if (Array.isArray(res?.data)) {
-                    setApproverList(
-                      res.data.map((emp) => ({
-                        label: `(${emp.code}) ${emp.full_name || emp.name} - ${emp.employee_designation || ""}`,
-                        value: emp.id,
-                        raw: emp,
-                      }))
-                    );
-                  }
-                })
-                .catch(() => {});
-            }
-          }}
-          isLoading={isApproverLoading}
+          onSearch={handleApproverSearch}
+          onEndReached={handleLoadMoreApprovers}
+          hasMoreData={hasMoreApprovers}
+          isLoading={isApproverLoading && approverPage === 1}
+          isFetchingMore={isApproverLoading && approverPage > 1}
         />
       )}
 
@@ -3280,11 +3305,10 @@ const handleUpload = async (typeId) => {
               cc: null,
             });
             dispatch(setCostCenterList([]));
-            triggercc({ query: "", bs_id: selectedOption.value }).then((res) => {
-              if (res?.data?.data) {
-                dispatch(setCostCenterList(res.data.data));
-              }
-            });
+            setcurrentCcSearchQuery("");
+            setCcPage(1);
+            sethasMoreCc(true);
+            requestCostCenterPage({ query: "", bs_id: selectedOption.value, page: 1 });
           }}
           selected={{
             label: currentSplit.business?.name
@@ -3327,7 +3351,10 @@ const handleUpload = async (typeId) => {
             value: currentSplit.cc?.id ? currentSplit.cc.id : undefined,
           }}
           onSearch={handleSearchCc}
-          isLoading={isFetchingCC}
+          isLoading={isFetchingCC && CcPage === 1}
+          isFetchingMore={isFetchingCC && CcPage > 1}
+          onEndReached={handleLoadMoreCc}
+          hasMoreData={hasMoreCc}
         />
       )}
 

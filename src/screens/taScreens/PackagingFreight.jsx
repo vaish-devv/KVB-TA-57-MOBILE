@@ -362,7 +362,6 @@ const PackagingFreight = ({ route }) => {
   const { data: rawTwoWheelerData } = useGetPackingTwoWheelerDropdownQuery();
 
   const [validatingItemId, setValidatingItemId] = useState(null);
-  const [isLoadingScreen, setIsLoadingScreen] = useState(true);
 
   // Set Navigation Header (Theme color with white text)
   useEffect(() => {
@@ -426,8 +425,6 @@ const PackagingFreight = ({ route }) => {
     let isMounted = true;
     (async () => {
       try {
-        setIsLoadingScreen(true);
-
         let maxTon = '3000';
         let branchGst = bankGst || DEFAULT_BANK_GST;
 
@@ -560,7 +557,6 @@ const PackagingFreight = ({ route }) => {
       } catch (e) {
         ToastMessage('Failed to initialize packing data');
       } finally {
-        if (isMounted) setIsLoadingScreen(false);
       }
     })();
 
@@ -2262,17 +2258,6 @@ const PackagingFreight = ({ route }) => {
     styles,
     CustomColors,
   ]);
-
-  if (isLoadingScreen) {
-    return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: CustomColors.appScreenColor }}>
-        <ActivityIndicator size="large" color={CustomColors.appThemeColor} />
-        <Text allowFontScaling={false} style={{ marginTop: 10, color: CustomColors.textDark, fontFamily: Fonts.medium }}>
-          Loading Packing & Moving Data...
-        </Text>
-      </View>
-    );
-  }
 
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>

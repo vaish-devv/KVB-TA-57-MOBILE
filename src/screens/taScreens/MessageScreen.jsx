@@ -5,7 +5,6 @@ import {
   FlatList,
   TouchableOpacity,
   StyleSheet,
-  ActivityIndicator,
   RefreshControl,
 } from 'react-native';
 
@@ -131,18 +130,6 @@ export default function MessageScreen({ navigation }) {
       setPage(prev => prev + 1);
     }
   };
-
-  // 🟢 Show initial loading spinner
-  if (isFetching && page === 1 && !refreshing) {
-    return <View style={globalStyles.loadingContainer}>
-      <ActivityIndicator size="large" color={CustomColors.appThemeColor} />
-      <Text allowFontScaling={false} style={globalStyles.loadingText}>Please wait...</Text>
-    </View>
-  }
-
-
-
-
 
   return (
     <View style={{ flex: 1, backgroundColor: CustomColors.appScreenColor }}>

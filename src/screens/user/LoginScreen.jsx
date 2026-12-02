@@ -312,7 +312,7 @@ const LoginScreen = () => {
       Toaster("Login successful", "");
       navigation.replace("main");
     } catch (err) {
-      console.error("Login error:", err);
+      // console.error("Login error:", err);
       const errMsg =
         err?.data?.description ||
         err?.data?.message ||

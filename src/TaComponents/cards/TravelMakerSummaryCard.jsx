@@ -73,6 +73,17 @@ const getAdvanceStatusText = (advanceStatusId, advanceStatusStr) => {
   }
 };
 
+const hasRealStatus = (status) => {
+  if (status === undefined || status === null) return false;
+  if (typeof status === "string") {
+    const normalized = status.trim().toUpperCase();
+    if (normalized === "" || normalized === "DEFAULT") return false;
+    if (/^-?\d+$/.test(normalized)) return Number(normalized) >= 0;
+    return true;
+  }
+  return Number(status) >= 0;
+};
+
 const TravelMakerSummaryCard = ({ data, onPress, isAdvance }) => {
   const isDark = useSelector((state) => state.theme.isDark);
   const CustomColors = getCustomColors(isDark);
@@ -82,19 +93,37 @@ const TravelMakerSummaryCard = ({ data, onPress, isAdvance }) => {
     isAdvance ||
     data?.from === "ADVANCE_CHECKER" ||
     data?.from === "ADVANCE_MAKER" ||
-    (data?.advance_status !== undefined && data?.advance_status !== "DEFAULT");
+    hasRealStatus(data?.advance_status) ||
+    hasRealStatus(data?.advance_status_id);
 
   const hasAdvanceStatus =
-    (data?.advance_status !== undefined && data?.advance_status !== null && data?.advance_status !== "DEFAULT") ||
-    data?.advance_status_id !== undefined;
+    isAdvanceType &&
+    (hasRealStatus(data?.advance_status) || hasRealStatus(data?.advance_status_id));
 
   // 🔑 Call Separate Functions
+  const tourCancelStatus = hasRealStatus(data?.tour_cancel_status)
+    ? data.tour_cancel_status
+    : null;
+  const advanceCancelStatus = hasRealStatus(data?.advance_cancel_status)
+    ? data.advance_cancel_status
+    : null;
+
   const displayStatusText =
-    data?.tour_cancel_status ||
-    data?.advance_cancel_status ||
-    (hasAdvanceStatus || (isAdvanceType && !data?.tour_status && !data?.tour_status_id)
-      ? getAdvanceStatusText(data?.advance_status_id ?? data?.status, data?.advance_status || data?.status_name)
-      : getTourStatusText(data?.tour_status_id ?? data?.status, data?.tour_status || data?.status_name));
+    (tourCancelStatus
+      ? getTourStatusText(data?.tour_cancel_status_id, tourCancelStatus)
+      : null) ||
+    (advanceCancelStatus
+      ? getAdvanceStatusText(data?.advance_cancel_status_id, advanceCancelStatus)
+      : null) ||
+    (hasAdvanceStatus
+      ? getAdvanceStatusText(
+          data?.advance_status_id ?? data?.status,
+          data?.advance_status || data?.status_name
+        )
+      : getTourStatusText(
+          data?.tour_status_id ?? data?.status,
+          data?.tour_status || data?.status_name
+        ));
 
   // Color Mapping
   const getStatusColor = () => {

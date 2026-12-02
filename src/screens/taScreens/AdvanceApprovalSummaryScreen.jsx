@@ -3,7 +3,6 @@ import {
   StyleSheet,
   Text,
   View,
-  ActivityIndicator,
   TouchableOpacity,
   Platform,
 } from "react-native";
@@ -221,17 +220,6 @@ const AdvanceApprovalSummaryScreen = ({ navigation, route }) => {
     const status = statusOptions.find((option) => option.value === value);
     return status ? status.label : "Pending";
   };
-
-  if (isFetching && page === 1 && (!getReduxSummary || getReduxSummary.length === 0)) {
-    return (
-      <View style={[uiStyles.centered, { backgroundColor: CustomColors.appScreenColor }]}>
-        <ActivityIndicator size="large" color={CustomColors.appThemeColor} />
-        <Text allowFontScaling={false} style={[uiStyles.loadingText, { color: CustomColors.textDark }]}>
-          Loading Advance Approval Requests...
-        </Text>
-      </View>
-    );
-  }
 
   return (
     <SafeAreaView style={[uiStyles.container, { backgroundColor: CustomColors.appScreenColor }]}>

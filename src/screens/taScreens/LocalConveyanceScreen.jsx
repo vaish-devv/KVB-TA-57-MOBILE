@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   Alert,
   Platform,
-  ActivityIndicator,
   KeyboardAvoidingView,
   FlatList,
   LayoutAnimation,
@@ -557,18 +556,6 @@ const LocalConveyanceExpenseScreen = ({ route }) => {
       fontSize: moderateScale(15),
       fontWeight: 'bold',
       fontFamily: Fonts.bold,
-    },
-    loadingContainer: {
-      flex: 1,
-      justifyContent: 'center',
-      alignItems: 'center',
-      backgroundColor: CustomColors.appScreenColor,
-    },
-    loadingText: {
-      marginTop: verticalScale(10),
-      fontSize: moderateScale(16),
-      color: CustomColors.textDark,
-      fontFamily: Fonts.regular,
     },
     noDataText: {
       textAlign: 'center',
@@ -1518,17 +1505,6 @@ const LocalConveyanceExpenseScreen = ({ route }) => {
       );
     }
   };
-
-  if (isFetchingConveyance) {
-    return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={CustomColors.appThemeColor} />
-        <Text allowFontScaling={false} style={styles.loadingText}>
-          Please Wait...
-        </Text>
-      </View>
-    );
-  }
 
   return (
     <KeyboardAvoidingView

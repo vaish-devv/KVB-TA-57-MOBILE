@@ -3,7 +3,6 @@ import {
   StyleSheet,
   Text,
   View,
-  ActivityIndicator,
   TouchableOpacity,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -175,17 +174,6 @@ const AdvanceMakerSummaryScreen = ({ navigation }) => {
     dispatch(clearFilters());
     setFilterModalVisible(false);
   };
-
-  if (isFetching && page === 1) {
-    return (
-      <View style={globalStyles.loadingContainer}>
-        <ActivityIndicator size="large" color={CustomColors.appThemeColor} />
-        <Text allowFontScaling={false} style={globalStyles.loadingText}>
-          Please wait...
-        </Text>
-      </View>
-    );
-  }
 
   return (
     <SafeAreaView style={globalStyles.container}>

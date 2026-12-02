@@ -1047,14 +1047,7 @@ const SettlementApprovalScreen = ({ navigation }) => {
       )}
 
       {/* Main List with Continuous Scrolling */}
-      {isLoading ? (
-        <View style={emptyStyles.loadingContainer}>
-          <ActivityIndicator size="large" color={CustomColors.appThemeColor} />
-          <Text allowFontScaling={false} style={[emptyStyles.loadingText, { color: CustomColors.textGray }]}>
-            Loading settlement records...
-          </Text>
-        </View>
-      ) : summaryList.length === 0 ? (
+      {summaryList.length === 0 ? (
         <View style={emptyStyles.container}>
           <MaterialCommunityIcons
             name="file-search-outline"
@@ -2125,16 +2118,6 @@ const emptyStyles = StyleSheet.create({
     color: "#FFF",
     fontSize: moderateScale(13),
     fontFamily: Fonts.bold,
-  },
-  loadingContainer: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  loadingText: {
-    marginTop: verticalScale(12),
-    fontSize: moderateScale(13),
-    fontFamily: Fonts.regular,
   },
 });
 

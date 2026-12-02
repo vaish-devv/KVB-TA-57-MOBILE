@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import {
   View,
   Text,
@@ -8,14 +8,11 @@ import {
   Dimensions,
   ScrollView,
   Platform,
-  StatusBar, Pressable
+  StatusBar,
+  Pressable,
+  Animated,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withTiming,
-} from "react-native-reanimated";
 import { useNavigation } from "@react-navigation/native";
 import {
   Ionicons,
@@ -23,15 +20,13 @@ import {
   MaterialIcons,
 } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import {
   horizontalScale,
   verticalScale,
   moderateScale,
 } from "../styles/Metrics";
-
 import { getCustomColors } from "../styles/CustomColors";
-
 
 // Navigators
 import TAStackNavigator from "./TAStackNavigator";
@@ -42,7 +37,6 @@ import TAStackNavigator from "./TAStackNavigator";
 // import BranchIndentTabs from "./BranchIndentTabs";
 // import LeaveStackNavigator from "./LeaveStackNavigator";
 import WarningDialog from "../TaComponents/dialogs/WarningDialog";
-import { useDispatch } from "react-redux";
 import { logout } from "../redux/slices/AuthSlice";
 import { clearTokenAsyncData } from "../redux/store/AsyncStore";
 import { setUserModules } from "../redux/slices/UserModulesSlice";
@@ -72,7 +66,12 @@ function getTaPermissions(modules) {
     modules?.find((m) => {
       const n = (m.name || "").toLowerCase().trim();
       return (
-        (n === "ta e-claim" || n === "ta eclaim" || n === "ta-eclaim" || n === "ta-e-claim" || n === "ta claim" || n === "ta") &&
+        (n === "ta e-claim" ||
+          n === "ta eclaim" ||
+          n === "ta-eclaim" ||
+          n === "ta-e-claim" ||
+          n === "ta claim" ||
+          n === "ta") &&
         !n.includes("master") &&
         !n.includes("documentation") &&
         !n.includes("ecf") &&
@@ -99,7 +98,8 @@ function getTaPermissions(modules) {
   };
 
   const getRole = (subName) =>
-    submodules.find((s) => (s.name || "")?.toLowerCase()?.trim() === subName)?.role || [];
+    submodules.find((s) => (s.name || "")?.toLowerCase()?.trim() === subName)
+      ?.role || [];
 
   const hasRole = (roleArr, roleName) =>
     roleArr.some((r) => (r.name || "")?.toLowerCase()?.trim() === roleName);
@@ -159,7 +159,8 @@ function getTaPermissions(modules) {
 
 export default function DrawerNavigator() {
   const [isHome, setIsHome] = useState(true);
-  const drawerProgress = useSharedValue(0);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const drawerProgress = useRef(new Animated.Value(0)).current;
   const navigation = useNavigation();
   const user = useSelector((state) => state.auth.user);
   const modules = useSelector((state) => state.userModules.modules);
@@ -173,7 +174,12 @@ export default function DrawerNavigator() {
     const exactTa = modules.filter((m) => {
       const n = (m.name || "").toLowerCase().trim();
       return (
-        (n === "ta e-claim" || n === "ta eclaim" || n === "ta-eclaim" || n === "ta-e-claim" || n === "ta claim" || n === "ta") &&
+        (n === "ta e-claim" ||
+          n === "ta eclaim" ||
+          n === "ta-eclaim" ||
+          n === "ta-e-claim" ||
+          n === "ta claim" ||
+          n === "ta") &&
         !n.includes("master") &&
         !n.includes("documentation") &&
         !n.includes("ecf") &&
@@ -196,12 +202,19 @@ export default function DrawerNavigator() {
 
   // 🔑 Default selected module to TA e-Claim specifically, not modules[0]
   const [selectedModule, setSelectedModule] = useState(
-    uniqueModules.length > 0 ? uniqueModules[0] : (modules && modules.length > 0 ? modules[0] : null)
+    uniqueModules.length > 0
+      ? uniqueModules[0]
+      : modules && modules.length > 0
+      ? modules[0]
+      : null
   );
 
   useEffect(() => {
     if (uniqueModules.length > 0) {
-      if (!selectedModule || !uniqueModules.some((m) => m.name === selectedModule.name)) {
+      if (
+        !selectedModule ||
+        !uniqueModules.some((m) => m.name === selectedModule.name)
+      ) {
         setSelectedModule(uniqueModules[0]);
       }
     }
@@ -209,33 +222,52 @@ export default function DrawerNavigator() {
 
   const dispatch = useDispatch();
   const [logoutDialogStatus, setLogoutDialogStatus] = useState(false);
-  const isDark = useSelector(state => state.theme.isDark);
+  const isDark = useSelector((state) => state.theme.isDark);
   const CustomColors = getCustomColors(isDark);
 
   // 🔑 TA submodule permission list, computed inline (no separate util file)
-  const { permittedList: taPermittedList, flags: taFlags } = getTaPermissions(modules);
+  const { permittedList: taPermittedList, flags: taFlags } =
+    getTaPermissions(modules);
 
   const openDrawer = () => {
-    drawerProgress.value = withTiming(1, { duration: 300 });
+    setIsDrawerOpen(true);
+    Animated.timing(drawerProgress, {
+      toValue: 1,
+      duration: 300,
+      useNativeDriver: true,
+    }).start();
   };
 
   const closeDrawer = () => {
-    drawerProgress.value = withTiming(0, { duration: 300 });
+    Animated.timing(drawerProgress, {
+      toValue: 0,
+      duration: 300,
+      useNativeDriver: true,
+    }).start(() => setIsDrawerOpen(false));
   };
 
-  const drawerStyle = useAnimatedStyle(() => ({
+  const drawerStyle = {
     transform: [
-      { translateX: -DRAWER_WIDTH + drawerProgress.value * DRAWER_WIDTH },
+      {
+        translateX: drawerProgress.interpolate({
+          inputRange: [0, 1],
+          outputRange: [-DRAWER_WIDTH, 0],
+        }),
+      },
     ],
-  }));
+  };
 
-  const overlayStyle = useAnimatedStyle(() => ({
-    opacity: drawerProgress.value * 0.4,
-  }));
+  const overlayStyle = {
+    opacity: drawerProgress.interpolate({
+      inputRange: [0, 1],
+      outputRange: [0, 0.4],
+    }),
+  };
+
   const handleLogout = async () => {
     try {
       await clearTokenAsyncData();
-      dispatch(setUserModules([]))
+      dispatch(setUserModules([]));
       dispatch(logout());
       closeDrawer();
       navigation.reset({ index: 0, routes: [{ name: "login" }] });
@@ -250,6 +282,7 @@ export default function DrawerNavigator() {
     };
     return icons[moduleName] || "folder-outline";
   };
+
   const styles = StyleSheet.create({
     container: {
       flex: 1,
@@ -398,8 +431,8 @@ export default function DrawerNavigator() {
       fontWeight: "600",
       fontSize: moderateScale(14),
     },
-
   });
+
   return (
     <View style={styles.container}>
       <StatusBar
@@ -408,10 +441,7 @@ export default function DrawerNavigator() {
       />
 
       {/* Main Content Area with SafeAreaView */}
-      <SafeAreaView
-        style={styles.mainContent}
-        edges={["top", "bottom"]}
-      >
+      <SafeAreaView style={styles.mainContent} edges={["top", "bottom"]}>
         {(selectedModule?.name === "TA e-Claim" ||
           selectedModule?.name?.toLowerCase()?.includes("ta") ||
           !selectedModule) && (
@@ -448,7 +478,10 @@ export default function DrawerNavigator() {
       </SafeAreaView>
 
       {/* Overlay */}
-      <Animated.View style={[styles.overlay, overlayStyle]}>
+      <Animated.View
+        pointerEvents={isDrawerOpen ? "auto" : "none"}
+        style={[styles.overlay, overlayStyle]}
+      >
         <TouchableOpacity style={{ flex: 1 }} onPress={closeDrawer} />
       </Animated.View>
 
@@ -460,13 +493,8 @@ export default function DrawerNavigator() {
             colors={[CustomColors.accentGreen, CustomColors.backgroundGray]}
             style={styles.drawerHeaderGradient}
           >
-            <SafeAreaView
-              edges={["top"]}
-              style={styles.drawerHeaderSafeArea}
-            >
+            <SafeAreaView edges={["top"]} style={styles.drawerHeaderSafeArea}>
               <View style={styles.drawerProfileCurve}>
-
-
                 <Pressable
                   android_ripple={{ color: CustomColors.adsGreyText }}
                   style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
@@ -477,15 +505,23 @@ export default function DrawerNavigator() {
                       source={require("../assets/test/img.png")}
                       style={styles.drawerProfileImage}
                     />
-                    <Text allowFontScaling={false} style={styles.drawerUserName}>
-                      {user?.name || user?.employee_name || user?.full_name || (user?.code ? `Emp ID: ${user.code}` : "User")}
+                    <Text
+                      allowFontScaling={false}
+                      style={styles.drawerUserName}
+                    >
+                      {user?.name ||
+                        user?.employee_name ||
+                        user?.full_name ||
+                        (user?.code ? `Emp ID: ${user.code}` : "User")}
                     </Text>
-                    <Text allowFontScaling={false} style={styles.drawerUserRole}>
+                    <Text
+                      allowFontScaling={false}
+                      style={styles.drawerUserRole}
+                    >
                       {user?.entity_name}
                     </Text>
                   </View>
                 </Pressable>
-
               </View>
             </SafeAreaView>
           </LinearGradient>
@@ -515,12 +551,19 @@ export default function DrawerNavigator() {
                       <MaterialCommunityIcons
                         name={getIcon(module.name)}
                         size={22}
-                        color={isActive ? CustomColors.backgroundWhite : CustomColors.textDarkGray}
+                        color={
+                          isActive
+                            ? CustomColors.backgroundWhite
+                            : CustomColors.textDarkGray
+                        }
                         style={{ marginRight: 15 }}
                       />
                       <Text
                         allowFontScaling={false}
-                        style={[styles.itemText, isActive && styles.activeItemText]}
+                        style={[
+                          styles.itemText,
+                          isActive && styles.activeItemText,
+                        ]}
                       >
                         {module.name}
                       </Text>
@@ -531,9 +574,7 @@ export default function DrawerNavigator() {
             </View>
 
             {/* Footer Items */}
-            <View style={styles.footerLogout1}>
-
-            </View>
+            <View style={styles.footerLogout1} />
 
             <TouchableOpacity
               style={styles.footerLogout}
@@ -546,7 +587,9 @@ export default function DrawerNavigator() {
                 size={28}
                 color={CustomColors.darkGray}
               />
-              <Text allowFontScaling={false} style={styles.footerText}>Settings</Text>
+              <Text allowFontScaling={false} style={styles.footerText}>
+                Settings
+              </Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.footerLogout}
@@ -557,7 +600,10 @@ export default function DrawerNavigator() {
                 size={28}
                 color={CustomColors.dangerRed}
               />
-              <Text allowFontScaling={false} style={[styles.footerText, { color: CustomColors.dangerRed }]}>
+              <Text
+                allowFontScaling={false}
+                style={[styles.footerText, { color: CustomColors.dangerRed }]}
+              >
                 Logout
               </Text>
             </TouchableOpacity>
@@ -576,7 +622,6 @@ export default function DrawerNavigator() {
               onPressEvent={handleLogout}
             />
           )}
-
         </View>
       </Animated.View>
     </View>

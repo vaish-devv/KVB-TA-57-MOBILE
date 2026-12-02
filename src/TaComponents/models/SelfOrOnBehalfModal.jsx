@@ -7,7 +7,11 @@ import {
   StyleSheet,
   BackHandler,
 } from "react-native";
-import { useLazyBranchListQuery, useLazyEmployeeListQuery } from "../../redux/rtk_query/apiSlice";
+import {
+  useLazyBranchListQuery,
+  useLazyOnBehalfListQuery,
+  useOnbeHalfDataGetQuery,
+} from "../../redux/rtk_query/apiSlice";
 import { getCustomColors } from "../../styles/CustomColors";
 import { moderateScale, verticalScale, horizontalScale } from "../../styles/Metrics";
 import { useSelector } from "react-redux";
@@ -19,9 +23,30 @@ const RADIO_OPTIONS = [
   { value: 0, display: "Onbehalf" },
 ];
 
+const normalizeOnBehalfEmployee = (employee) => ({
+  ...employee,
+  id: employee?.employeegid ?? employee?.id,
+  full_name: employee?.employee_name || employee?.full_name,
+  name: employee?.employee_name || employee?.name,
+  code: employee?.employee_code || employee?.code,
+});
+
+const normalizeOnBehalfEmployees = (employees) =>
+  Array.isArray(employees) ? employees.map(normalizeOnBehalfEmployee) : [];
+
 const SelfOrOnBehalfModal = ({ visible, onSubmit, onClose, title = "Add Onbehalf Of" }) => {
   const isDark = useSelector((state) => state.theme.isDark);
   const CustomColors = getCustomColors(isDark);
+
+  const {
+    data: onBehalfPermission,
+    isFetching: isPermissionLoading,
+    isSuccess: isPermissionSuccess,
+    isError: isPermissionError,
+  } = useOnbeHalfDataGetQuery(undefined, { skip: !visible });
+  const hasOnBehalfPermission = onBehalfPermission?.status === true;
+  const isPermissionChecked =
+    !isPermissionLoading && (isPermissionSuccess || isPermissionError);
 
   const [status, setStatus] = useState(null); // 1 = self, 0 = onbehalf
 
@@ -41,7 +66,8 @@ const SelfOrOnBehalfModal = ({ visible, onSubmit, onClose, title = "Add Onbehalf
   const [currentEmpQuery, setCurrentEmpQuery] = useState("");
 
   const [triggerBranch, { isFetching: isBranchLoading }] = useLazyBranchListQuery();
-  const [triggerEmployee, { isFetching: isEmpLoading }] = useLazyEmployeeListQuery();
+  const [triggerOnBehalfEmployees, { isFetching: isEmpLoading }] =
+    useLazyOnBehalfListQuery();
   const debounceRef = useRef(null);
 
   const showRadioBtn = status === 0;
@@ -72,6 +98,22 @@ const SelfOrOnBehalfModal = ({ visible, onSubmit, onClose, title = "Add Onbehalf
   useEffect(() => {
     if (visible) resetLocalState();
   }, [visible]);
+
+  useEffect(() => {
+    if (!visible || isPermissionLoading || !isPermissionChecked) return;
+
+    if (!hasOnBehalfPermission) {
+      if (typeof onClose === "function") {
+        onClose();
+      }
+    }
+  }, [
+    visible,
+    isPermissionLoading,
+    isPermissionChecked,
+    hasOnBehalfPermission,
+    onClose,
+  ]);
 
   const expensedatas = (option) => {
     setStatus(option.value);
@@ -140,9 +182,9 @@ const SelfOrOnBehalfModal = ({ visible, onSubmit, onClose, title = "Add Onbehalf
     setEmpPage(1);
     setHasMoreEmp(true);
     setEmpList([]);
-    triggerEmployee({ branch: selectedBranch.id, query: "", page: 1 })
+    triggerOnBehalfEmployees({ branch: selectedBranch.id, query: "", page: 1 })
       .unwrap()
-      .then((res) => setEmpList(res?.data || []))
+      .then((res) => setEmpList(normalizeOnBehalfEmployees(res?.data)))
       .catch(() => setEmpList([]));
   };
 
@@ -156,15 +198,19 @@ const SelfOrOnBehalfModal = ({ visible, onSubmit, onClose, title = "Add Onbehalf
         setHasMoreEmp(true);
         setEmpList([]);
         try {
-          const res = await triggerEmployee({ branch: selectedBranch.id, query: text, page: 1 }).unwrap();
-          setEmpList(res?.data || []);
+          const res = await triggerOnBehalfEmployees({
+            branch: selectedBranch.id,
+            query: text,
+            page: 1,
+          }).unwrap();
+          setEmpList(normalizeOnBehalfEmployees(res?.data));
           setHasMoreEmp(res?.pagination?.has_next ?? false);
         } catch {
           setEmpList([]);
         }
       }, 300);
     },
-    [triggerEmployee, selectedBranch]
+    [triggerOnBehalfEmployees, selectedBranch]
   );
 
   const handleLoadMoreEmp = async () => {
@@ -172,8 +218,15 @@ const SelfOrOnBehalfModal = ({ visible, onSubmit, onClose, title = "Add Onbehalf
     const nextPage = empPage + 1;
     setEmpPage(nextPage);
     try {
-      const res = await triggerEmployee({ branch: selectedBranch.id, query: currentEmpQuery, page: nextPage }).unwrap();
-      setEmpList((prev) => [...prev, ...(res?.data || [])]);
+      const res = await triggerOnBehalfEmployees({
+        branch: selectedBranch.id,
+        query: currentEmpQuery,
+        page: nextPage,
+      }).unwrap();
+      setEmpList((prev) => [
+        ...prev,
+        ...normalizeOnBehalfEmployees(res?.data),
+      ]);
       setHasMoreEmp(res?.pagination?.has_next ?? false);
     } catch {
       setHasMoreEmp(false);
@@ -230,6 +283,14 @@ const SelfOrOnBehalfModal = ({ visible, onSubmit, onClose, title = "Add Onbehalf
       </TouchableOpacity>
     );
   };
+
+  if (!visible || isPermissionLoading || !isPermissionChecked) {
+    return null;
+  }
+
+  if (!hasOnBehalfPermission) {
+    return null;
+  }
 
   return (
     <Modal

@@ -239,7 +239,6 @@ const LocalDeputationAllowance = ({ route }) => {
   const [triggerDeleteDeputation] = useDeleteDeputationMutation();
   const [triggerApproveDeputation, { isLoading: isApproving }] = useApproveDeputationMutation();
 
-  const [isLoadingScreen, setIsLoadingScreen] = useState(true);
   const [apiTourReason, setApiTourReason] = useState('');
   const [isDisallowedReason, setIsDisallowedReason] = useState(false);
 
@@ -298,8 +297,6 @@ const LocalDeputationAllowance = ({ route }) => {
     let isMounted = true;
     (async () => {
       try {
-        setIsLoadingScreen(true);
-
         // 1. Fetch Tour Grade & Details
         if (tourId) {
           try {
@@ -376,7 +373,6 @@ const LocalDeputationAllowance = ({ route }) => {
       } catch (e) {
         ToastMessage('Failed to initialize local deputation data');
       } finally {
-        if (isMounted) setIsLoadingScreen(false);
       }
     })();
 
@@ -1147,17 +1143,6 @@ const LocalDeputationAllowance = ({ route }) => {
     styles,
     CustomColors,
   ]);
-
-  if (isLoadingScreen) {
-    return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: CustomColors.appScreenColor }}>
-        <ActivityIndicator size="large" color={CustomColors.appThemeColor} />
-        <Text allowFontScaling={false} style={{ marginTop: 10, color: CustomColors.textDark, fontFamily: Fonts.medium }}>
-          Loading Local Deputation Data...
-        </Text>
-      </View>
-    );
-  }
 
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>

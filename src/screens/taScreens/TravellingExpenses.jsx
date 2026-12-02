@@ -1428,13 +1428,7 @@ const TravelDetailsScreen = ({ route }) => {
 
   const apuser_key = !!route?.params?.apuser_key;
 
-  const [
-    getTravelExpense,
-    {
-      isLoading: isLoadingTravel,
-      isFetching: isFetchingTravel,
-    },
-  ] = useLazyGetTravelExpenseQuery();
+  const [getTravelExpense] = useLazyGetTravelExpenseQuery();
 
   const [
     travelSubmit,
@@ -1585,11 +1579,6 @@ const TravelDetailsScreen = ({ route }) => {
     setHasUnsavedChanges,
   ] = useState(false);
 
-  const [
-    isFetchingScreen,
-    setIsFetchingScreen,
-  ] = useState(true);
-
   const [showDatePicker, setShowDatePicker] =
     useState(false);
 
@@ -1732,7 +1721,6 @@ const TravelDetailsScreen = ({ route }) => {
       routeTourId;
 
     if (!requestTourId) {
-      setIsFetchingScreen(false);
       ToastMessage(
         'Tour ID is missing for this claim. Please open the claim again.'
       );
@@ -1743,8 +1731,6 @@ const TravelDetailsScreen = ({ route }) => {
     let resTourEndDate = tourEndDate;
 
     try {
-      setIsFetchingScreen(true);
-
       console.log(
         '[TravelDetails] Fetching travel expense with tourId:',
         requestTourId
@@ -2158,7 +2144,6 @@ const TravelDetailsScreen = ({ route }) => {
         return prev;
       });
     } finally {
-      setIsFetchingScreen(false);
     }
   }, [
     backendTourId,
@@ -2924,31 +2909,6 @@ const TravelDetailsScreen = ({ route }) => {
 
       fontFamily:
         Fonts.bold,
-    },
-
-    loadingContainer: {
-      flex: 1,
-
-      justifyContent: 'center',
-
-      alignItems: 'center',
-
-      backgroundColor:
-        CustomColors.appScreenColor,
-    },
-
-    loadingText: {
-      marginTop:
-        verticalScale(10),
-
-      fontSize:
-        moderateScale(16),
-
-      color:
-        CustomColors.textDark,
-
-      fontFamily:
-        Fonts.regular,
     },
 
     /* HSN Modal styles */
@@ -4907,40 +4867,6 @@ const TravelDetailsScreen = ({ route }) => {
     }
     return new Date();
   }, [currentItemIdForDate, currentDateField, getItem, minDate]);
-
-  /* ==========================================================================
-   * LOADING
-   * ======================================================================== */
-
-  if (
-    isFetchingScreen ||
-    isLoadingTravel ||
-    isFetchingTravel
-  ) {
-    return (
-      <View
-        style={
-          styles.loadingContainer
-        }
-      >
-        <ActivityIndicator
-          size="large"
-          color={
-            CustomColors.appThemeColor
-          }
-        />
-
-        <Text
-          allowFontScaling={false}
-          style={
-            styles.loadingText
-          }
-        >
-          Please wait...
-        </Text>
-      </View>
-    );
-  }
 
   /* ==========================================================================
    * UI
