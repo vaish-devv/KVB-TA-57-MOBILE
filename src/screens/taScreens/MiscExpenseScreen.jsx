@@ -698,7 +698,11 @@ export default function MiscExpenseScreen({ route }) {
                 color={CustomColors.appThemeColor}
               />
             </View>
-            <Text allowFontScaling={false} style={dynamicStyles.sectionHeaderTitle}>
+            <Text
+              allowFontScaling={false}
+              style={dynamicStyles.sectionHeaderTitle}
+              numberOfLines={2}
+            >
               Miscellaneous Expenses
             </Text>
             <View style={dynamicStyles.itemCountBadge}>
@@ -714,7 +718,7 @@ export default function MiscExpenseScreen({ route }) {
               onPress={handleAddItem}
               activeOpacity={0.8}
             >
-              <MaterialIcons name="add" size={moderateScale(18)} color="#fff" />
+              <MaterialIcons name="add" size={moderateScale(12)} color="#fff" />
               <Text allowFontScaling={false} style={dynamicStyles.addButtonText}>
                 Add Expense
               </Text>
@@ -789,6 +793,12 @@ export default function MiscExpenseScreen({ route }) {
                   {/* Expense Reason (Required) */}
                   <View style={dynamicStyles.fieldGroup}>
                     <View style={dynamicStyles.fieldLabelRow}>
+                      <MaterialIcons
+                        name="category"
+                        size={moderateScale(15)}
+                        color={CustomColors.appThemeColor}
+                        style={dynamicStyles.fieldLabelIcon}
+                      />
                       <Text allowFontScaling={false} style={dynamicStyles.fieldLabel}>
                         Expense Reason
                       </Text>
@@ -816,6 +826,12 @@ export default function MiscExpenseScreen({ route }) {
                   {/* Description (Required) */}
                   <View style={dynamicStyles.fieldGroup}>
                     <View style={dynamicStyles.fieldLabelRow}>
+                      <MaterialIcons
+                        name="description"
+                        size={moderateScale(15)}
+                        color={CustomColors.appThemeColor}
+                        style={dynamicStyles.fieldLabelIcon}
+                      />
                       <Text allowFontScaling={false} style={dynamicStyles.fieldLabel}>
                         Description
                       </Text>
@@ -835,6 +851,12 @@ export default function MiscExpenseScreen({ route }) {
                     {/* Eligible Amount */}
                     <View style={[dynamicStyles.fieldGroup, { flex: 1, marginRight: horizontalScale(8) }]}>
                       <View style={dynamicStyles.fieldLabelRow}>
+                        <MaterialIcons
+                          name="verified"
+                          size={moderateScale(15)}
+                          color={CustomColors.appThemeColor}
+                          style={dynamicStyles.fieldLabelIcon}
+                        />
                         <Text allowFontScaling={false} style={dynamicStyles.fieldLabel}>
                           Eligible Amount
                         </Text>
@@ -858,6 +880,12 @@ export default function MiscExpenseScreen({ route }) {
                     {/* Total Claimed Amount */}
                     <View style={[dynamicStyles.fieldGroup, { flex: 1, marginLeft: horizontalScale(8) }]}>
                       <View style={dynamicStyles.fieldLabelRow}>
+                        <MaterialIcons
+                          name="account-balance-wallet"
+                          size={moderateScale(15)}
+                          color={CustomColors.appThemeColor}
+                          style={dynamicStyles.fieldLabelIcon}
+                        />
                         <Text allowFontScaling={false} style={dynamicStyles.fieldLabel}>
                           Claimed Amount
                         </Text>
@@ -884,9 +912,17 @@ export default function MiscExpenseScreen({ route }) {
 
                   {/* Requester Comment */}
                   <View style={dynamicStyles.fieldGroup}>
-                    <Text allowFontScaling={false} style={dynamicStyles.fieldLabel}>
-                      Requester Comment
-                    </Text>
+                    <View style={dynamicStyles.fieldLabelRow}>
+                      <MaterialIcons
+                        name="comment"
+                        size={moderateScale(15)}
+                        color={CustomColors.appThemeColor}
+                        style={dynamicStyles.fieldLabelIcon}
+                      />
+                      <Text allowFontScaling={false} style={dynamicStyles.fieldLabel}>
+                        Requester Comment
+                      </Text>
+                    </View>
                     <TextInput
                       style={[dynamicStyles.textInput, dynamicStyles.multilineInput]}
                       value={item.requestercomment}
@@ -900,9 +936,17 @@ export default function MiscExpenseScreen({ route }) {
                   {/* Approved Amount (for checker/approver) */}
                   {(isChecker || isApproverEligible || item.approvedamount !== '') && (
                     <View style={dynamicStyles.fieldGroup}>
-                      <Text allowFontScaling={false} style={dynamicStyles.fieldLabel}>
-                        Approved Amount
-                      </Text>
+                      <View style={dynamicStyles.fieldLabelRow}>
+                        <MaterialIcons
+                          name="check-circle"
+                          size={moderateScale(15)}
+                          color={CustomColors.appThemeColor}
+                          style={dynamicStyles.fieldLabelIcon}
+                        />
+                        <Text allowFontScaling={false} style={dynamicStyles.fieldLabel}>
+                          Approved Amount
+                        </Text>
+                      </View>
                       <View style={dynamicStyles.currencyInputWrap}>
                         <Text allowFontScaling={false} style={dynamicStyles.currencyPrefix}>₹</Text>
                         <TextInput
@@ -1007,8 +1051,8 @@ const getDynamicStyles = (CustomColors, isDark) =>
       backgroundColor: isDark ? CustomColors.screenBackground : '#f8fafc',
     },
     scrollContent: {
-      padding: moderateScale(14),
-      paddingBottom: verticalScale(40),
+      padding: moderateScale(16),
+      paddingBottom: verticalScale(48),
     },
 
     // On Behalf Banner
@@ -1016,8 +1060,8 @@ const getDynamicStyles = (CustomColors, isDark) =>
       flexDirection: 'row',
       alignItems: 'center',
       backgroundColor: isDark ? '#1e293b' : '#eff6ff',
-      padding: moderateScale(12),
-      borderRadius: moderateScale(10),
+      padding: moderateScale(14),
+      borderRadius: moderateScale(12),
       marginBottom: verticalScale(12),
       borderLeftWidth: 4,
       borderLeftColor: CustomColors.appThemeColor,
@@ -1035,23 +1079,25 @@ const getDynamicStyles = (CustomColors, isDark) =>
     // Tour Details Card (Executive Look)
     tourCard: {
       backgroundColor: CustomColors.cardBackground || '#fff',
-      borderRadius: moderateScale(14),
-      padding: moderateScale(14),
-      marginBottom: verticalScale(14),
+      borderRadius: moderateScale(16),
+      padding: moderateScale(16),
+      marginBottom: verticalScale(16),
       borderWidth: 1,
       borderColor: isDark ? '#334155' : '#e2e8f0',
-      elevation: 2,
+      elevation: 3,
       shadowColor: '#000',
-      shadowOpacity: 0.04,
-      shadowOffset: { width: 0, height: 2 },
-      shadowRadius: 6,
+      shadowOpacity: 0.07,
+      shadowOffset: { width: 0, height: 3 },
+      shadowRadius: 10,
+      borderTopWidth: 4,
+      borderTopColor: CustomColors.appThemeColor,
     },
     tourCardHeader: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      marginBottom: verticalScale(12),
-      paddingBottom: verticalScale(8),
+      marginBottom: verticalScale(14),
+      paddingBottom: verticalScale(10),
       borderBottomWidth: 1,
       borderBottomColor: isDark ? '#334155' : '#f1f5f9',
     },
@@ -1060,24 +1106,25 @@ const getDynamicStyles = (CustomColors, isDark) =>
       alignItems: 'center',
     },
     tourIconWrap: {
-      width: moderateScale(30),
-      height: moderateScale(30),
-      borderRadius: moderateScale(8),
+      width: moderateScale(34),
+      height: moderateScale(34),
+      borderRadius: moderateScale(10),
       backgroundColor: `${CustomColors.appThemeColor}18`,
       alignItems: 'center',
       justifyContent: 'center',
       marginRight: horizontalScale(8),
     },
     tourCardTitle: {
-      fontSize: moderateScale(15),
+      fontSize: moderateScale(16),
       fontFamily: Fonts.bold,
       color: CustomColors.textDark,
+      letterSpacing: 0.2,
     },
     tourReqBadge: {
       backgroundColor: `${CustomColors.appThemeColor}15`,
-      paddingHorizontal: horizontalScale(10),
-      paddingVertical: verticalScale(4),
-      borderRadius: moderateScale(12),
+      paddingHorizontal: horizontalScale(12),
+      paddingVertical: verticalScale(5),
+      borderRadius: moderateScale(14),
       borderWidth: 1,
       borderColor: `${CustomColors.appThemeColor}30`,
     },
@@ -1094,15 +1141,15 @@ const getDynamicStyles = (CustomColors, isDark) =>
     tourFieldBlock: {
       width: '50%',
       paddingHorizontal: horizontalScale(4),
-      marginBottom: verticalScale(8),
+      marginBottom: verticalScale(10),
     },
     tourFieldLabel: {
       fontSize: moderateScale(10),
       fontFamily: Fonts.medium,
       color: CustomColors.textMuted || '#64748b',
       textTransform: 'uppercase',
-      letterSpacing: 0.4,
-      marginBottom: verticalScale(2),
+      letterSpacing: 0.6,
+      marginBottom: verticalScale(4),
     },
     tourFieldValueText: {
       fontSize: moderateScale(13),
@@ -1110,8 +1157,8 @@ const getDynamicStyles = (CustomColors, isDark) =>
       color: CustomColors.textDark,
       backgroundColor: isDark ? '#1e293b' : '#f8fafc',
       paddingHorizontal: horizontalScale(10),
-      paddingVertical: verticalScale(7),
-      borderRadius: moderateScale(8),
+      paddingVertical: verticalScale(9),
+      borderRadius: moderateScale(10),
       borderWidth: 1,
       borderColor: isDark ? '#334155' : '#e2e8f0',
       overflow: 'hidden',
@@ -1122,8 +1169,8 @@ const getDynamicStyles = (CustomColors, isDark) =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      marginTop: verticalScale(2),
-      marginBottom: verticalScale(12),
+      marginTop: verticalScale(4),
+      marginBottom: verticalScale(14),
     },
     sectionHeaderLeft: {
       flexDirection: 'row',
@@ -1131,9 +1178,9 @@ const getDynamicStyles = (CustomColors, isDark) =>
       flex: 1,
     },
     sectionIconWrap: {
-      width: moderateScale(28),
-      height: moderateScale(28),
-      borderRadius: moderateScale(7),
+      width: moderateScale(32),
+      height: moderateScale(32),
+      borderRadius: moderateScale(9),
       backgroundColor: `${CustomColors.appThemeColor}18`,
       alignItems: 'center',
       justifyContent: 'center',
@@ -1143,12 +1190,14 @@ const getDynamicStyles = (CustomColors, isDark) =>
       fontSize: moderateScale(15),
       fontFamily: Fonts.bold,
       color: CustomColors.textDark,
+      letterSpacing: 0.2,
+      flexShrink: 1,
     },
     itemCountBadge: {
       backgroundColor: isDark ? '#334155' : '#e2e8f0',
-      paddingHorizontal: horizontalScale(8),
-      paddingVertical: verticalScale(2),
-      borderRadius: moderateScale(10),
+      paddingHorizontal: horizontalScale(9),
+      paddingVertical: verticalScale(3),
+      borderRadius: moderateScale(12),
       marginLeft: horizontalScale(6),
     },
     itemCountText: {
@@ -1160,14 +1209,15 @@ const getDynamicStyles = (CustomColors, isDark) =>
       flexDirection: 'row',
       alignItems: 'center',
       backgroundColor: CustomColors.appThemeColor,
-      paddingHorizontal: horizontalScale(12),
+      paddingHorizontal: horizontalScale(10),
       paddingVertical: verticalScale(6),
-      borderRadius: moderateScale(8),
-      elevation: 2,
+      borderRadius: moderateScale(20),
+      elevation: 3,
       shadowColor: CustomColors.appThemeColor,
       shadowOpacity: 0.25,
       shadowOffset: { width: 0, height: 2 },
       shadowRadius: 3,
+      flexShrink: 0,
     },
     addButtonText: {
       color: '#fff',
@@ -1191,24 +1241,24 @@ const getDynamicStyles = (CustomColors, isDark) =>
     // Item Cards
     itemCard: {
       backgroundColor: CustomColors.cardBackground || '#fff',
-      borderRadius: moderateScale(14),
-      marginBottom: verticalScale(14),
+      borderRadius: moderateScale(16),
+      marginBottom: verticalScale(16),
       borderWidth: 1,
       borderColor: isDark ? '#334155' : '#e2e8f0',
       overflow: 'hidden',
-      elevation: 2,
+      elevation: 3,
       shadowColor: '#000',
-      shadowOpacity: 0.04,
-      shadowOffset: { width: 0, height: 2 },
-      shadowRadius: 4,
+      shadowOpacity: 0.07,
+      shadowOffset: { width: 0, height: 3 },
+      shadowRadius: 8,
     },
     itemCardHeader: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
       backgroundColor: isDark ? '#1e293b' : '#f8fafc',
-      paddingHorizontal: horizontalScale(12),
-      paddingVertical: verticalScale(11),
+      paddingHorizontal: horizontalScale(14),
+      paddingVertical: verticalScale(13),
       borderBottomWidth: 1,
       borderBottomColor: isDark ? '#334155' : '#f1f5f9',
     },
@@ -1219,18 +1269,19 @@ const getDynamicStyles = (CustomColors, isDark) =>
     },
     itemBadge: {
       backgroundColor: CustomColors.appThemeColor,
-      paddingHorizontal: horizontalScale(8),
-      paddingVertical: verticalScale(3),
-      borderRadius: moderateScale(6),
-      marginRight: horizontalScale(8),
+      paddingHorizontal: horizontalScale(10),
+      paddingVertical: verticalScale(4),
+      borderRadius: moderateScale(10),
+      marginRight: horizontalScale(10),
     },
     itemBadgeText: {
       fontSize: moderateScale(11),
       fontFamily: Fonts.bold,
       color: '#fff',
+      letterSpacing: 0.3,
     },
     itemHeaderTitle: {
-      fontSize: moderateScale(13),
+      fontSize: moderateScale(14),
       fontFamily: Fonts.semiBold,
       color: CustomColors.textDark,
       flex: 1,
@@ -1241,9 +1292,9 @@ const getDynamicStyles = (CustomColors, isDark) =>
     },
     claimedPill: {
       backgroundColor: isDark ? 'rgba(5, 150, 105, 0.2)' : '#ecfdf5',
-      paddingHorizontal: horizontalScale(8),
-      paddingVertical: verticalScale(3),
-      borderRadius: moderateScale(6),
+      paddingHorizontal: horizontalScale(10),
+      paddingVertical: verticalScale(4),
+      borderRadius: moderateScale(12),
       marginRight: horizontalScale(8),
       borderWidth: 1,
       borderColor: isDark ? '#059669' : '#a7f3d0',
@@ -1254,16 +1305,17 @@ const getDynamicStyles = (CustomColors, isDark) =>
       color: isDark ? '#34d399' : '#059669',
     },
     deleteIconButton: {
-      padding: moderateScale(4),
-      marginRight: horizontalScale(4),
+      padding: moderateScale(6),
+      marginRight: horizontalScale(6),
+      borderRadius: moderateScale(20),
     },
 
     // Item Card Body
     itemCardBody: {
-      padding: moderateScale(14),
+      padding: moderateScale(16),
     },
     fieldGroup: {
-      marginBottom: verticalScale(12),
+      marginBottom: verticalScale(14),
     },
     fieldRow: {
       flexDirection: 'row',
@@ -1271,12 +1323,16 @@ const getDynamicStyles = (CustomColors, isDark) =>
     fieldLabelRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      marginBottom: verticalScale(4),
+      marginBottom: verticalScale(6),
+    },
+    fieldLabelIcon: {
+      marginRight: horizontalScale(6),
     },
     fieldLabel: {
       fontSize: moderateScale(12),
-      fontFamily: Fonts.medium,
+      fontFamily: Fonts.semiBold,
       color: CustomColors.textDark,
+      letterSpacing: 0.3,
     },
     requiredAsterisk: {
       color: CustomColors.red || '#ef4444',
@@ -1288,16 +1344,16 @@ const getDynamicStyles = (CustomColors, isDark) =>
     textInput: {
       borderWidth: 1,
       borderColor: isDark ? '#475569' : '#cbd5e1',
-      borderRadius: moderateScale(8),
-      paddingHorizontal: horizontalScale(12),
-      paddingVertical: verticalScale(9),
+      borderRadius: moderateScale(10),
+      paddingHorizontal: horizontalScale(14),
+      paddingVertical: verticalScale(11),
       backgroundColor: isDark ? '#0f172a' : '#fff',
-      fontSize: moderateScale(13),
+      fontSize: moderateScale(14),
       fontFamily: Fonts.regular,
       color: CustomColors.textDark,
     },
     multilineInput: {
-      minHeight: verticalScale(55),
+      minHeight: verticalScale(72),
       textAlignVertical: 'top',
     },
     pickerTrigger: {
@@ -1306,13 +1362,14 @@ const getDynamicStyles = (CustomColors, isDark) =>
       justifyContent: 'space-between',
       borderWidth: 1,
       borderColor: isDark ? '#475569' : '#cbd5e1',
-      borderRadius: moderateScale(8),
-      paddingHorizontal: horizontalScale(12),
-      paddingVertical: verticalScale(10),
+      borderRadius: moderateScale(10),
+      paddingHorizontal: horizontalScale(14),
+      paddingVertical: verticalScale(12),
       backgroundColor: isDark ? '#0f172a' : '#fff',
+      minHeight: verticalScale(46),
     },
     pickerTriggerText: {
-      fontSize: moderateScale(13),
+      fontSize: moderateScale(14),
       fontFamily: Fonts.regular,
       color: CustomColors.textDark,
       flex: 1,
@@ -1327,38 +1384,39 @@ const getDynamicStyles = (CustomColors, isDark) =>
       alignItems: 'center',
       borderWidth: 1,
       borderColor: isDark ? '#475569' : '#cbd5e1',
-      borderRadius: moderateScale(8),
+      borderRadius: moderateScale(10),
       backgroundColor: isDark ? '#0f172a' : '#fff',
-      paddingHorizontal: horizontalScale(10),
+      paddingHorizontal: horizontalScale(14),
+      minHeight: verticalScale(46),
     },
     currencyPrefix: {
-      fontSize: moderateScale(14),
+      fontSize: moderateScale(15),
       fontFamily: Fonts.bold,
       color: CustomColors.textMuted || '#64748b',
-      marginRight: horizontalScale(4),
+      marginRight: horizontalScale(6),
     },
     currencyInput: {
       flex: 1,
-      paddingVertical: verticalScale(9),
-      fontSize: moderateScale(13),
+      paddingVertical: verticalScale(11),
+      fontSize: moderateScale(14),
       fontFamily: Fonts.semiBold,
       color: CustomColors.textDark,
     },
 
     // Bottom Action Buttons
     bottomActions: {
-      marginTop: verticalScale(8),
-      marginBottom: verticalScale(20),
+      marginTop: verticalScale(10),
+      marginBottom: verticalScale(24),
     },
     primaryButton: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: CustomColors.appThemeColor,
-      borderRadius: moderateScale(10),
-      paddingVertical: verticalScale(13),
+      borderRadius: moderateScale(12),
+      paddingVertical: verticalScale(14),
       marginBottom: verticalScale(10),
-      elevation: 2,
+      elevation: 4,
       shadowColor: CustomColors.appThemeColor,
       shadowOpacity: 0.3,
       shadowOffset: { width: 0, height: 3 },
@@ -1369,25 +1427,26 @@ const getDynamicStyles = (CustomColors, isDark) =>
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: '#059669',
-      borderRadius: moderateScale(10),
-      paddingVertical: verticalScale(13),
+      borderRadius: moderateScale(12),
+      paddingVertical: verticalScale(14),
       marginBottom: verticalScale(10),
-      elevation: 2,
+      elevation: 3,
     },
     buttonDisabled: {
       opacity: 0.6,
     },
     primaryButtonText: {
-      fontSize: moderateScale(14),
+      fontSize: moderateScale(15),
       fontFamily: Fonts.semiBold,
       color: '#fff',
+      letterSpacing: 0.4,
     },
     secondaryButton: {
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: isDark ? '#1e293b' : '#f1f5f9',
-      borderRadius: moderateScale(10),
-      paddingVertical: verticalScale(12),
+      borderRadius: moderateScale(12),
+      paddingVertical: verticalScale(13),
       borderWidth: 1,
       borderColor: isDark ? '#334155' : '#e2e8f0',
     },
@@ -1395,6 +1454,7 @@ const getDynamicStyles = (CustomColors, isDark) =>
       fontSize: moderateScale(14),
       fontFamily: Fonts.medium,
       color: CustomColors.textDark,
+      letterSpacing: 0.3,
     },
 
     // ActionSheet Items
@@ -1402,16 +1462,18 @@ const getDynamicStyles = (CustomColors, isDark) =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      paddingVertical: verticalScale(13),
-      paddingHorizontal: horizontalScale(16),
+      paddingVertical: verticalScale(15),
+      paddingHorizontal: horizontalScale(18),
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: isDark ? '#334155' : '#f1f5f9',
     },
     actionSheetItemSelected: {
       backgroundColor: `${CustomColors.appThemeColor}14`,
+      borderLeftWidth: 4,
+      borderLeftColor: CustomColors.appThemeColor,
     },
     actionSheetItemText: {
-      fontSize: moderateScale(14),
+      fontSize: moderateScale(15),
       fontFamily: Fonts.regular,
       color: CustomColors.textDark,
       flex: 1,

@@ -3,7 +3,7 @@ import {
   Text,
   View,
   TouchableOpacity,
-} from "react-native";
+  } from "react-native";
 import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useLazyTravelMakerSummaryQuery } from "../../redux/rtk_query/apiSlice";
 import { useDispatch, useSelector } from "react-redux";

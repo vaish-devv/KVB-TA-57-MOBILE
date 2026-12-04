@@ -194,7 +194,15 @@ const SettlementApprovalScreen = ({ navigation }) => {
         <View style={{ flexDirection: "row", alignItems: "center", marginRight: 10 }}>
           <TouchableOpacity
             onPress={() => setFilterModalVisible(true)}
-            style={{ padding: 6, position: "relative" }}
+            style={{
+              width: moderateScale(40),
+              height: moderateScale(40),
+              borderRadius: moderateScale(11),
+              backgroundColor: "rgba(255,255,255,0.16)",
+              alignItems: "center",
+              justifyContent: "center",
+              position: "relative",
+            }}
             accessibilityLabel="Filter settlement approvals"
             activeOpacity={0.7}
           >
@@ -593,8 +601,9 @@ const SettlementApprovalScreen = ({ navigation }) => {
         style={[
           cardStyles.card,
           {
-            backgroundColor: isDark ? "#1E293B" : "#FFFFFF",
-            borderColor: isDark ? "#334155" : "#E2E8F0",
+            backgroundColor: isDark ? "#19231F" : "#FFFFFF",
+            borderColor: isDark ? "#2D3A34" : "#DFE6E1",
+            borderLeftColor: CustomColors.appThemeColor,
           },
         ]}
       >
@@ -656,7 +665,7 @@ const SettlementApprovalScreen = ({ navigation }) => {
           </View>
         </View>
 
-        <View style={[cardStyles.divider, { backgroundColor: isDark ? "#334155" : "#F1F5F9" }]} />
+        <View style={[cardStyles.divider, { backgroundColor: isDark ? "#2D3A34" : "#E8EDE9" }]} />
 
         {/* Raiser & Commodity */}
         <View style={cardStyles.infoRow}>
@@ -700,8 +709,8 @@ const SettlementApprovalScreen = ({ navigation }) => {
           style={[
             cardStyles.highlightBox,
             {
-              backgroundColor: isDark ? "#0F172A" : "#F8FAFC",
-              borderColor: isDark ? "#334155" : "#E2E8F0",
+              backgroundColor: isDark ? "#121C18" : "#F7F9F7",
+              borderColor: isDark ? "#2D3A34" : "#E1E7E2",
             },
           ]}
         >
@@ -815,7 +824,7 @@ const SettlementApprovalScreen = ({ navigation }) => {
         </View>
 
         {/* Action Buttons Row */}
-        <View style={[cardStyles.actionsContainer, { borderTopColor: isDark ? "#334155" : "#F1F5F9" }]}>
+        <View style={[cardStyles.actionsContainer, { borderTopColor: isDark ? "#2D3A34" : "#E8EDE9" }]}>
           {/* 1. View Details */}
           <TouchableOpacity
             style={[
@@ -942,7 +951,7 @@ const SettlementApprovalScreen = ({ navigation }) => {
 
   return (
     <SafeAreaView
-      style={{ flex: 1, backgroundColor: isDark ? "#0F172A" : "#F8FAFC" }}
+      style={{ flex: 1, backgroundColor: isDark ? "#111A17" : "#F4F6F3" }}
       edges={["bottom"]}
     >
 
@@ -952,8 +961,8 @@ const SettlementApprovalScreen = ({ navigation }) => {
           style={[
             chipStyles.container,
             {
-              backgroundColor: isDark ? "#1E293B" : "#FFFFFF",
-              borderBottomColor: isDark ? "#334155" : "#E2E8F0",
+              backgroundColor: isDark ? "#19231F" : "#FFFFFF",
+              borderBottomColor: isDark ? "#2D3A34" : "#E1E7E2",
             },
           ]}
         >
@@ -963,14 +972,14 @@ const SettlementApprovalScreen = ({ navigation }) => {
                 style={[
                   chipStyles.chip,
                   {
-                    backgroundColor: isDark ? "#334155" : "#EFF6FF",
-                    borderColor: isDark ? "#3B82F6" : "#BFDBFE",
+                    backgroundColor: isDark ? "#26372F" : "#EDF3EE",
+                    borderColor: isDark ? "#3D5A49" : "#D4E2D7",
                   },
                 ]}
               >
                 <Text
                   allowFontScaling={false}
-                  style={[chipStyles.chipText, { color: isDark ? "#93C5FD" : "#1D4ED8" }]}
+                  style={[chipStyles.chipText, { color: isDark ? "#B7D2BF" : "#42634D" }]}
                 >
                   Tour: {appliedFilters.tour_id}
                 </Text>
@@ -982,14 +991,14 @@ const SettlementApprovalScreen = ({ navigation }) => {
                 style={[
                   chipStyles.chip,
                   {
-                    backgroundColor: isDark ? "#334155" : "#EFF6FF",
-                    borderColor: isDark ? "#3B82F6" : "#BFDBFE",
+                    backgroundColor: isDark ? "#26372F" : "#EDF3EE",
+                    borderColor: isDark ? "#3D5A49" : "#D4E2D7",
                   },
                 ]}
               >
                 <Text
                   allowFontScaling={false}
-                  style={[chipStyles.chipText, { color: isDark ? "#93C5FD" : "#1D4ED8" }]}
+                  style={[chipStyles.chipText, { color: isDark ? "#B7D2BF" : "#42634D" }]}
                 >
                   CR: {appliedFilters.crno}
                 </Text>
@@ -1001,14 +1010,14 @@ const SettlementApprovalScreen = ({ navigation }) => {
                 style={[
                   chipStyles.chip,
                   {
-                    backgroundColor: isDark ? "#334155" : "#EFF6FF",
-                    borderColor: isDark ? "#3B82F6" : "#BFDBFE",
+                    backgroundColor: isDark ? "#26372F" : "#EDF3EE",
+                    borderColor: isDark ? "#3D5A49" : "#D4E2D7",
                   },
                 ]}
               >
                 <Text
                   allowFontScaling={false}
-                  style={[chipStyles.chipText, { color: isDark ? "#93C5FD" : "#1D4ED8" }]}
+                  style={[chipStyles.chipText, { color: isDark ? "#B7D2BF" : "#42634D" }]}
                 >
                   Type: {Number(appliedFilters.aptype) === 11 ? "TAF" : "TCF"}
                 </Text>
@@ -1020,14 +1029,14 @@ const SettlementApprovalScreen = ({ navigation }) => {
                 style={[
                   chipStyles.chip,
                   {
-                    backgroundColor: isDark ? "#334155" : "#EFF6FF",
-                    borderColor: isDark ? "#3B82F6" : "#BFDBFE",
+                    backgroundColor: isDark ? "#26372F" : "#EDF3EE",
+                    borderColor: isDark ? "#3D5A49" : "#D4E2D7",
                   },
                 ]}
               >
                 <Text
                   allowFontScaling={false}
-                  style={[chipStyles.chipText, { color: isDark ? "#93C5FD" : "#1D4ED8" }]}
+                  style={[chipStyles.chipText, { color: isDark ? "#B7D2BF" : "#42634D" }]}
                 >
                   Status: {settleStatusOptions.find((s) => String(s.id) === String(appliedFilters.status))?.text || appliedFilters.status}
                 </Text>
@@ -1124,16 +1133,50 @@ const SettlementApprovalScreen = ({ navigation }) => {
             behavior={Platform.OS === "ios" ? "padding" : undefined}
             style={modalStyles.modalContainer}
           >
-            <View style={[modalStyles.dialog, { backgroundColor: CustomColors.cardBackground || "#FFF" }]}>
+            <View
+              style={[
+                modalStyles.dialog,
+                {
+                  backgroundColor: CustomColors.cardBackground || "#FFF",
+                  borderColor: isDark ? "#334155" : "#DCE4EF",
+                },
+              ]}
+            >
               {/* Modal Header */}
-              <View style={modalStyles.header}>
-                <View style={{ flexDirection: "row", alignItems: "center" }}>
-                  <MaterialIcons name="tune" size={moderateScale(22)} color={CustomColors.appThemeColor} style={{ marginRight: horizontalScale(8) }} />
-                  <Text allowFontScaling={false} style={[modalStyles.title, { color: CustomColors.textDark }]}>
-                    Filter Approvals
-                  </Text>
+              <View
+                style={[
+                  modalStyles.header,
+                  {
+                    backgroundColor: isDark ? "#172554" : "#F4F7FC",
+                    borderBottomColor: isDark ? "#334155" : "#E3EAF3",
+                  },
+                ]}
+              >
+                <View style={modalStyles.titleRow}>
+                  <View
+                    style={[
+                      modalStyles.iconBadge,
+                      { backgroundColor: isDark ? "#1E3A5F" : "#E4EEFC" },
+                    ]}
+                  >
+                    <MaterialIcons name="tune" size={moderateScale(21)} color={CustomColors.appThemeColor} />
+                  </View>
+                  <View>
+                    <Text allowFontScaling={false} style={[modalStyles.title, { color: CustomColors.textDark }]}>
+                      Filter Approvals
+                    </Text>
+                    <Text allowFontScaling={false} style={[modalStyles.subtitle, { color: CustomColors.textGray }]}>
+                      Refine settlement records
+                    </Text>
+                  </View>
                 </View>
-                <TouchableOpacity onPress={() => setFilterModalVisible(false)}>
+                <TouchableOpacity
+                  onPress={() => setFilterModalVisible(false)}
+                  style={[
+                    modalStyles.closeButton,
+                    { backgroundColor: isDark ? "#263244" : "#E9EEF5" },
+                  ]}
+                >
                   <MaterialIcons name="close" size={moderateScale(24)} color={CustomColors.textDark} />
                 </TouchableOpacity>
               </View>
@@ -1252,21 +1295,33 @@ const SettlementApprovalScreen = ({ navigation }) => {
               {/* Action Buttons */}
               <View style={[modalStyles.footer, { borderTopColor: CustomColors.lightGray }]}>
                 <TouchableOpacity
-                  style={[modalStyles.resetButton, { borderColor: CustomColors.lightGray }]}
+                  style={[
+                    modalStyles.resetButton,
+                    {
+                      borderColor: CustomColors.lightGray,
+                      backgroundColor: isDark ? "#1E293B" : "#FFFFFF",
+                    },
+                  ]}
                   onPress={handleResetFilters}
                 >
-                  <Text allowFontScaling={false} style={[modalStyles.resetButtonText, { color: CustomColors.textDark }]}>
-                    Reset
-                  </Text>
+                  <View style={modalStyles.buttonContent}>
+                    <MaterialIcons name="restart-alt" size={moderateScale(18)} color={CustomColors.textDark} />
+                    <Text allowFontScaling={false} style={[modalStyles.resetButtonText, { color: CustomColors.textDark }]}>
+                      Reset
+                    </Text>
+                  </View>
                 </TouchableOpacity>
 
                 <TouchableOpacity
                   style={[modalStyles.applyButton, { backgroundColor: CustomColors.appThemeColor }]}
                   onPress={handleApplyFilters}
                 >
-                  <Text allowFontScaling={false} style={modalStyles.applyButtonText}>
-                    Apply Filters
-                  </Text>
+                  <View style={modalStyles.buttonContent}>
+                    <MaterialIcons name="filter-alt" size={moderateScale(18)} color="#FFF" />
+                    <Text allowFontScaling={false} style={modalStyles.applyButtonText}>
+                      Apply Filters
+                    </Text>
+                  </View>
                 </TouchableOpacity>
               </View>
             </View>
@@ -1288,8 +1343,16 @@ const SettlementApprovalScreen = ({ navigation }) => {
           activeOpacity={1}
           onPress={() => setEcfTypeDropdownVisible(false)}
         >
-          <View style={[pickerStyles.pickerCard, { backgroundColor: CustomColors.cardBackground || "#FFF" }]}>
-            <View style={pickerStyles.pickerHeader}>
+          <View
+            style={[
+              pickerStyles.pickerCard,
+              {
+                backgroundColor: CustomColors.cardBackground || "#FFF",
+                borderColor: isDark ? "#334155" : "#DCE4EF",
+              },
+            ]}
+          >
+            <View style={[pickerStyles.pickerHeader, { borderBottomColor: CustomColors.lightGray }]}>
               <Text allowFontScaling={false} style={[pickerStyles.pickerTitle, { color: CustomColors.textDark }]}>
                 Select ECF Type
               </Text>
@@ -1345,8 +1408,17 @@ const SettlementApprovalScreen = ({ navigation }) => {
           activeOpacity={1}
           onPress={() => setStatusDropdownVisible(false)}
         >
-          <View style={[pickerStyles.pickerCard, { backgroundColor: CustomColors.cardBackground || "#FFF", maxHeight: 420 }]}>
-            <View style={pickerStyles.pickerHeader}>
+          <View
+            style={[
+              pickerStyles.pickerCard,
+              {
+                backgroundColor: CustomColors.cardBackground || "#FFF",
+                borderColor: isDark ? "#334155" : "#DCE4EF",
+                maxHeight: 420,
+              },
+            ]}
+          >
+            <View style={[pickerStyles.pickerHeader, { borderBottomColor: CustomColors.lightGray }]}>
               <Text allowFontScaling={false} style={[pickerStyles.pickerTitle, { color: CustomColors.textDark }]}>
                 Select ECF Status
               </Text>
@@ -1879,8 +1951,8 @@ const chipStyles = StyleSheet.create({
   },
   chip: {
     paddingHorizontal: horizontalScale(10),
-    paddingVertical: verticalScale(4),
-    borderRadius: moderateScale(12),
+    paddingVertical: verticalScale(5),
+    borderRadius: moderateScale(7),
     marginRight: horizontalScale(8),
     borderWidth: 1,
   },
@@ -1900,8 +1972,8 @@ const chipStyles = StyleSheet.create({
 
 const listStyles = StyleSheet.create({
   contentContainer: {
-    padding: moderateScale(14),
-    paddingBottom: verticalScale(40),
+    padding: moderateScale(15),
+    paddingBottom: verticalScale(36),
   },
   footerLoader: {
     flexDirection: "row",
@@ -1926,15 +1998,16 @@ const listStyles = StyleSheet.create({
 
 const cardStyles = StyleSheet.create({
   card: {
-    borderRadius: moderateScale(16),
+    borderRadius: moderateScale(12),
     borderWidth: 1,
+    borderLeftWidth: moderateScale(3),
     padding: moderateScale(15),
     marginBottom: verticalScale(12),
-    elevation: 3,
-    shadowColor: "#0F172A",
+    elevation: 1,
+    shadowColor: "#33483B",
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 6,
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
     overflow: "hidden",
   },
   headerRow: {
@@ -1951,7 +2024,7 @@ const cardStyles = StyleSheet.create({
   sNoBadge: {
     paddingHorizontal: horizontalScale(8),
     paddingVertical: verticalScale(3),
-    borderRadius: moderateScale(8),
+    borderRadius: moderateScale(6),
   },
   sNoText: {
     fontSize: moderateScale(11),
@@ -1972,8 +2045,8 @@ const cardStyles = StyleSheet.create({
   },
   typeBadge: {
     paddingHorizontal: horizontalScale(11),
-    paddingVertical: verticalScale(3),
-    borderRadius: moderateScale(14),
+    paddingVertical: verticalScale(4),
+    borderRadius: moderateScale(7),
     borderWidth: 1,
   },
   typeBadgeText: {
@@ -2010,7 +2083,7 @@ const cardStyles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     padding: moderateScale(12),
-    borderRadius: moderateScale(12),
+    borderRadius: moderateScale(8),
     borderWidth: 1,
     marginVertical: verticalScale(8),
   },
@@ -2025,7 +2098,7 @@ const cardStyles = StyleSheet.create({
   statusBadge: {
     paddingHorizontal: horizontalScale(9),
     paddingVertical: verticalScale(3),
-    borderRadius: moderateScale(8),
+    borderRadius: moderateScale(6),
     borderWidth: 1,
     marginTop: verticalScale(2),
   },
@@ -2072,7 +2145,7 @@ const cardStyles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: verticalScale(8),
-    borderRadius: moderateScale(9),
+    borderRadius: moderateScale(7),
     borderWidth: 1,
     gap: horizontalScale(3),
   },
@@ -2124,7 +2197,7 @@ const emptyStyles = StyleSheet.create({
 const modalStyles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.55)",
+    backgroundColor: "rgba(15, 23, 42, 0.58)",
     justifyContent: "center",
     alignItems: "center",
     padding: moderateScale(16),
@@ -2134,7 +2207,9 @@ const modalStyles = StyleSheet.create({
     maxWidth: 420,
   },
   dialog: {
-    borderRadius: moderateScale(20),
+    borderRadius: moderateScale(18),
+    borderWidth: 1,
+    borderColor: "#DCE4EF",
     overflow: "hidden",
     maxHeight: "90%",
     elevation: 12,
@@ -2147,37 +2222,58 @@ const modalStyles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: horizontalScale(16),
-    paddingVertical: verticalScale(14),
+    paddingHorizontal: horizontalScale(18),
+    paddingVertical: verticalScale(15),
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: "#E2E8F0",
+  },
+  titleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  iconBadge: {
+    width: moderateScale(40),
+    height: moderateScale(40),
+    borderRadius: moderateScale(12),
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: horizontalScale(11),
   },
   title: {
     fontSize: moderateScale(17),
     fontFamily: Fonts.bold,
   },
   subtitle: {
-    fontSize: moderateScale(12),
+    fontSize: moderateScale(11),
     fontFamily: Fonts.regular,
-    marginTop: verticalScale(2),
+    marginTop: verticalScale(3),
+  },
+  closeButton: {
+    width: moderateScale(34),
+    height: moderateScale(34),
+    borderRadius: moderateScale(17),
+    alignItems: "center",
+    justifyContent: "center",
   },
   formBody: {
-    padding: moderateScale(16),
+    paddingHorizontal: moderateScale(18),
+    paddingTop: moderateScale(17),
+    paddingBottom: moderateScale(8),
     maxHeight: 380,
   },
   formGroup: {
-    marginBottom: verticalScale(14),
+    marginBottom: verticalScale(16),
   },
   fieldLabel: {
     fontSize: moderateScale(12),
     fontFamily: Fonts.semiBold,
-    marginBottom: verticalScale(6),
+    marginBottom: verticalScale(7),
   },
   input: {
     borderWidth: 1,
     borderRadius: moderateScale(10),
     paddingHorizontal: horizontalScale(12),
-    height: verticalScale(42),
+    height: verticalScale(46),
     fontSize: moderateScale(13),
     fontFamily: Fonts.regular,
   },
@@ -2188,7 +2284,7 @@ const modalStyles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: moderateScale(10),
     paddingHorizontal: horizontalScale(12),
-    height: verticalScale(42),
+    height: verticalScale(46),
   },
   dropdownValue: {
     fontSize: moderateScale(13),
@@ -2197,8 +2293,8 @@ const modalStyles = StyleSheet.create({
   },
   footer: {
     flexDirection: "row",
-    paddingHorizontal: horizontalScale(16),
-    paddingVertical: verticalScale(12),
+    paddingHorizontal: horizontalScale(18),
+    paddingVertical: verticalScale(14),
     borderTopWidth: StyleSheet.hairlineWidth,
     gap: horizontalScale(10),
   },
@@ -2206,9 +2302,15 @@ const modalStyles = StyleSheet.create({
     flex: 1,
     borderWidth: 1,
     borderRadius: moderateScale(10),
-    height: verticalScale(42),
+    height: verticalScale(46),
     alignItems: "center",
     justifyContent: "center",
+  },
+  buttonContent: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: horizontalScale(6),
   },
   resetButtonText: {
     fontSize: moderateScale(13),
@@ -2217,10 +2319,10 @@ const modalStyles = StyleSheet.create({
   applyButton: {
     flex: 1,
     borderRadius: moderateScale(10),
-    height: verticalScale(42),
+    height: verticalScale(46),
     alignItems: "center",
     justifyContent: "center",
-    elevation: 2,
+    elevation: 3,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1,
@@ -2238,6 +2340,8 @@ const pickerStyles = StyleSheet.create({
     width: "100%",
     maxWidth: 340,
     borderRadius: moderateScale(16),
+    borderWidth: 1,
+    borderColor: "#DCE4EF",
     overflow: "hidden",
     paddingBottom: verticalScale(8),
     elevation: 10,
@@ -2277,7 +2381,7 @@ const entryStyles = StyleSheet.create({
   dialog: {
     width: "100%",
     maxWidth: 420,
-    borderRadius: moderateScale(20),
+    borderRadius: moderateScale(12),
     overflow: "hidden",
     maxHeight: "85%",
     elevation: 12,
@@ -2304,7 +2408,7 @@ const entryStyles = StyleSheet.create({
   },
   entryCard: {
     borderWidth: 1,
-    borderRadius: moderateScale(12),
+    borderRadius: moderateScale(8),
     padding: moderateScale(12),
     marginTop: verticalScale(10),
   },

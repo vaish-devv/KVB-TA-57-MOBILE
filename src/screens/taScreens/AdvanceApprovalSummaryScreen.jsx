@@ -11,7 +11,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { MaterialIcons as Icon } from "@expo/vector-icons";
 import { useFocusEffect } from "@react-navigation/native";
 
-import * as apiHooks from "../../redux/rtk_query/apiSlice";
+import { useLazyGetAdvanceApproverSummaryQuery } from "../../redux/rtk_query/apiSlice";
 import ToastMessage from "../../TaComponents/toast/ToastMessage";
 import TravelMakerSummaryCard from "../../TaComponents/cards/TravelMakerSummaryCard";
 import { RowList } from "../../TaComponents/flat_lists/RowList";
@@ -53,11 +53,7 @@ const AdvanceApprovalSummaryScreen = ({ navigation, route }) => {
 
   const isFetchingRef = useRef(false);
 
-  const [triggerSummary, { isFetching }] = apiHooks.useLazyGetAdvanceApprovalSummaryQuery
-    ? apiHooks.useLazyGetAdvanceApprovalSummaryQuery()
-    : apiHooks.useLazyTravelApproveSummaryQuery
-      ? apiHooks.useLazyTravelApproveSummaryQuery()
-      : [() => ({ unwrap: async () => ({ data: [] }) }), { isFetching: false }];
+  const [triggerSummary, { isFetching }] = useLazyGetAdvanceApproverSummaryQuery();
 
   const statusOptions = [
     { label: "Pending", value: 2 },
@@ -119,25 +115,26 @@ const AdvanceApprovalSummaryScreen = ({ navigation, route }) => {
       const tourNoVal = activeFilters?.tourNO || activeFilters?.tour_no;
       const dateVal = activeFilters?.requestedDate || activeFilters?.request_date;
 
-      const payload = {
-        page: pageNum,
-        type: "advance",
-        status:
-          statusValue !== undefined && statusValue !== null && statusValue !== ""
-            ? statusValue
-            : 2,
-      };
+      const queryParams = new URLSearchParams();
 
       if (tourNoVal && String(tourNoVal).trim() !== "") {
-        payload.tour_no = String(tourNoVal).trim();
+        queryParams.set("tour_no", String(tourNoVal).trim());
       }
 
       if (dateVal) {
-        payload.request_date = formatDateForFilter(dateVal);
+        queryParams.set("request_date", formatDateForFilter(dateVal));
       }
 
       try {
-        const result = await triggerSummary(payload).unwrap();
+        const queryString = queryParams.toString();
+        const result = await triggerSummary({
+          page: pageNum,
+          status:
+            statusValue !== undefined && statusValue !== null && statusValue !== ""
+              ? statusValue
+              : 2,
+          val: queryString ? `&${queryString}` : "",
+        }).unwrap();
         const dataList = result?.data || (Array.isArray(result) ? result : []);
         const hasNextPage = result?.pagination?.has_next ?? (dataList.length >= 10);
 
@@ -156,7 +153,13 @@ const AdvanceApprovalSummaryScreen = ({ navigation, route }) => {
         }
       } catch (err) {
         console.warn("Error fetching advance approval summary:", err);
-        ToastMessage("Failed to fetch advance approval list.");
+        if (err?.status !== 403) {
+          ToastMessage(
+            err?.data?.detail ||
+              err?.data?.message ||
+              "Failed to fetch advance approval list."
+          );
+        }
         setHasMoreData(false);
       } finally {
         isFetchingRef.current = false;

@@ -69,7 +69,7 @@ export const baseQueryWithRefresh = async (args, api, extraOptions) => {
 
     const status = error?.status || "unknown";
 
-    const isSessionExpired = (status === 401 || status === 403) && !isAuthApi;
+    const isSessionExpired = status === 401 && !isAuthApi;
     if (isSessionExpired) {
       const currentToken = api.getState()?.auth?.token;
       const requestToken = meta?.request?.headers?.get?.("Authorization");

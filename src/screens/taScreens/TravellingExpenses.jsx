@@ -485,13 +485,6 @@ const MONTH_NAMES = [
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
 ];
 
-const CURRENT_YEAR = new Date().getFullYear();
-// Generate years from CURRENT_YEAR + 10 down to 1950 (both future and past years)
-const ALL_YEARS = Array.from(
-  { length: CURRENT_YEAR + 10 - 1950 + 1 },
-  (_, i) => CURRENT_YEAR + 10 - i
-);
-
 const formatDateToYYYYMMDD = (date) => {
   if (!date) return '';
   if (typeof date === 'string') {
@@ -506,36 +499,52 @@ const formatDateToYYYYMMDD = (date) => {
   return `${year}-${month}-${day}`;
 };
 
+const getTodayDateBounds = () => {
+  const today = new Date();
+  return {
+    minimumDate: new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      today.getDate(),
+      0,
+      0,
+      0,
+      0
+    ),
+    maximumDate: new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      today.getDate(),
+      23,
+      59,
+      59,
+      999
+    ),
+  };
+};
+
 const CustomDatePickerModal = ({
   visible,
-  initialDate,
   onClose,
   onConfirm,
 }) => {
   const isDark = useSelector((state) => state.theme.isDark);
   const CustomColors = getCustomColors(isDark);
 
-  const init = useMemo(() => {
-    if (!initialDate) return new Date();
-    const d = parseCustomDate(initialDate);
-    return isNaN(d.getTime()) ? new Date() : d;
-  }, [initialDate]);
+  const init = getTodayDateBounds().minimumDate;
 
   const [selectedYear, setSelectedYear] = useState(init.getFullYear());
   const [selectedMonth, setSelectedMonth] = useState(init.getMonth());
   const [selectedDay, setSelectedDay] = useState(init.getDate());
-  const [viewMode, setViewMode] = useState('calendar'); // 'calendar' | 'year' | 'month'
 
   useEffect(() => {
     if (visible) {
-      const d = initialDate ? parseCustomDate(initialDate) : new Date();
-      const valid = isNaN(d.getTime()) ? new Date() : d;
-      setSelectedYear(valid.getFullYear());
-      setSelectedMonth(valid.getMonth());
-      setSelectedDay(valid.getDate());
-      setViewMode('calendar');
+      const today = getTodayDateBounds().minimumDate;
+      setSelectedYear(today.getFullYear());
+      setSelectedMonth(today.getMonth());
+      setSelectedDay(today.getDate());
     }
-  }, [visible, initialDate]);
+  }, [visible]);
 
   const daysInMonth = useMemo(() => {
     return new Date(selectedYear, selectedMonth + 1, 0).getDate();
@@ -545,28 +554,8 @@ const CustomDatePickerModal = ({
     return new Date(selectedYear, selectedMonth, 1).getDay();
   }, [selectedYear, selectedMonth]);
 
-  const handlePrevMonth = () => {
-    if (selectedMonth === 0) {
-      setSelectedMonth(11);
-      setSelectedYear((prev) => prev - 1);
-    } else {
-      setSelectedMonth((prev) => prev - 1);
-    }
-  };
-
-  const handleNextMonth = () => {
-    if (selectedMonth === 11) {
-      setSelectedMonth(0);
-      setSelectedYear((prev) => prev + 1);
-    } else {
-      setSelectedMonth((prev) => prev + 1);
-    }
-  };
-
   const handleConfirm = () => {
-    const finalDay = Math.min(selectedDay, daysInMonth);
-    const d = new Date(selectedYear, selectedMonth, finalDay);
-    onConfirm(formatDateToYYYYMMDD(d));
+    onConfirm(formatDateToYYYYMMDD(getTodayDateBounds().minimumDate));
     onClose();
   };
 
@@ -584,165 +573,62 @@ const CustomDatePickerModal = ({
             </Text>
           </View>
 
-          {/* Navigation Toggle with Prev / Next arrows */}
           <View style={dateModalStyles.navBar}>
-            <TouchableOpacity
-              onPress={handlePrevMonth}
-              style={dateModalStyles.arrowBtn}
-              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-            >
-              <MaterialIcons name="chevron-left" size={24} color={CustomColors.appThemeColor} />
-            </TouchableOpacity>
-
-            <View style={dateModalStyles.toggleGroup}>
-              <TouchableOpacity
-                onPress={() => setViewMode(viewMode === 'year' ? 'calendar' : 'year')}
-                style={[
-                  dateModalStyles.viewToggleBtn,
-                  viewMode === 'year' && { backgroundColor: CustomColors.primaryLight },
-                ]}
-              >
-                <Text allowFontScaling={false} style={[dateModalStyles.viewToggleText, { color: CustomColors.appThemeColor }]}>
-                  {selectedYear} ▾
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                onPress={() => setViewMode(viewMode === 'month' ? 'calendar' : 'month')}
-                style={[
-                  dateModalStyles.viewToggleBtn,
-                  viewMode === 'month' && { backgroundColor: CustomColors.primaryLight },
-                ]}
-              >
-                <Text allowFontScaling={false} style={[dateModalStyles.viewToggleText, { color: CustomColors.appThemeColor }]}>
-                  {MONTH_NAMES[selectedMonth]} ▾
-                </Text>
-              </TouchableOpacity>
-            </View>
-
-            <TouchableOpacity
-              onPress={handleNextMonth}
-              style={dateModalStyles.arrowBtn}
-              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-            >
-              <MaterialIcons name="chevron-right" size={24} color={CustomColors.appThemeColor} />
-            </TouchableOpacity>
+            <Text allowFontScaling={false} style={[dateModalStyles.viewToggleText, { color: CustomColors.appThemeColor }]}>
+              {MONTH_NAMES[selectedMonth]} {selectedYear}
+            </Text>
           </View>
 
-          {/* VIEW: ALL YEARS GRID */}
-          {viewMode === 'year' && (
-            <ScrollView style={dateModalStyles.yearListContainer} showsVerticalScrollIndicator>
-              <View style={dateModalStyles.yearGrid}>
-                {ALL_YEARS.map((y) => {
-                  const isCurrent = y === selectedYear;
-                  return (
-                    <TouchableOpacity
-                      key={y}
-                      style={[
-                        dateModalStyles.yearButton,
-                        isCurrent && { backgroundColor: CustomColors.appThemeColor },
-                      ]}
-                      onPress={() => {
-                        setSelectedYear(y);
-                        setViewMode('calendar');
-                      }}
-                    >
-                      <Text
-                        allowFontScaling={false}
-                        style={[
-                          dateModalStyles.yearButtonText,
-                          { color: isCurrent ? '#FFF' : CustomColors.textDark },
-                          isCurrent && { fontFamily: Fonts.bold },
-                        ]}
-                      >
-                        {y}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </ScrollView>
-          )}
+          <View style={dateModalStyles.calendarContent}>
+            <View style={dateModalStyles.weekdaysRow}>
+              {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d, i) => (
+                <Text key={i} allowFontScaling={false} style={[dateModalStyles.weekdayText, { color: CustomColors.textGray }]}>
+                  {d}
+                </Text>
+              ))}
+            </View>
 
-          {/* VIEW: MONTHS GRID */}
-          {viewMode === 'month' && (
-            <View style={dateModalStyles.monthGrid}>
-              {MONTH_NAMES.map((m, idx) => {
-                const isCurrent = idx === selectedMonth;
+            <View style={dateModalStyles.daysGrid}>
+              {Array.from({ length: firstDayWeekday }, (_, i) => (
+                <View key={`empty-${i}`} style={dateModalStyles.dayCell} />
+              ))}
+
+              {Array.from({ length: daysInMonth }, (_, i) => {
+                const dayNum = i + 1;
+                const isCurrentDate =
+                  selectedYear === init.getFullYear() &&
+                  selectedMonth === init.getMonth() &&
+                  dayNum === init.getDate();
+                const isSelected = isCurrentDate && dayNum === selectedDay;
                 return (
                   <TouchableOpacity
-                    key={m}
+                    key={dayNum}
+                    disabled={!isCurrentDate}
                     style={[
-                      dateModalStyles.monthButton,
-                      isCurrent && { backgroundColor: CustomColors.appThemeColor },
+                      dateModalStyles.dayCell,
+                      isSelected && [
+                        dateModalStyles.selectedDayCell,
+                        { backgroundColor: CustomColors.appThemeColor },
+                      ],
+                      !isCurrentDate && { opacity: 0.35 },
                     ]}
-                    onPress={() => {
-                      setSelectedMonth(idx);
-                      setViewMode('calendar');
-                    }}
+                    onPress={() => setSelectedDay(dayNum)}
                   >
                     <Text
                       allowFontScaling={false}
                       style={[
-                        dateModalStyles.monthButtonText,
-                        { color: isCurrent ? '#FFF' : CustomColors.textDark },
+                        dateModalStyles.dayCellText,
+                        { color: isSelected ? '#FFF' : CustomColors.textDark },
+                        isSelected && { fontFamily: Fonts.bold },
                       ]}
                     >
-                      {m}
+                      {dayNum}
                     </Text>
                   </TouchableOpacity>
                 );
               })}
             </View>
-          )}
-
-          {/* VIEW: CALENDAR DAYS GRID */}
-          {viewMode === 'calendar' && (
-            <View style={dateModalStyles.calendarContent}>
-              <View style={dateModalStyles.weekdaysRow}>
-                {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d, i) => (
-                  <Text key={i} allowFontScaling={false} style={[dateModalStyles.weekdayText, { color: CustomColors.textGray }]}>
-                    {d}
-                  </Text>
-                ))}
-              </View>
-
-              <View style={dateModalStyles.daysGrid}>
-                {Array.from({ length: firstDayWeekday }, (_, i) => (
-                  <View key={`empty-${i}`} style={dateModalStyles.dayCell} />
-                ))}
-
-                {Array.from({ length: daysInMonth }, (_, i) => {
-                  const dayNum = i + 1;
-                  const isSelected = dayNum === selectedDay;
-                  return (
-                    <TouchableOpacity
-                      key={dayNum}
-                      style={[
-                        dateModalStyles.dayCell,
-                        isSelected && [
-                          dateModalStyles.selectedDayCell,
-                          { backgroundColor: CustomColors.appThemeColor },
-                        ],
-                      ]}
-                      onPress={() => setSelectedDay(dayNum)}
-                    >
-                      <Text
-                        allowFontScaling={false}
-                        style={[
-                          dateModalStyles.dayCellText,
-                          { color: isSelected ? '#FFF' : CustomColors.textDark },
-                          isSelected && { fontFamily: Fonts.bold },
-                        ]}
-                      >
-                        {dayNum}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </View>
-          )}
+          </View>
 
           {/* Footer */}
           <View style={[dateModalStyles.footer, { borderTopColor: CustomColors.borderLight }]}>
@@ -777,39 +663,42 @@ const dateModalStyles = StyleSheet.create({
   modalCard: {
     width: '100%',
     maxWidth: 360,
-    borderRadius: moderateScale(16),
+    borderRadius: moderateScale(20),
     overflow: 'hidden',
-    elevation: 10,
+    elevation: 14,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.25,
+    shadowRadius: 16,
   },
   header: {
-    padding: moderateScale(18),
+    paddingVertical: moderateScale(20),
+    paddingHorizontal: moderateScale(22),
   },
   headerYear: {
-    color: 'rgba(255,255,255,0.85)',
-    fontSize: moderateScale(14),
+    color: 'rgba(255,255,255,0.8)',
+    fontSize: moderateScale(13),
     fontFamily: Fonts.medium,
+    letterSpacing: 0.6,
   },
   headerDateText: {
     color: '#FFF',
-    fontSize: moderateScale(22),
+    fontSize: moderateScale(24),
     fontFamily: Fonts.bold,
-    marginTop: verticalScale(2),
+    marginTop: verticalScale(4),
   },
   navBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: horizontalScale(14),
+    paddingHorizontal: horizontalScale(12),
     paddingVertical: verticalScale(10),
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#EEE',
+    borderBottomColor: '#E4E7EC',
   },
   arrowBtn: {
-    padding: moderateScale(4),
+    padding: moderateScale(6),
+    borderRadius: moderateScale(20),
   },
   toggleGroup: {
     flexDirection: 'row',
@@ -817,9 +706,9 @@ const dateModalStyles = StyleSheet.create({
     gap: horizontalScale(8),
   },
   viewToggleBtn: {
-    paddingHorizontal: horizontalScale(10),
-    paddingVertical: verticalScale(6),
-    borderRadius: moderateScale(6),
+    paddingHorizontal: horizontalScale(12),
+    paddingVertical: verticalScale(7),
+    borderRadius: moderateScale(20),
   },
   viewToggleText: {
     fontSize: moderateScale(14),
@@ -827,7 +716,7 @@ const dateModalStyles = StyleSheet.create({
   },
   yearListContainer: {
     height: 260,
-    paddingHorizontal: horizontalScale(10),
+    paddingHorizontal: horizontalScale(12),
   },
   yearGrid: {
     flexDirection: 'row',
@@ -840,7 +729,7 @@ const dateModalStyles = StyleSheet.create({
     paddingVertical: verticalScale(10),
     marginVertical: verticalScale(4),
     alignItems: 'center',
-    borderRadius: moderateScale(8),
+    borderRadius: moderateScale(20),
   },
   yearButtonText: {
     fontSize: moderateScale(15),
@@ -857,13 +746,13 @@ const dateModalStyles = StyleSheet.create({
     paddingVertical: verticalScale(14),
     marginVertical: verticalScale(6),
     alignItems: 'center',
-    borderRadius: moderateScale(8),
+    borderRadius: moderateScale(20),
   },
   monthButtonText: {
     fontSize: moderateScale(14),
   },
   calendarContent: {
-    padding: moderateScale(12),
+    padding: moderateScale(14),
     minHeight: 260,
   },
   weekdaysRow: {
@@ -872,10 +761,11 @@ const dateModalStyles = StyleSheet.create({
     marginBottom: verticalScale(8),
   },
   weekdayText: {
-    fontSize: moderateScale(13),
+    fontSize: moderateScale(12),
     fontFamily: Fonts.bold,
     width: '14.28%',
     textAlign: 'center',
+    letterSpacing: 0.4,
   },
   daysGrid: {
     flexDirection: 'row',
@@ -883,13 +773,13 @@ const dateModalStyles = StyleSheet.create({
   },
   dayCell: {
     width: '14.28%',
-    height: moderateScale(34),
+    height: moderateScale(36),
     alignItems: 'center',
     justifyContent: 'center',
     marginVertical: verticalScale(2),
   },
   selectedDayCell: {
-    borderRadius: moderateScale(17),
+    borderRadius: moderateScale(18),
   },
   dayCellText: {
     fontSize: moderateScale(14),
@@ -903,13 +793,15 @@ const dateModalStyles = StyleSheet.create({
   },
   cancelBtn: {
     paddingHorizontal: horizontalScale(16),
-    paddingVertical: verticalScale(8),
+    paddingVertical: verticalScale(9),
     marginRight: horizontalScale(10),
+    borderRadius: moderateScale(10),
   },
   confirmBtn: {
-    paddingHorizontal: horizontalScale(20),
+    paddingHorizontal: horizontalScale(22),
     paddingVertical: verticalScale(10),
-    borderRadius: moderateScale(8),
+    borderRadius: moderateScale(10),
+    elevation: 2,
   },
   confirmBtnText: {
     color: '#FFF',
@@ -917,6 +809,28 @@ const dateModalStyles = StyleSheet.create({
     fontFamily: Fonts.bold,
   },
 });
+
+/* ============================================================================
+ * SECTION LABEL (visual grouping inside an expense card - UI only)
+ * ========================================================================== */
+
+const SectionLabel = React.memo(({ icon, title, styles, CustomColors }) => (
+  <View style={styles.sectionLabelRow}>
+    <View style={styles.sectionLabelIconWrap}>
+      <MaterialIcons
+        name={icon}
+        size={moderateScale(15)}
+        color={CustomColors.appThemeColor}
+      />
+    </View>
+
+    <Text allowFontScaling={false} style={styles.sectionLabelText}>
+      {title}
+    </Text>
+
+    <View style={styles.sectionLabelLine} />
+  </View>
+));
 
 /* ============================================================================
  * REUSABLE ROW
@@ -994,7 +908,7 @@ const EditableRow = React.memo(
                 color={
                   isDisabled
                     ? CustomColors.textLightGray
-                    : CustomColors.textDarkGray
+                    : CustomColors.appThemeColor
                 }
               />
             </TouchableOpacity>
@@ -1125,8 +1039,12 @@ const DropdownRow = React.memo(
 
           <MaterialIcons
             name="keyboard-arrow-down"
-            size={moderateScale(20)}
-            color={CustomColors.textDarkGray}
+            size={moderateScale(22)}
+            color={
+              isDisabled
+                ? CustomColors.textLightGray
+                : CustomColors.appThemeColor
+            }
           />
         </TouchableOpacity>
       </View>
@@ -1586,7 +1504,6 @@ const TravelDetailsScreen = ({ route }) => {
     visible: false,
     tempId: null,
     field: null,
-    initialDate: '',
   });
 
   const [timePickerVisible, setTimePickerVisible] =
@@ -1627,51 +1544,6 @@ const TravelDetailsScreen = ({ route }) => {
 
   const isItemEditableGlobally =
     !(approver || apuser_key);
-
-  /* ==========================================================================
-   * MIN / MAX DATE
-   * ======================================================================== */
-
-  const minDate = useMemo(() => {
-    if (tourStartDate) {
-      return (
-        parseDateForMinMaxRange(
-          tourStartDate,
-          false
-        ) || new Date(2000, 0, 1)
-      );
-    }
-
-    return new Date(2000, 0, 1);
-  }, [tourStartDate]);
-
-  const maxDate = useMemo(() => {
-    if (tourEndDate) {
-      return (
-        parseDateForMinMaxRange(
-          tourEndDate,
-          true
-        ) ||
-        new Date(
-          2050,
-          11,
-          31,
-          23,
-          59,
-          59
-        )
-      );
-    }
-
-    return new Date(
-      2050,
-      11,
-      31,
-      23,
-      59,
-      59
-    );
-  }, [tourEndDate]);
 
   /* ==========================================================================
    * DROPDOWNS
@@ -2214,543 +2086,328 @@ const TravelDetailsScreen = ({ route }) => {
 
   /* ==========================================================================
    * STYLES
-   * ========================================================================== */
+   * ======================================================================== */
 
   const styles = StyleSheet.create({
     fullScreenContainer: {
       flex: 1,
-      backgroundColor:
-        CustomColors.appScreenColor,
+      backgroundColor: CustomColors.appScreenColor,
     },
 
     sectionCard: {
-      backgroundColor:
-        CustomColors.cardBackground,
-
-      borderRadius:
-        moderateScale(15),
-
-      padding:
-        moderateScale(25),
-
-      marginBottom:
-        verticalScale(25),
-
-      elevation: 5,
-
-      borderLeftWidth:
-        moderateScale(8),
-
-      borderLeftColor:
-        CustomColors.appThemeColor,
-
-      margin:
-        horizontalScale(10),
+      backgroundColor: CustomColors.cardBackground,
+      borderRadius: moderateScale(16),
+      paddingVertical: moderateScale(20),
+      paddingHorizontal: moderateScale(20),
+      marginBottom: verticalScale(18),
+      marginHorizontal: horizontalScale(10),
+      marginTop: verticalScale(8),
+      elevation: 4,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 3 },
+      shadowOpacity: 0.1,
+      shadowRadius: 8,
+      borderLeftWidth: moderateScale(6),
+      borderLeftColor: CustomColors.appThemeColor,
     },
 
     sectionTitle: {
-      fontSize:
-        moderateScale(22),
-
+      fontSize: moderateScale(20),
       fontWeight: '700',
-
-      marginBottom:
-        verticalScale(15),
-
-      color:
-        CustomColors.appThemeColor,
-
+      marginBottom: verticalScale(12),
+      color: CustomColors.appThemeColor,
       borderBottomWidth: 1,
-
-      borderBottomColor:
-        CustomColors.lightGray,
-
-      paddingBottom:
-        verticalScale(10),
-
-      fontFamily:
-        Fonts.bold,
+      borderBottomColor: CustomColors.lightGray,
+      paddingBottom: verticalScale(10),
+      fontFamily: Fonts.bold,
+      letterSpacing: 0.2,
     },
 
     detailRow: {
       flexDirection: 'row',
-
       alignItems: 'flex-start',
-
-      marginBottom:
-        verticalScale(12),
-
-      justifyContent:
-        'space-between',
-
+      marginBottom: verticalScale(10),
+      justifyContent: 'space-between',
       flexWrap: 'wrap',
     },
 
     plusicon: {
       flexDirection: 'row',
-
       alignItems: 'center',
-
       justifyContent: 'flex-end',
+      paddingRight: horizontalScale(10),
     },
 
     boldText: {
       fontWeight: '600',
-
-      color:
-        CustomColors.textDark,
-
-      fontSize:
-        moderateScale(15),
-
-      marginRight:
-        horizontalScale(10),
-
-      minWidth:
-        horizontalScale(120),
-
-      fontFamily:
-        Fonts.semiBold,
+      color: CustomColors.textDarkGray,
+      fontSize: moderateScale(14),
+      marginRight: horizontalScale(10),
+      minWidth: horizontalScale(120),
+      fontFamily: Fonts.semiBold,
     },
 
     mainHeading: {
-      fontSize:
-        moderateScale(20),
-
+      fontSize: moderateScale(19),
       fontWeight: 'bold',
-
-      color:
-        CustomColors.appThemeColor,
-
-      marginVertical:
-        verticalScale(15),
-
-      marginHorizontal:
-        verticalScale(20),
-
-      fontFamily:
-        Fonts.bold,
-
+      color: CustomColors.appThemeColor,
+      marginVertical: verticalScale(12),
+      marginHorizontal: verticalScale(14),
+      fontFamily: Fonts.bold,
       flex: 1,
+      letterSpacing: 0.2,
     },
 
     expenseItemCard: {
-      backgroundColor:
-        CustomColors.cardBackground,
-
-      borderRadius:
-        moderateScale(12),
-
-      marginBottom:
-        verticalScale(15),
-
-      elevation: 3,
-
+      backgroundColor: CustomColors.cardBackground,
+      borderRadius: moderateScale(16),
+      marginBottom: verticalScale(16),
+      marginHorizontal: horizontalScale(4),
+      elevation: 4,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 3 },
+      shadowOpacity: 0.1,
+      shadowRadius: 8,
       overflow: 'hidden',
-
-      borderColor:
-        CustomColors.lightGray,
-
+      borderColor: CustomColors.lightGray,
       borderWidth: 1,
     },
 
     cardHeader: {
       flexDirection: 'row',
-
-      justifyContent:
-        'space-between',
-
+      justifyContent: 'space-between',
       alignItems: 'center',
-
-      paddingVertical:
-        verticalScale(18),
-
-      paddingHorizontal:
-        horizontalScale(20),
-
-      backgroundColor:
-        CustomColors.backgroundGray2,
-
+      paddingVertical: verticalScale(16),
+      paddingHorizontal: horizontalScale(18),
+      backgroundColor: CustomColors.backgroundGray2,
       borderBottomWidth: 1,
-
-      borderBottomColor:
-        CustomColors.lightGray,
+      borderBottomColor: CustomColors.lightGray,
     },
 
     headerRightContainer: {
       flexDirection: 'row',
-
       alignItems: 'center',
-
-      gap:
-        horizontalScale(12),
+      gap: horizontalScale(14),
     },
 
     cardTitle: {
-      fontSize:
-        moderateScale(17),
-
-      fontWeight: '600',
-
-      color:
-        CustomColors.textDark,
-
+      fontSize: moderateScale(16),
+      fontWeight: '700',
+      color: CustomColors.textDark,
       flex: 1,
-
-      paddingRight:
-        horizontalScale(10),
-
-      fontFamily:
-        Fonts.semiBold,
+      paddingRight: horizontalScale(10),
+      fontFamily: Fonts.semiBold,
+      letterSpacing: 0.2,
     },
 
     toggleIcon: {
-      fontSize:
-        moderateScale(22),
-
-      color:
-        CustomColors.appThemeColor,
-
+      fontSize: moderateScale(18),
+      color: CustomColors.appThemeColor,
       fontWeight: 'bold',
     },
 
     cardContent: {
-      padding:
-        moderateScale(20),
-
-      paddingLeft:
-        horizontalScale(25),
-
-      borderLeftWidth:
-        moderateScale(5),
-
-      borderLeftColor:
-        CustomColors.lightGray,
+      paddingVertical: moderateScale(16),
+      paddingHorizontal: horizontalScale(18),
+      borderLeftWidth: moderateScale(4),
+      borderLeftColor: CustomColors.appThemeColor,
     },
 
     detailItemContainer: {
-      marginTop:
-        verticalScale(12),
-
-      marginBottom:
-        verticalScale(16),
-
+      marginTop: verticalScale(12),
+      marginBottom: verticalScale(14),
       position: 'relative',
     },
 
     floatingLabelWrap: {
       position: 'absolute',
-
-      top:
-        -verticalScale(9),
-
-      left:
-        horizontalScale(12),
-
+      top: -verticalScale(9),
+      left: horizontalScale(12),
       zIndex: 2,
-
-      backgroundColor:
-        CustomColors.cardBackground,
-
-      paddingHorizontal:
-        horizontalScale(6),
+      backgroundColor: CustomColors.cardBackground,
+      paddingHorizontal: horizontalScale(6),
     },
 
     floatingLabelText: {
-      fontSize:
-        moderateScale(12.5),
-
+      fontSize: moderateScale(12),
       fontWeight: '600',
-
-      color:
-        CustomColors.textDarkGray,
-
-      fontFamily:
-        Fonts.semiBold,
+      color: CustomColors.textDarkGray,
+      fontFamily: Fonts.semiBold,
+      letterSpacing: 0.2,
     },
 
     floatingLabelTextError: {
-      color:
-        CustomColors.dangerRed,
+      color: CustomColors.dangerRed,
     },
 
     editableTextInput: {
       borderWidth: 1,
-
-      borderColor:
-        CustomColors.iconBlack || '#333',
-
-      borderRadius:
-        moderateScale(8),
-
-      paddingVertical:
-        verticalScale(12),
-
-      paddingHorizontal:
-        horizontalScale(12),
-
-      fontSize:
-        moderateScale(14),
-
-      color:
-        CustomColors.textDark,
-
-      fontFamily:
-        Fonts.regular,
-
+      borderColor: CustomColors.mediumGray || CustomColors.lightGray,
+      borderRadius: moderateScale(10),
+      paddingVertical: verticalScale(12),
+      paddingHorizontal: horizontalScale(14),
+      fontSize: moderateScale(14),
+      color: CustomColors.textDark,
+      fontFamily: Fonts.regular,
       flexDirection: 'row',
-
-      justifyContent:
-        'space-between',
-
+      justifyContent: 'space-between',
       alignItems: 'center',
-
-      minHeight:
-        verticalScale(46),
-
-      backgroundColor:
-        CustomColors.cardBackground,
+      minHeight: verticalScale(48),
+      backgroundColor: CustomColors.cardBackground,
     },
 
     editableTextInputError: {
-      borderColor:
-        CustomColors.dangerRed,
+      borderColor: CustomColors.dangerRed,
+      borderWidth: 1.5,
     },
 
     multilineInput: {
-      minHeight:
-        verticalScale(80),
-
+      minHeight: verticalScale(80),
       textAlignVertical: 'top',
     },
 
     detailValueText: {
-      fontSize:
-        moderateScale(15),
-
-      color:
-        CustomColors.textDark,
-
+      fontSize: moderateScale(14),
+      color: CustomColors.textDark,
       flex: 1,
-
-      fontFamily:
-        Fonts.regular,
+      fontFamily: Fonts.regular,
     },
 
     disabledInput: {
-      backgroundColor:
-        CustomColors.disableInput ||
-        CustomColors.lightGray,
-
-      borderColor:
-        CustomColors.lightGray,
+      backgroundColor: CustomColors.disableInput || CustomColors.lightGray,
+      borderColor: CustomColors.lightGray,
     },
 
     disabledText: {
-      color:
-        CustomColors.disableText ||
-        CustomColors.textLightGray,
+      color: CustomColors.disableText || CustomColors.textLightGray,
     },
 
     actionSheetTriggerButtonText: {
-      fontSize:
-        moderateScale(15),
-
-      color:
-        CustomColors.textDark,
-
+      fontSize: moderateScale(14),
+      color: CustomColors.textDark,
       flex: 1,
-
-      fontFamily:
-        Fonts.regular,
+      fontFamily: Fonts.regular,
     },
 
     placeholderText: {
-      color:
-        CustomColors.textLightGray,
+      color: CustomColors.textLightGray,
     },
 
     noItemsText: {
-      fontSize:
-        moderateScale(16),
-
-      color:
-        CustomColors.textGray,
-
+      fontSize: moderateScale(16),
+      color: CustomColors.textGray,
       textAlign: 'center',
-
-      marginTop:
-        verticalScale(20),
-
+      marginTop: verticalScale(20),
       fontStyle: 'italic',
-
-      fontFamily:
-        Fonts.Italic,
+      fontFamily: Fonts.Italic,
     },
 
     bottomActionBar: {
       position: 'absolute',
-
       bottom: 0,
       left: 0,
       right: 0,
-
-      backgroundColor:
-        CustomColors.bottomNavBarColor,
-
-      paddingVertical:
-        verticalScale(12),
-
-      paddingHorizontal:
-        horizontalScale(16),
-
+      backgroundColor: CustomColors.bottomNavBarColor,
+      paddingVertical: verticalScale(12),
+      paddingHorizontal: horizontalScale(16),
       borderTopWidth: 1,
-
-      borderTopColor:
-        CustomColors.lightGray,
-
-      elevation: 8,
-
+      borderTopColor: CustomColors.lightGray,
+      borderTopLeftRadius: moderateScale(18),
+      borderTopRightRadius: moderateScale(18),
+      elevation: 12,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: -3 },
+      shadowOpacity: 0.12,
+      shadowRadius: 8,
       flexDirection: 'row',
-
-      justifyContent:
-        'space-between',
-
-      gap:
-        horizontalScale(12),
-
-      height:
-        verticalScale(75),
+      justifyContent: 'space-between',
+      gap: horizontalScale(12),
+      height: verticalScale(75),
     },
 
     actionButton: {
       flex: 1,
-
-      borderRadius:
-        moderateScale(8),
-
+      borderRadius: moderateScale(12),
       alignItems: 'center',
-
       justifyContent: 'center',
-
-      height:
-        verticalScale(48),
+      height: verticalScale(48),
+      elevation: 2,
     },
 
     submitButton: {
-      backgroundColor:
-        CustomColors.appThemeColor,
+      backgroundColor: CustomColors.appThemeColor,
     },
 
     approveButton: {
-      backgroundColor:
-        CustomColors.successGreen ||
-        '#28A745',
+      backgroundColor: CustomColors.successGreen || '#28A745',
     },
 
     backButton: {
-      backgroundColor:
-        CustomColors.mediumGray ||
-        '#8C9BA5',
+      backgroundColor: CustomColors.mediumGray || '#8C9BA5',
     },
 
     actionButtonText: {
-      color:
-        CustomColors.textWhite,
-
+      color: CustomColors.textWhite,
       fontWeight: '700',
-
-      fontSize:
-        moderateScale(16),
-
-      fontFamily:
-        Fonts.bold,
+      fontSize: moderateScale(15),
+      fontFamily: Fonts.bold,
+      letterSpacing: 0.4,
     },
 
     validateBtn: {
-      marginLeft:
-        horizontalScale(8),
-
-      paddingHorizontal:
-        horizontalScale(10),
-
-      paddingVertical:
-        verticalScale(6),
-
-      borderRadius:
-        moderateScale(6),
-
-      backgroundColor:
-        CustomColors.appThemeColor,
+      marginLeft: horizontalScale(8),
+      paddingHorizontal: horizontalScale(12),
+      paddingVertical: verticalScale(7),
+      borderRadius: moderateScale(20),
+      backgroundColor: CustomColors.appThemeColor,
+      minWidth: horizontalScale(70),
+      alignItems: 'center',
+      justifyContent: 'center',
     },
 
     validateBtnDisabled: {
-      backgroundColor:
-        CustomColors.mediumGray ||
-        '#8C9BA5',
+      backgroundColor: CustomColors.mediumGray || '#8C9BA5',
     },
 
     validateBtnText: {
-      color:
-        CustomColors.white,
-
-      fontSize:
-        moderateScale(12),
-
-      fontFamily:
-        Fonts.semiBold,
+      color: CustomColors.white,
+      fontSize: moderateScale(12),
+      fontFamily: Fonts.semiBold,
+      letterSpacing: 0.3,
     },
 
     gstSuccessText: {
-      color:
-        CustomColors.successGreen ||
-        '#28A745',
-
-      fontSize:
-        moderateScale(11),
-
-      marginTop:
-        verticalScale(4),
-
-      fontFamily:
-        Fonts.semiBold,
+      color: CustomColors.successGreen || '#28A745',
+      fontSize: moderateScale(12),
+      marginTop: verticalScale(-6),
+      marginBottom: verticalScale(8),
+      marginLeft: horizontalScale(4),
+      fontFamily: Fonts.semiBold,
     },
 
     dependentHeaderRow: {
       flexDirection: 'row',
-
       alignItems: 'center',
-
-      justifyContent:
-        'space-between',
-
-      marginTop:
-        verticalScale(10),
-
-      marginBottom:
-        verticalScale(6),
+      justifyContent: 'space-between',
+      marginTop: verticalScale(8),
+      marginBottom: verticalScale(8),
+      paddingVertical: verticalScale(8),
+      paddingHorizontal: horizontalScale(12),
+      borderRadius: moderateScale(10),
+      backgroundColor: CustomColors.backgroundGray2,
     },
 
     dependentTitle: {
-      fontSize:
-        moderateScale(16),
-
+      fontSize: moderateScale(15),
       fontWeight: '600',
-
-      color:
-        CustomColors.appThemeColor,
-
-      fontFamily:
-        Fonts.semiBold,
+      color: CustomColors.appThemeColor,
+      fontFamily: Fonts.semiBold,
     },
 
     dependentRow: {
       flexDirection: 'row',
-
       alignItems: 'center',
-
-      gap:
-        horizontalScale(8),
+      gap: horizontalScale(8),
     },
 
     dependentField: {
@@ -2758,35 +2415,39 @@ const TravelDetailsScreen = ({ route }) => {
     },
 
     deleteIconBtn: {
-      padding:
-        moderateScale(6),
+      padding: moderateScale(8),
+      borderRadius: moderateScale(20),
     },
 
     timeModalOverlay: {
       flex: 1,
       justifyContent: 'flex-end',
-      backgroundColor: 'rgba(0,0,0,0.45)',
+      backgroundColor: 'rgba(0,0,0,0.5)',
     },
 
     timeModalContent: {
       backgroundColor: CustomColors.cardBackground,
-      borderTopLeftRadius: moderateScale(18),
-      borderTopRightRadius: moderateScale(18),
-      paddingHorizontal: horizontalScale(20),
-      paddingTop: verticalScale(16),
-      paddingBottom: verticalScale(24),
+      borderTopLeftRadius: moderateScale(24),
+      borderTopRightRadius: moderateScale(24),
+      paddingHorizontal: horizontalScale(22),
+      paddingTop: verticalScale(18),
+      paddingBottom: verticalScale(26),
       minHeight: verticalScale(420),
+      elevation: 16,
     },
 
     timeModalHeader: {
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
-      marginBottom: verticalScale(12),
+      marginBottom: verticalScale(14),
+      paddingBottom: verticalScale(10),
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: CustomColors.lightGray,
     },
 
     timeModalTitle: {
-      fontSize: moderateScale(18),
+      fontSize: moderateScale(17),
       fontWeight: '700',
       color: CustomColors.textDark,
       fontFamily: Fonts.semiBold,
@@ -2811,13 +2472,14 @@ const TravelDetailsScreen = ({ route }) => {
       color: CustomColors.textDarkGray,
       marginBottom: verticalScale(6),
       fontFamily: Fonts.semiBold,
+      letterSpacing: 0.4,
     },
 
     timeOption: {
       height: verticalScale(48),
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: moderateScale(8),
+      borderRadius: moderateScale(12),
       marginVertical: 0,
     },
 
@@ -2850,18 +2512,20 @@ const TravelDetailsScreen = ({ route }) => {
     },
 
     timeSelectedValueText: {
-      fontSize: moderateScale(22),
+      fontSize: moderateScale(24),
       fontWeight: '700',
       color: CustomColors.appThemeColor,
       fontFamily: Fonts.bold,
+      letterSpacing: 1,
     },
 
     timeDoneButton: {
       height: verticalScale(48),
-      borderRadius: moderateScale(8),
+      borderRadius: moderateScale(12),
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: CustomColors.appThemeColor,
+      elevation: 2,
     },
 
     timeDoneButtonText: {
@@ -2872,43 +2536,26 @@ const TravelDetailsScreen = ({ route }) => {
     },
 
     actionSheetItem: {
-      paddingVertical:
-        verticalScale(15),
-
-      paddingHorizontal:
-        horizontalScale(20),
-
-      borderBottomWidth:
-        StyleSheet.hairlineWidth,
-
-      borderBottomColor:
-        CustomColors.backgroundGray,
+      paddingVertical: verticalScale(15),
+      paddingHorizontal: horizontalScale(20),
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: CustomColors.backgroundGray,
     },
 
     actionSheetItemSelected: {
-      backgroundColor:
-        CustomColors.primaryBlue + '15',
+      backgroundColor: CustomColors.primaryBlue + '15',
     },
 
     actionSheetItemText: {
-      fontSize:
-        moderateScale(16),
-
-      color:
-        CustomColors.textDark,
-
-      fontFamily:
-        Fonts.regular,
+      fontSize: moderateScale(16),
+      color: CustomColors.textDark,
+      fontFamily: Fonts.regular,
     },
 
     actionSheetItemSelectedText: {
       fontWeight: 'bold',
-
-      color:
-        CustomColors.primaryBlue,
-
-      fontFamily:
-        Fonts.bold,
+      color: CustomColors.primaryBlue,
+      fontFamily: Fonts.bold,
     },
 
     /* HSN Modal styles */
@@ -2920,34 +2567,35 @@ const TravelDetailsScreen = ({ route }) => {
 
     modalContent: {
       backgroundColor: CustomColors.cardBackground,
-      borderTopLeftRadius: moderateScale(20),
-      borderTopRightRadius: moderateScale(20),
+      borderTopLeftRadius: moderateScale(24),
+      borderTopRightRadius: moderateScale(24),
       paddingHorizontal: horizontalScale(20),
       paddingTop: verticalScale(20),
       paddingBottom: verticalScale(40),
       maxHeight: '70%',
+      elevation: 16,
     },
 
     modalHeader: {
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
-      marginBottom: verticalScale(15),
+      marginBottom: verticalScale(14),
     },
 
     modalTitle: {
       fontSize: moderateScale(18),
-      fontWeight: '600',
+      fontWeight: '700',
       color: CustomColors.textDark,
       fontFamily: Fonts.semiBold,
     },
 
     modalSearchInput: {
       borderWidth: 1,
-      borderColor: CustomColors.lightGray,
-      borderRadius: moderateScale(8),
-      paddingVertical: verticalScale(10),
-      paddingHorizontal: horizontalScale(12),
+      borderColor: CustomColors.mediumGray || CustomColors.lightGray,
+      borderRadius: moderateScale(12),
+      paddingVertical: verticalScale(11),
+      paddingHorizontal: horizontalScale(14),
       fontSize: moderateScale(14),
       color: CustomColors.textDark,
       fontFamily: Fonts.regular,
@@ -2960,8 +2608,8 @@ const TravelDetailsScreen = ({ route }) => {
     },
 
     modalItem: {
-      paddingVertical: verticalScale(12),
-      paddingHorizontal: horizontalScale(8),
+      paddingVertical: verticalScale(13),
+      paddingHorizontal: horizontalScale(10),
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: CustomColors.lightGray,
     },
@@ -2978,7 +2626,7 @@ const TravelDetailsScreen = ({ route }) => {
     },
 
     modalNoResults: {
-      paddingVertical: verticalScale(15),
+      paddingVertical: verticalScale(18),
       alignItems: 'center',
     },
 
@@ -2990,12 +2638,431 @@ const TravelDetailsScreen = ({ route }) => {
 
     closeModalButton: {
       padding: moderateScale(8),
+      borderRadius: moderateScale(20),
     },
 
     footerLoader: {
       paddingVertical: verticalScale(10),
       alignItems: 'center',
     },
+
+    // Professional UI refresh: styles only; all screen logic remains unchanged.
+    fullScreenContainer: { flex: 1, backgroundColor: CustomColors.appScreenColor },
+    sectionCard: {
+      backgroundColor: CustomColors.cardBackground,
+      borderRadius: moderateScale(18), paddingVertical: moderateScale(18),
+      paddingHorizontal: moderateScale(18), marginBottom: verticalScale(16),
+      marginHorizontal: horizontalScale(2), marginTop: verticalScale(10),
+      elevation: 2, shadowColor: '#152536', shadowOffset: { width: 0, height: 3 },
+      shadowOpacity: 0.08, shadowRadius: 10, borderWidth: 1,
+      borderColor: CustomColors.lightGray, borderLeftWidth: 0,
+    },
+    sectionTitle: {
+      fontSize: moderateScale(18), fontWeight: '700', marginBottom: verticalScale(16),
+      color: CustomColors.appThemeColor, borderBottomWidth: 1,
+      borderBottomColor: CustomColors.lightGray, paddingBottom: verticalScale(12),
+      fontFamily: Fonts.bold, letterSpacing: 0.25,
+    },
+    detailRow: {
+      flexDirection: 'row', alignItems: 'center', marginBottom: verticalScale(13),
+      justifyContent: 'space-between', flexWrap: 'wrap', paddingVertical: verticalScale(2),
+    },
+    boldText: {
+      fontWeight: '600', color: CustomColors.textDarkGray, fontSize: moderateScale(13),
+      marginRight: horizontalScale(8), minWidth: horizontalScale(112), fontFamily: Fonts.semiBold,
+    },
+    mainHeading: {
+      fontSize: moderateScale(19), fontWeight: '700', color: CustomColors.appThemeColor,
+      marginVertical: verticalScale(14), marginHorizontal: horizontalScale(2),
+      fontFamily: Fonts.bold, flex: 1, letterSpacing: 0.2,
+    },
+    plusicon: {
+      flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+      padding: moderateScale(7), borderRadius: moderateScale(12),
+      backgroundColor: CustomColors.primaryLight || CustomColors.backgroundGray2,
+    },
+    expenseItemCard: {
+      backgroundColor: CustomColors.cardBackground, borderRadius: moderateScale(18),
+      marginBottom: verticalScale(16), marginHorizontal: horizontalScale(1), elevation: 2,
+      shadowColor: '#152536', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.08,
+      shadowRadius: 10, overflow: 'hidden', borderColor: CustomColors.lightGray, borderWidth: 1,
+    },
+    cardHeader: {
+      flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
+      paddingVertical: verticalScale(16), paddingHorizontal: horizontalScale(17),
+      backgroundColor: CustomColors.backgroundGray2, borderBottomWidth: 1,
+      borderBottomColor: CustomColors.lightGray,
+    },
+    headerRightContainer: { flexDirection: 'row', alignItems: 'center', gap: horizontalScale(12) },
+    cardTitle: {
+      fontSize: moderateScale(15), fontWeight: '700', color: CustomColors.textDark,
+      flex: 1, paddingRight: horizontalScale(10), fontFamily: Fonts.semiBold, letterSpacing: 0.2,
+    },
+    toggleIcon: { fontSize: moderateScale(19), color: CustomColors.appThemeColor, fontWeight: 'bold' },
+    cardContent: { paddingVertical: moderateScale(15), paddingHorizontal: horizontalScale(16), borderLeftWidth: 0 },
+    detailItemContainer: { marginTop: verticalScale(13), marginBottom: verticalScale(11), position: 'relative' },
+    floatingLabelWrap: {
+      position: 'absolute', top: -verticalScale(8), left: horizontalScale(11), zIndex: 2,
+      backgroundColor: CustomColors.cardBackground, paddingHorizontal: horizontalScale(6),
+    },
+    floatingLabelText: {
+      fontSize: moderateScale(11), fontWeight: '600', color: CustomColors.textDarkGray,
+      fontFamily: Fonts.semiBold, letterSpacing: 0.25,
+    },
+    editableTextInput: {
+      borderWidth: 1, borderColor: CustomColors.lightGray, borderRadius: moderateScale(12),
+      paddingVertical: verticalScale(11), paddingHorizontal: horizontalScale(13),
+      fontSize: moderateScale(14), color: CustomColors.textDark, fontFamily: Fonts.regular,
+      flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
+      minHeight: verticalScale(49), backgroundColor: CustomColors.cardBackground,
+    },
+    editableTextInputError: { borderColor: CustomColors.dangerRed, borderWidth: 1.5 },
+    multilineInput: { minHeight: verticalScale(84), textAlignVertical: 'top' },
+    detailValueText: {
+      fontSize: moderateScale(13), color: CustomColors.textDark, flex: 1,
+      fontFamily: Fonts.medium, textAlign: 'right',
+    },
+    disabledInput: {
+      backgroundColor: CustomColors.disableInput || CustomColors.backgroundGray2,
+      borderColor: CustomColors.lightGray,
+    },
+    disabledText: { color: CustomColors.disableText || CustomColors.textLightGray },
+    actionSheetTriggerButtonText: {
+      fontSize: moderateScale(14), color: CustomColors.textDark, flex: 1, fontFamily: Fonts.regular,
+    },
+    placeholderText: { color: CustomColors.textLightGray },
+    noItemsText: {
+      fontSize: moderateScale(14), color: CustomColors.textGray, textAlign: 'center',
+      marginTop: verticalScale(22), fontStyle: 'italic', fontFamily: Fonts.Italic,
+    },
+    bottomActionBar: {
+      position: 'absolute', bottom: 0, left: 0, right: 0,
+      backgroundColor: CustomColors.bottomNavBarColor, paddingVertical: verticalScale(12),
+      paddingHorizontal: horizontalScale(16), borderTopWidth: 1,
+      borderTopColor: CustomColors.lightGray, borderTopLeftRadius: moderateScale(20),
+      borderTopRightRadius: moderateScale(20), elevation: 14, shadowColor: '#000',
+      shadowOffset: { width: 0, height: -4 }, shadowOpacity: 0.10, shadowRadius: 10,
+      flexDirection: 'row', justifyContent: 'space-between', gap: horizontalScale(10),
+      minHeight: verticalScale(76),
+    },
+    actionButton: {
+      flex: 1, borderRadius: moderateScale(13), alignItems: 'center',
+      justifyContent: 'center', height: verticalScale(48), elevation: 1,
+    },
+    submitButton: { backgroundColor: CustomColors.appThemeColor },
+    approveButton: { backgroundColor: CustomColors.successGreen || '#218838' },
+    backButton: { backgroundColor: CustomColors.mediumGray || '#718096' },
+    actionButtonText: {
+      color: CustomColors.textWhite, fontWeight: '700', fontSize: moderateScale(14),
+      fontFamily: Fonts.bold, letterSpacing: 0.25,
+    },
+    validateBtn: {
+      marginLeft: horizontalScale(8), paddingHorizontal: horizontalScale(13),
+      paddingVertical: verticalScale(8), borderRadius: moderateScale(10),
+      backgroundColor: CustomColors.appThemeColor, minWidth: horizontalScale(76),
+      alignItems: 'center', justifyContent: 'center',
+    },
+    dependentHeaderRow: {
+      flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+      marginTop: verticalScale(10), marginBottom: verticalScale(10),
+      paddingVertical: verticalScale(11), paddingHorizontal: horizontalScale(13),
+      borderRadius: moderateScale(12), backgroundColor: CustomColors.backgroundGray2,
+      borderWidth: 1, borderColor: CustomColors.lightGray,
+    },
+    dependentTitle: {
+      fontSize: moderateScale(14), fontWeight: '700', color: CustomColors.appThemeColor,
+      fontFamily: Fonts.semiBold,
+    },
+    dependentRow: { flexDirection: 'row', alignItems: 'center', gap: horizontalScale(8) },
+    deleteIconBtn: {
+      padding: moderateScale(9), borderRadius: moderateScale(12),
+      backgroundColor: CustomColors.backgroundGray2,
+    },
+    timeModalContent: {
+      backgroundColor: CustomColors.cardBackground, borderTopLeftRadius: moderateScale(26),
+      borderTopRightRadius: moderateScale(26), paddingHorizontal: horizontalScale(22),
+      paddingTop: verticalScale(20), paddingBottom: verticalScale(28),
+      minHeight: verticalScale(420), elevation: 18,
+    },
+    timeDoneButton: {
+      height: verticalScale(49), borderRadius: moderateScale(13), alignItems: 'center',
+      justifyContent: 'center', backgroundColor: CustomColors.appThemeColor, elevation: 2,
+    },
+    modalContent: {
+      backgroundColor: CustomColors.cardBackground, borderTopLeftRadius: moderateScale(26),
+      borderTopRightRadius: moderateScale(26), paddingHorizontal: horizontalScale(20),
+      paddingTop: verticalScale(20), paddingBottom: verticalScale(30), maxHeight: '78%', elevation: 18,
+    },
+    modalSearchInput: {
+      borderWidth: 1, borderColor: CustomColors.lightGray, borderRadius: moderateScale(12),
+      paddingVertical: verticalScale(12), paddingHorizontal: horizontalScale(14),
+      fontSize: moderateScale(14), color: CustomColors.textDark, fontFamily: Fonts.regular,
+      marginBottom: verticalScale(12), backgroundColor: CustomColors.cardBackground,
+    },
+    modalItem: {
+      paddingVertical: verticalScale(15), paddingHorizontal: horizontalScale(12),
+      borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: CustomColors.lightGray,
+    },
+
+    /* ======================================================================
+     * UI v3 - premium look. Styles only; logic untouched.
+     * Later keys override earlier ones above.
+     * ==================================================================== */
+
+    sectionCard: {
+      backgroundColor: CustomColors.cardBackground,
+      borderRadius: moderateScale(20),
+      paddingVertical: moderateScale(16),
+      paddingHorizontal: moderateScale(18),
+      marginBottom: verticalScale(16),
+      marginHorizontal: horizontalScale(2),
+      marginTop: verticalScale(12),
+      elevation: 3,
+      shadowColor: '#152536',
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.1,
+      shadowRadius: 12,
+      borderWidth: 1,
+      borderColor: CustomColors.lightGray,
+      borderLeftWidth: 1,
+      overflow: 'hidden',
+    },
+    sectionCardAccent: {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      right: 0,
+      height: verticalScale(5),
+      backgroundColor: CustomColors.appThemeColor,
+    },
+    sectionHeaderRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginTop: verticalScale(8),
+      marginBottom: verticalScale(6),
+      paddingBottom: verticalScale(12),
+      borderBottomWidth: 1,
+      borderBottomColor: CustomColors.lightGray,
+    },
+    sectionHeaderIconWrap: {
+      width: moderateScale(36),
+      height: moderateScale(36),
+      borderRadius: moderateScale(12),
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: CustomColors.primaryLight || CustomColors.backgroundGray2,
+      marginRight: horizontalScale(10),
+    },
+    sectionTitle: {
+      fontSize: moderateScale(18),
+      fontWeight: '700',
+      color: CustomColors.appThemeColor,
+      fontFamily: Fonts.bold,
+      letterSpacing: 0.25,
+      flex: 1,
+      marginBottom: 0,
+      paddingBottom: 0,
+      borderBottomWidth: 0,
+    },
+    tourRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingVertical: verticalScale(11),
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: CustomColors.lightGray,
+    },
+    tourRowLast: {
+      borderBottomWidth: 0,
+    },
+    tourLabelText: {
+      color: CustomColors.textGray || CustomColors.textDarkGray,
+      fontSize: moderateScale(12.5),
+      marginRight: horizontalScale(8),
+      minWidth: horizontalScale(112),
+      fontFamily: Fonts.medium,
+      letterSpacing: 0.2,
+    },
+    tourValueText: {
+      fontSize: moderateScale(13.5),
+      color: CustomColors.textDark,
+      flex: 1,
+      fontFamily: Fonts.semiBold,
+      textAlign: 'right',
+    },
+    detailValueText: {
+      fontSize: moderateScale(14),
+      color: CustomColors.textDark,
+      flex: 1,
+      fontFamily: Fonts.medium,
+      textAlign: 'left',
+    },
+    headingRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginTop: verticalScale(2),
+      marginBottom: verticalScale(4),
+    },
+    onBehalfBanner: {
+      backgroundColor: CustomColors.cardBackground,
+      borderRadius: moderateScale(16),
+      padding: moderateScale(14),
+      marginTop: verticalScale(12),
+      marginBottom: verticalScale(4),
+      marginHorizontal: horizontalScale(2),
+      borderWidth: 1,
+      borderColor: CustomColors.lightGray,
+      borderLeftWidth: moderateScale(5),
+      borderLeftColor: CustomColors.appThemeColor,
+      elevation: 2,
+      shadowColor: '#152536',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.08,
+      shadowRadius: 8,
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
+    expenseItemCard: {
+      backgroundColor: CustomColors.cardBackground,
+      borderRadius: moderateScale(20),
+      marginBottom: verticalScale(18),
+      marginHorizontal: horizontalScale(1),
+      elevation: 3,
+      shadowColor: '#152536',
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.1,
+      shadowRadius: 12,
+      overflow: 'hidden',
+      borderColor: CustomColors.lightGray,
+      borderWidth: 1,
+    },
+    cardHeader: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      paddingVertical: verticalScale(13),
+      paddingHorizontal: horizontalScale(15),
+      backgroundColor: CustomColors.backgroundGray2,
+      borderBottomWidth: 1,
+      borderBottomColor: CustomColors.lightGray,
+    },
+    cardTitleRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
+    indexBadge: {
+      width: moderateScale(30),
+      height: moderateScale(30),
+      borderRadius: moderateScale(15),
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: CustomColors.appThemeColor,
+      marginRight: horizontalScale(10),
+    },
+    indexBadgeText: {
+      color: CustomColors.white,
+      fontSize: moderateScale(13),
+      fontFamily: Fonts.bold,
+    },
+    headerIconBtn: {
+      width: moderateScale(34),
+      height: moderateScale(34),
+      borderRadius: moderateScale(17),
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: CustomColors.cardBackground,
+      borderWidth: 1,
+      borderColor: CustomColors.lightGray,
+    },
+    toggleIcon: {
+      fontSize: moderateScale(12),
+      color: CustomColors.appThemeColor,
+      fontWeight: 'bold',
+    },
+    cardContent: {
+      paddingVertical: moderateScale(10),
+      paddingHorizontal: horizontalScale(16),
+      borderLeftWidth: 0,
+    },
+    sectionLabelRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginTop: verticalScale(16),
+      marginBottom: verticalScale(4),
+    },
+    sectionLabelIconWrap: {
+      width: moderateScale(26),
+      height: moderateScale(26),
+      borderRadius: moderateScale(8),
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: CustomColors.primaryLight || CustomColors.backgroundGray2,
+      marginRight: horizontalScale(8),
+    },
+    sectionLabelText: {
+      fontSize: moderateScale(12),
+      fontFamily: Fonts.bold,
+      color: CustomColors.appThemeColor,
+      letterSpacing: 0.6,
+      textTransform: 'uppercase',
+    },
+    sectionLabelLine: {
+      flex: 1,
+      height: StyleSheet.hairlineWidth,
+      backgroundColor: CustomColors.lightGray,
+      marginLeft: horizontalScale(10),
+    },
+    plusicon: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: moderateScale(6),
+      borderRadius: moderateScale(14),
+      backgroundColor: CustomColors.primaryLight || CustomColors.backgroundGray2,
+    },
+    validateBtnDisabled: {
+      backgroundColor: CustomColors.mediumGray || '#8C9BA5',
+    },
+    validateBtnText: {
+      color: CustomColors.white,
+      fontSize: moderateScale(12),
+      fontFamily: Fonts.semiBold,
+      letterSpacing: 0.3,
+    },
+    sheetHandle: {
+      alignSelf: 'center',
+      width: horizontalScale(44),
+      height: verticalScale(5),
+      borderRadius: moderateScale(3),
+      backgroundColor: CustomColors.lightGray,
+      marginBottom: verticalScale(14),
+    },
+    closeModalButton: {
+      padding: moderateScale(8),
+      borderRadius: moderateScale(20),
+      backgroundColor: CustomColors.backgroundGray2,
+    },
+    modalSearchInput: {
+      borderWidth: 1,
+      borderColor: CustomColors.lightGray,
+      borderRadius: moderateScale(12),
+      paddingVertical: verticalScale(12),
+      paddingHorizontal: horizontalScale(14),
+      fontSize: moderateScale(14),
+      color: CustomColors.textDark,
+      fontFamily: Fonts.regular,
+      marginBottom: verticalScale(12),
+      backgroundColor: CustomColors.backgroundGray2 || CustomColors.cardBackground,
+    },
+    timeSelectedValueText: {
+      fontSize: moderateScale(26),
+      fontWeight: '700',
+      color: CustomColors.appThemeColor,
+      fontFamily: Fonts.bold,
+      letterSpacing: 1,
+    },
+
   });
 
   /* ==========================================================================
@@ -3110,12 +3177,10 @@ const TravelDetailsScreen = ({ route }) => {
         return;
       }
 
-      const currentVal = item?.[field];
       setCustomDatePickerConfig({
         visible: true,
         tempId,
         field,
-        initialDate: currentVal || '',
       });
     },
     [getItem, isItemEditableGlobally]
@@ -3134,7 +3199,6 @@ const TravelDetailsScreen = ({ route }) => {
         visible: false,
         tempId: null,
         field: null,
-        initialDate: '',
       });
     },
     [customDatePickerConfig, updateItem]
@@ -3168,61 +3232,23 @@ const TravelDetailsScreen = ({ route }) => {
         field
       );
 
-      let rowMin = minDate;
-      let rowMax = maxDate;
-
-      if (
-        field === 'arrivaldate' &&
-        item?.depaturedate
-      ) {
-        const depD = parseDateForMinMaxRange(item.depaturedate, false);
-        if (depD && (!rowMin || depD > rowMin)) {
-          rowMin = depD;
-        }
-      }
-
-      if (
-        field === 'depaturedate' &&
-        item?.arrivaldate
-      ) {
-        const arrD = parseDateForMinMaxRange(item.arrivaldate, true);
-        if (arrD && (!rowMax || arrD < rowMax)) {
-          rowMax = arrD;
-        }
-      }
-
-      if (field === 'invoicedate') {
-        rowMin = undefined;
-        rowMax = undefined;
-      }
-
-      // Ensure valid min/max boundaries
-      if (rowMin && rowMax && rowMin.getTime() > rowMax.getTime()) {
-        rowMax = undefined;
-      }
-
-      const rawVal = item?.[field];
-      let currentVal = null;
-      if (rawVal && rawVal !== 'N/A') {
-        currentVal = parseCustomDate(rawVal);
-      }
-      if (!currentVal || isNaN(currentVal.getTime())) {
-        currentVal = (field !== 'invoicedate' && rowMin && !isNaN(rowMin.getTime())) ? rowMin : new Date();
-      }
-      if (rowMin && currentVal < rowMin) currentVal = rowMin;
-      if (rowMax && currentVal > rowMax) currentVal = rowMax;
+      const { minimumDate, maximumDate } = getTodayDateBounds();
 
       if (
         Platform.OS === 'android'
       ) {
         const pickerOptions = {
-          value: currentVal,
+          value: minimumDate,
 
           mode: 'date',
 
           is24Hour: true,
 
           display: 'default',
+
+          minimumDate,
+
+          maximumDate,
 
           onChange: (
             event,
@@ -3257,30 +3283,6 @@ const TravelDetailsScreen = ({ route }) => {
           },
         };
 
-        if (rowMin && !isNaN(rowMin.getTime())) {
-          pickerOptions.minimumDate = new Date(
-            rowMin.getFullYear(),
-            rowMin.getMonth(),
-            rowMin.getDate(),
-            0,
-            0,
-            0,
-            0
-          );
-        }
-
-        if (rowMax && !isNaN(rowMax.getTime())) {
-          pickerOptions.maximumDate = new Date(
-            rowMax.getFullYear(),
-            rowMax.getMonth(),
-            rowMax.getDate(),
-            23,
-            59,
-            59,
-            999
-          );
-        }
-
         DateTimePickerAndroid.open(pickerOptions);
       } else {
         setShowDatePicker(true);
@@ -3289,8 +3291,6 @@ const TravelDetailsScreen = ({ route }) => {
     [
       getItem,
       isItemEditableGlobally,
-      minDate,
-      maxDate,
       applyDateValue,
     ]
   );
@@ -4164,25 +4164,6 @@ const TravelDetailsScreen = ({ route }) => {
           return `Row ${rowNo}: Please Enter Arrival Time`;
         }
 
-        const depD = parseDateForMinMaxRange(el.depaturedate, false);
-        const arrD = parseDateForMinMaxRange(el.arrivaldate, false);
-
-        if (tourStartDate && minDate && depD && depD < minDate) {
-          return `Row ${rowNo}: Departure Date (${formatDateOnly(el.depaturedate)}) cannot be before Tour Start Date (${formatDateOnly(tourStartDate)})`;
-        }
-
-        if (tourEndDate && maxDate && depD && depD > maxDate) {
-          return `Row ${rowNo}: Departure Date (${formatDateOnly(el.depaturedate)}) cannot be after Tour End Date (${formatDateOnly(tourEndDate)})`;
-        }
-
-        if (tourStartDate && minDate && arrD && arrD < minDate) {
-          return `Row ${rowNo}: Arrival Date (${formatDateOnly(el.arrivaldate)}) cannot be before Tour Start Date (${formatDateOnly(tourStartDate)})`;
-        }
-
-        if (tourEndDate && maxDate && arrD && arrD > maxDate) {
-          return `Row ${rowNo}: Arrival Date (${formatDateOnly(el.arrivaldate)}) cannot be after Tour End Date (${formatDateOnly(tourEndDate)})`;
-        }
-
         const departureDate =
           parseCustomDate(
             `${formatDateOnly(
@@ -4314,7 +4295,7 @@ const TravelDetailsScreen = ({ route }) => {
       }
 
       return null;
-    }, [minDate, maxDate, tourStartDate, tourEndDate]);
+    }, []);
 
   /* ==========================================================================
    * BUILD PAYLOAD
@@ -4852,21 +4833,7 @@ const TravelDetailsScreen = ({ route }) => {
       )
     );
 
-  const initialDatePickerDate = useMemo(() => {
-    if (currentItemIdForDate && currentDateField) {
-      const rawVal = getItem(currentItemIdForDate)?.[currentDateField];
-      if (rawVal && rawVal !== 'N/A') {
-        const parsed = parseCustomDate(rawVal);
-        if (parsed && !isNaN(parsed.getTime())) {
-          return parsed;
-        }
-      }
-      if (currentDateField !== 'invoicedate' && minDate && !isNaN(minDate.getTime())) {
-        return minDate;
-      }
-    }
-    return new Date();
-  }, [currentItemIdForDate, currentDateField, getItem, minDate]);
+  const initialDatePickerDate = getTodayDateBounds().minimumDate;
 
   /* ==========================================================================
    * UI
@@ -4899,29 +4866,28 @@ const TravelDetailsScreen = ({ route }) => {
             horizontalScale(16),
         }}
         keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
         {/* ================================================================
          * ON BEHALF BANNER & TOUR DETAILS
          * ================================================================ */}
 
         {isOnBehalf && (
-          <View
-            style={{
-              backgroundColor: CustomColors.cardBackground,
-              borderRadius: moderateScale(12),
-              padding: moderateScale(14),
-              marginBottom: verticalScale(12),
-              marginHorizontal: horizontalScale(10),
-              borderLeftWidth: moderateScale(4),
-              borderLeftColor: CustomColors.appThemeColor,
-            }}
-          >
+          <View style={styles.onBehalfBanner}>
+            <MaterialIcons
+              name="supervisor-account"
+              size={moderateScale(22)}
+              color={CustomColors.appThemeColor}
+              style={{ marginRight: horizontalScale(10) }}
+            />
+
             <Text
               allowFontScaling={false}
               style={{
-                fontSize: moderateScale(16),
+                fontSize: moderateScale(14),
                 fontFamily: Fonts.medium,
                 color: CustomColors.textDark,
+                flex: 1,
               }}
             >
               On Behalf Employee - {onBehalfEmpName}
@@ -4932,27 +4898,39 @@ const TravelDetailsScreen = ({ route }) => {
         <View
           style={styles.sectionCard}
         >
-          <Text
-            allowFontScaling={false}
-            style={styles.sectionTitle}
-          >
-            Tour Details
-          </Text>
+          <View style={styles.sectionCardAccent} />
+
+          <View style={styles.sectionHeaderRow}>
+            <View style={styles.sectionHeaderIconWrap}>
+              <MaterialIcons
+                name="flight-takeoff"
+                size={moderateScale(20)}
+                color={CustomColors.appThemeColor}
+              />
+            </View>
+
+            <Text
+              allowFontScaling={false}
+              style={styles.sectionTitle}
+            >
+              Tour Details
+            </Text>
+          </View>
 
           <View
-            style={styles.detailRow}
+            style={styles.tourRow}
           >
             <Text
               allowFontScaling={false}
-              style={styles.boldText}
+              style={styles.tourLabelText}
             >
-              Tour No:
+              Tour No
             </Text>
 
             <Text
               allowFontScaling={false}
               style={
-                styles.detailValueText
+                styles.tourValueText
               }
             >
               {travelNo || 'N/A'}
@@ -4960,19 +4938,19 @@ const TravelDetailsScreen = ({ route }) => {
           </View>
 
           <View
-            style={styles.detailRow}
+            style={styles.tourRow}
           >
             <Text
               allowFontScaling={false}
-              style={styles.boldText}
+              style={styles.tourLabelText}
             >
-              Employee Code:
+              Employee Code
             </Text>
 
             <Text
               allowFontScaling={false}
               style={
-                styles.detailValueText
+                styles.tourValueText
               }
             >
               {employeeCode || 'N/A'}
@@ -4980,19 +4958,19 @@ const TravelDetailsScreen = ({ route }) => {
           </View>
 
           <View
-            style={styles.detailRow}
+            style={styles.tourRow}
           >
             <Text
               allowFontScaling={false}
-              style={styles.boldText}
+              style={styles.tourLabelText}
             >
-              Employee Name:
+              Employee Name
             </Text>
 
             <Text
               allowFontScaling={false}
               style={
-                styles.detailValueText
+                styles.tourValueText
               }
             >
               {employeeName || 'N/A'}
@@ -5000,19 +4978,19 @@ const TravelDetailsScreen = ({ route }) => {
           </View>
 
           <View
-            style={styles.detailRow}
+            style={styles.tourRow}
           >
             <Text
               allowFontScaling={false}
-              style={styles.boldText}
+              style={styles.tourLabelText}
             >
-              Designation:
+              Designation
             </Text>
 
             <Text
               allowFontScaling={false}
               style={
-                styles.detailValueText
+                styles.tourValueText
               }
             >
               {employeeDesignation || 'N/A'}
@@ -5020,19 +4998,19 @@ const TravelDetailsScreen = ({ route }) => {
           </View>
 
           <View
-            style={styles.detailRow}
+            style={[styles.tourRow, styles.tourRowLast]}
           >
             <Text
               allowFontScaling={false}
-              style={styles.boldText}
+              style={styles.tourLabelText}
             >
-              Employee Grade:
+              Employee Grade
             </Text>
 
             <Text
               allowFontScaling={false}
               style={
-                styles.detailValueText
+                styles.tourValueText
               }
             >
               {employeeGrade || 'N/A'}
@@ -5045,7 +5023,7 @@ const TravelDetailsScreen = ({ route }) => {
          * ================================================================ */}
 
         <View
-          style={styles.detailRow}
+          style={styles.headingRow}
         >
           <Text
             allowFontScaling={false}
@@ -5125,18 +5103,30 @@ const TravelDetailsScreen = ({ route }) => {
                       )
                     }
                     style={{ flex: 1 }}
+                    activeOpacity={0.7}
                   >
-                    <Text
-                      allowFontScaling={
-                        false
-                      }
-                      style={
-                        styles.cardTitle
-                      }
-                    >
-                      Expense Item{' '}
-                      {index + 1}
-                    </Text>
+                    <View style={styles.cardTitleRow}>
+                      <View style={styles.indexBadge}>
+                        <Text
+                          allowFontScaling={false}
+                          style={styles.indexBadgeText}
+                        >
+                          {index + 1}
+                        </Text>
+                      </View>
+
+                      <Text
+                        allowFontScaling={
+                          false
+                        }
+                        style={
+                          styles.cardTitle
+                        }
+                      >
+                        Expense Item{' '}
+                        {index + 1}
+                      </Text>
+                    </View>
                   </TouchableOpacity>
 
                   <View
@@ -5152,10 +5142,11 @@ const TravelDetailsScreen = ({ route }) => {
                               item.tempId
                             )
                           }
+                          style={styles.headerIconBtn}
                         >
                           <Ionicons
                             name="trash-outline"
-                            size={22}
+                            size={20}
                             color={
                               CustomColors.dangerRed ||
                               '#D93025'
@@ -5170,6 +5161,7 @@ const TravelDetailsScreen = ({ route }) => {
                           item.tempId
                         )
                       }
+                      style={styles.headerIconBtn}
                     >
                       <Text
                         allowFontScaling={
@@ -5204,6 +5196,13 @@ const TravelDetailsScreen = ({ route }) => {
                       CustomColors={
                         CustomColors
                       }
+                    />
+
+                    <SectionLabel
+                      icon="alt-route"
+                      title="Journey Details"
+                      styles={styles}
+                      CustomColors={CustomColors}
                     />
 
                     {/* DEPARTURE DATE */}
@@ -5356,6 +5355,13 @@ const TravelDetailsScreen = ({ route }) => {
                       }
                     />
 
+                    <SectionLabel
+                      icon="confirmation-number"
+                      title="Ticket Details"
+                      styles={styles}
+                      CustomColors={CustomColors}
+                    />
+
                     {/* TOTAL TICKET AMOUNT */}
 
                     <EditableRow
@@ -5450,6 +5456,13 @@ const TravelDetailsScreen = ({ route }) => {
                         }
                       />
                     )}
+
+                    <SectionLabel
+                      icon="directions-transit"
+                      title="Travel Mode"
+                      styles={styles}
+                      CustomColors={CustomColors}
+                    />
 
                     {/* ACTUAL MODE */}
 
@@ -5836,6 +5849,13 @@ const TravelDetailsScreen = ({ route }) => {
                         </View>
                       )}
 
+                    <SectionLabel
+                      icon="receipt-long"
+                      title="Claim & Invoice"
+                      styles={styles}
+                      CustomColors={CustomColors}
+                    />
+
                     {/* CLAIM AMOUNT */}
 
                     <EditableRow
@@ -5918,6 +5938,13 @@ const TravelDetailsScreen = ({ route }) => {
                       CustomColors={
                         CustomColors
                       }
+                    />
+
+                    <SectionLabel
+                      icon="storefront"
+                      title="Vendor Details"
+                      styles={styles}
+                      CustomColors={CustomColors}
                     />
 
                     {/* BANK GST NO (read‑only) */}
@@ -6082,6 +6109,13 @@ const TravelDetailsScreen = ({ route }) => {
                       }
                     />
 
+                    <SectionLabel
+                      icon="account-balance"
+                      title="Tax Details"
+                      styles={styles}
+                      CustomColors={CustomColors}
+                    />
+
                     {/* ======================================================
                      * HSN CODE (Dropdown Picker with Pagination)
                      * ==================================================== */}
@@ -6230,26 +6264,6 @@ const TravelDetailsScreen = ({ route }) => {
                         />
                       </View>
 
-                      {isItemEditableGlobally && (
-                        <TouchableOpacity
-                          onPress={handleAddItem}
-                          style={{
-                            marginLeft: horizontalScale(10),
-                            justifyContent: 'center',
-                            alignItems: 'center',
-                          }}
-                          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                          activeOpacity={0.7}
-                        >
-                          <MaterialIcons
-                            name="add-circle"
-                            size={moderateScale(32)}
-                            color={
-                              CustomColors.appThemeColor
-                            }
-                          />
-                        </TouchableOpacity>
-                      )}
                     </View>
 
                     {/* APPROVED AMOUNT */}
@@ -6401,16 +6415,8 @@ const TravelDetailsScreen = ({ route }) => {
             mode="date"
             is24Hour={true}
             display="default"
-            minimumDate={
-              currentDateField === 'invoicedate'
-                ? undefined
-                : minDate
-            }
-            maximumDate={
-              currentDateField === 'invoicedate'
-                ? undefined
-                : maxDate
-            }
+            minimumDate={getTodayDateBounds().minimumDate}
+            maximumDate={getTodayDateBounds().maximumDate}
             onChange={
               handleDateChange
             }
@@ -6428,6 +6434,8 @@ const TravelDetailsScreen = ({ route }) => {
       >
         <View style={styles.timeModalOverlay}>
           <View style={styles.timeModalContent}>
+            <View style={styles.sheetHandle} />
+
             <View style={styles.timeModalHeader}>
               <Text style={styles.timeModalTitle}>
                 {timePickerField === 'arrivaltime' ? 'Select Arrival Time' : 'Select Departure Time'}
@@ -6523,6 +6531,8 @@ const TravelDetailsScreen = ({ route }) => {
             onPress={closeHsnModal}
           />
           <View style={styles.modalContent}>
+            <View style={styles.sheetHandle} />
+
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Select HSN Code</Text>
               <TouchableOpacity onPress={closeHsnModal} style={styles.closeModalButton}>
@@ -6620,13 +6630,11 @@ const TravelDetailsScreen = ({ route }) => {
        * ================================================================ */}
       <CustomDatePickerModal
         visible={customDatePickerConfig.visible}
-        initialDate={customDatePickerConfig.initialDate}
         onClose={() =>
           setCustomDatePickerConfig({
             visible: false,
             tempId: null,
             field: null,
-            initialDate: '',
           })
         }
         onConfirm={handleCustomDateConfirm}

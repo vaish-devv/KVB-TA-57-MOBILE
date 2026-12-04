@@ -7,6 +7,7 @@ import { getColors } from "../../globalstyles/Colors";
 
 const { width } = Dimensions.get("window");
 
+
 const AnimatedText = () => {
   const translateX = useRef(new Animated.Value(-width)).current; // Start outside left
   const isDark = useSelector(state => state.theme.isDark);

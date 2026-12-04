@@ -280,20 +280,60 @@ const FilterModal = ({
           setPickerStatus={(val) => setPickerStates((prev) => ({ ...prev, [key]: val }))}
           title={label}
           optionsData={options}
-          RenderItem={({ options: opt }) => (
-            <TouchableOpacity
-              onPress={() => handlePickerSelect(key, key === "employeeBranch" || key === "employeeName" ? opt : opt.value)}
-              style={[
-                globalStyles.actionSheetOption,
-                (value?.value === opt.value || value === opt.value) && globalStyles.actionSheetOptionSelected,
-              ]}
-            >
-              <Text allowFontScaling={false} style={globalStyles.actionSheetOptionText}>
-                {opt.label}
-              </Text>
-            </TouchableOpacity>
-          )}
-          selected={value?.value || value}
+          RenderItem={({ options: opt, selected }) => {
+            const optionValue = opt?.value ?? opt?.id ?? opt?.code;
+            const selectedValue =
+              selected && typeof selected === "object"
+                ? selected.value ?? selected.id ?? selected.code
+                : selected;
+            const isSelected =
+              optionValue != null &&
+              selectedValue != null &&
+              String(optionValue) === String(selectedValue);
+
+            return (
+              <TouchableOpacity
+                onPress={() => handlePickerSelect(key, key === "employeeBranch" || key === "employeeName" ? opt : opt.value)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: isSelected }}
+                style={[
+                  globalStyles.actionSheetOption,
+                  isChecker
+                    ? isSelected && {
+                        backgroundColor: isDark ? "#26372f" : "#edf3ee",
+                        borderLeftWidth: 3,
+                        borderLeftColor: CustomColors.appThemeColor,
+                      }
+                    : isSelected && globalStyles.actionSheetOptionSelected,
+                ]}
+              >
+                <View style={{ flexDirection: "row", alignItems: "center" }}>
+                  <Text
+                    allowFontScaling={false}
+                    style={[
+                      globalStyles.actionSheetOptionText,
+                      isChecker &&
+                        isSelected && {
+                          color: isDark ? "#b7d2bf" : "#42634d",
+                          fontWeight: "600",
+                        },
+                      { flex: 1 },
+                    ]}
+                  >
+                    {opt.label}
+                  </Text>
+                  {isChecker && isSelected && (
+                    <Icon
+                      name="check-circle"
+                      size={18}
+                      color={CustomColors.appThemeColor}
+                    />
+                  )}
+                </View>
+              </TouchableOpacity>
+            );
+          }}
+          selected={value?.value ?? value}
           onSearch={
             searchable
               ? (text) => {

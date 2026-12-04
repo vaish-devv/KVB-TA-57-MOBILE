@@ -3,13 +3,14 @@ import {
   Text,
   View,
   TouchableOpacity,
+  ActivityIndicator,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useDispatch, useSelector } from "react-redux";
 import { MaterialIcons as Icon } from "@expo/vector-icons";
 import { useFocusEffect } from "@react-navigation/native";
 
-import * as apiSliceHooks from "../../redux/rtk_query/apiSlice";
+import { useLazyGetAdvancemakerSummaryQuery } from "../../redux/rtk_query/apiSlice";
 import { setFilters, clearFilters } from "../../redux/slices/FilterSlice";
 import ToastMessage from "../../TaComponents/toast/ToastMessage";
 import TravelMakerSummaryCard from "../../TaComponents/cards/TravelMakerSummaryCard";
@@ -31,18 +32,13 @@ const AdvanceRequestCreateScreen = ({ navigation }) => {
     filtersRef.current = filters;
   }, [filters]);
 
-  const useAdvancemakerQuery = apiSliceHooks.useLazyGetAdvancemakerSummaryQuery;
-  if (!useAdvancemakerQuery) {
-    console.error("RTK Query Hook 'getAdvancemakerSummary' is missing in apiSlice.js");
-  }
-  const [triggerAdvancemakerSummary, { isFetching }] = useAdvancemakerQuery
-    ? useAdvancemakerQuery()
-    : [() => ({ unwrap: async () => ({ data: [] }) }), { isFetching: false }];
+  const [triggerAdvancemakerSummary, { isFetching }] = useLazyGetAdvancemakerSummaryQuery();
 
   // LOCAL list state – isolated from other screens
   const [advanceRequestList, setAdvanceRequestList] = useState([]);
   const [page, setPage] = useState(1);
   const [isInitialLoading, setIsInitialLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [hasMoreData, setHasMoreData] = useState(true);
   const [filterModalVisible, setFilterModalVisible] = useState(false);
@@ -93,8 +89,12 @@ const AdvanceRequestCreateScreen = ({ navigation }) => {
     async (pageNum, isInitial, activeFilters) => {
       if (loadingRef.current) return;
       loadingRef.current = true;
-      if (isInitial) setIsInitialLoading(true);
-      else setIsLoadingMore(true);
+      if (isInitial) {
+        setIsInitialLoading(true);
+        setLoadError(false);
+      } else {
+        setIsLoadingMore(true);
+      }
 
       const currentReqId = ++requestIdRef.current;
 
@@ -128,6 +128,8 @@ const AdvanceRequestCreateScreen = ({ navigation }) => {
         hasMoreRef.current = hasNext;
       } catch (err) {
         if (currentReqId === requestIdRef.current) {
+          console.error("Error loading advance request summary:", err);
+          if (isInitial) setLoadError(true);
           ToastMessage("Failed to load tour summary list.");
         }
       } finally {
@@ -234,11 +236,25 @@ const AdvanceRequestCreateScreen = ({ navigation }) => {
           refreshing={isInitialLoading}
           onPress={handleCardPress}
         />
+      ) : isInitialLoading ? (
+        <View style={globalStyles.noDataContainer}>
+          <ActivityIndicator size="large" color={CustomColors.appThemeColor} />
+        </View>
       ) : (
         <View style={globalStyles.noDataContainer}>
           <Text allowFontScaling={false} style={globalStyles.noDataText}>
-            No Data Found...
+            {loadError ? "Unable to load advance requests." : "No Data Found..."}
           </Text>
+          {loadError && (
+            <TouchableOpacity onPress={() => handleRefresh()} style={{ marginTop: 12 }}>
+              <Text
+                allowFontScaling={false}
+                style={[globalStyles.noDataText, { color: CustomColors.appThemeColor }]}
+              >
+                Tap to retry
+              </Text>
+            </TouchableOpacity>
+          )}
         </View>
       )}
     </SafeAreaView>

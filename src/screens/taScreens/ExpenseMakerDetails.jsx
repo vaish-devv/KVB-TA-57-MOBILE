@@ -266,6 +266,9 @@ const [filesByExpense, setFilesByExpense] = useState({});
       backgroundColor: CustomColors.appScreenColor,
       padding: moderateScale(10), // Consistent padding
     },
+    expenseDetailsContent: {
+      paddingBottom: verticalScale(104),
+    },
     centered: {
       flex: 1,
       justifyContent: 'center',
@@ -290,7 +293,7 @@ const [filesByExpense, setFilesByExpense] = useState({});
     fullWidthButton: {
       width: '100%',
       paddingVertical: verticalScale(15),
-      borderRadius: moderateScale(10),
+      borderRadius: moderateScale(12),
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -350,30 +353,83 @@ const [filesByExpense, setFilesByExpense] = useState({});
     tourNoContainer: {
       flexDirection: 'row',
       alignItems: 'center',
-      justifyContent: 'center', // Center the tour number
-      marginBottom: verticalScale(20),
-      paddingVertical: verticalScale(10),
-      backgroundColor: CustomColors.backgroundGray,
-      borderRadius: moderateScale(8),
+      marginBottom: verticalScale(16),
+      paddingVertical: verticalScale(12),
+      paddingHorizontal: horizontalScale(14),
+      backgroundColor: CustomColors.cardBackground,
+      borderRadius: moderateScale(12),
       shadowColor: CustomColors.textBlack,
-      shadowOffset: { width: 0, height: verticalScale(2) },
-      shadowOpacity: 0.1,
-      shadowRadius: moderateScale(4),
-      elevation: 3,
-      // borderColor: CustomColors.borderLight,
-      borderWidth: 2,
-      borderColor: CustomColors.appThemeColor,
+      shadowOffset: { width: 0, height: 1 },
+      shadowOpacity: 0.05,
+      shadowRadius: moderateScale(3),
+      elevation: 1,
+      borderWidth: 1,
+      borderColor: CustomColors.borderLight,
+    },
+    tourNoIconWrap: {
+      width: moderateScale(38),
+      height: moderateScale(38),
+      borderRadius: moderateScale(11),
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: CustomColors.primaryLight,
+      marginRight: horizontalScale(11),
+    },
+    tourNoTextWrap: {
+      flex: 1,
     },
     tourNoLabel: {
-      fontSize: moderateScale(20),
-      fontFamily: Fonts.bold,
-      color: CustomColors.textDark,
-      marginRight: horizontalScale(8),
+      fontSize: moderateScale(11),
+      fontFamily: Fonts.medium,
+      color: CustomColors.textGray,
+      textTransform: 'uppercase',
+      letterSpacing: 0.5,
     },
     tourNoValue: {
-      fontSize: moderateScale(22),
+      fontSize: moderateScale(18),
       fontFamily: Fonts.bold,
-      color: CustomColors.appThemeColor, // Highlight color
+      color: CustomColors.appThemeColor,
+      marginTop: verticalScale(2),
+    },
+    expenseItemsSectionHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginBottom: verticalScale(12),
+    },
+    expenseItemsTitleWrap: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      flex: 1,
+      minWidth: 0,
+    },
+    expenseItemsIconWrap: {
+      width: moderateScale(32),
+      height: moderateScale(32),
+      borderRadius: moderateScale(9),
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: CustomColors.primaryLight,
+      marginRight: horizontalScale(8),
+    },
+    expenseItemsTitle: {
+      fontSize: moderateScale(16),
+      fontFamily: Fonts.bold,
+      color: CustomColors.textDark,
+    },
+    expenseItemsCountBadge: {
+      backgroundColor: CustomColors.primaryLight,
+      borderRadius: moderateScale(12),
+      paddingHorizontal: horizontalScale(10),
+      paddingVertical: verticalScale(5),
+      borderWidth: 1,
+      borderColor: CustomColors.borderLight,
+      marginLeft: horizontalScale(8),
+    },
+    expenseItemsCountText: {
+      fontSize: moderateScale(11),
+      fontFamily: Fonts.semiBold,
+      color: CustomColors.appThemeColor,
     },
     required: {
       color: CustomColors.dangerRed,
@@ -389,7 +445,7 @@ const [filesByExpense, setFilesByExpense] = useState({});
       shadowRadius: moderateScale(6),
       elevation: 3,
       overflow: 'hidden',
-      borderColor: CustomColors.appThemeColor,
+      borderColor: CustomColors.borderLight,
       borderWidth: 1,
     },
     disabledItemCard: {
@@ -399,18 +455,44 @@ const [filesByExpense, setFilesByExpense] = useState({});
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
-      paddingVertical: verticalScale(15),
-      paddingHorizontal: horizontalScale(20),
-      backgroundColor: CustomColors.backgroundGray2,
+      paddingVertical: verticalScale(12),
+      paddingHorizontal: horizontalScale(14),
+      backgroundColor: CustomColors.primaryLight,
       borderBottomWidth: 1,
       borderBottomColor: CustomColors.borderLight,
     },
-    cardItemTitle: {
-      fontSize: moderateScale(17),
-      fontFamily: Fonts.bold,
-      color: CustomColors.appThemeColor,
+    expenseCardTitleWrap: {
+      flexDirection: 'row',
+      alignItems: 'center',
       flex: 1,
-      paddingRight: horizontalScale(10),
+      minWidth: 0,
+      paddingRight: horizontalScale(8),
+    },
+    expenseCardIconWrap: {
+      width: moderateScale(32),
+      height: moderateScale(32),
+      borderRadius: moderateScale(9),
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: CustomColors.cardBackground,
+      marginRight: horizontalScale(9),
+    },
+    cardItemTitle: {
+      fontSize: moderateScale(15),
+      fontFamily: Fonts.semiBold,
+      color: CustomColors.textDark,
+      flex: 1,
+      minWidth: 0,
+    },
+    editIconWrap: {
+      width: moderateScale(32),
+      height: moderateScale(32),
+      borderRadius: moderateScale(9),
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: CustomColors.cardBackground,
+      borderWidth: 1,
+      borderColor: CustomColors.borderLight,
     },
     cardContent: {
       padding: moderateScale(15),
@@ -437,19 +519,71 @@ const [filesByExpense, setFilesByExpense] = useState({});
       color: CustomColors.textDarkGray,
       flexShrink: 1,
     },
-    totalAmountCard: {
-      backgroundColor: CustomColors.statusGreen,
+    commentDetailBlock: {
+      padding: moderateScale(11),
+      marginBottom: verticalScale(10),
       borderRadius: moderateScale(10),
-      padding: moderateScale(15),
-      marginTop: verticalScale(20),
+      backgroundColor: CustomColors.appScreenColor,
+      borderWidth: 1,
+      borderColor: CustomColors.borderLight,
+    },
+    detailLabelWithIcon: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: horizontalScale(6),
+    },
+    claimedAmountRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: horizontalScale(8),
+      paddingVertical: verticalScale(11),
+      paddingHorizontal: horizontalScale(12),
+      borderRadius: moderateScale(10),
+      backgroundColor: CustomColors.primaryLight,
+      borderWidth: 1,
+      borderColor: CustomColors.borderLight,
+    },
+    claimedAmountLabel: {
+      fontSize: moderateScale(13),
+      fontFamily: Fonts.semiBold,
+      color: CustomColors.textGray,
+    },
+    claimedAmountValue: {
+      fontSize: moderateScale(16),
+      fontFamily: Fonts.bold,
+      color: CustomColors.appThemeColor,
+      flexShrink: 0,
+    },
+    totalAmountCard: {
+      backgroundColor: CustomColors.primaryLight,
+      borderColor: CustomColors.borderLight,
+      borderWidth: 1,
+      borderRadius: moderateScale(12),
+      padding: moderateScale(14),
+      marginTop: verticalScale(16),
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
       shadowColor: CustomColors.textBlack,
-      shadowOffset: { width: 0, height: verticalScale(2) },
-      shadowOpacity: 0.1,
-      shadowRadius: moderateScale(4),
-      elevation: 3,
+      shadowOffset: { width: 0, height: 1 },
+      shadowOpacity: 0.05,
+      shadowRadius: moderateScale(3),
+      elevation: 1,
+    },
+    totalAmountLabelWrap: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      flex: 1,
+    },
+    totalAmountIconWrap: {
+      width: moderateScale(32),
+      height: moderateScale(32),
+      borderRadius: moderateScale(9),
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: CustomColors.cardBackground,
+      marginRight: horizontalScale(8),
     },
     ccbsCard: {
       backgroundColor: CustomColors.primaryBlue,
@@ -466,14 +600,14 @@ const [filesByExpense, setFilesByExpense] = useState({});
       elevation: 3,
     },
     totalAmountLabel: {
-      fontSize: moderateScale(18),
-      fontFamily: Fonts.bold,
-      color: CustomColors.white,
+      fontSize: moderateScale(14),
+      fontFamily: Fonts.semiBold,
+      color: CustomColors.textDark,
     },
     totalAmountValue: {
-      fontSize: moderateScale(18),
+      fontSize: moderateScale(16),
       fontFamily: Fonts.bold,
-      color: CustomColors.white,
+      color: CustomColors.appThemeColor,
     },
     // Attachment Section (used within modal and inside item cards)
     attachmentSectionWrapper: {
@@ -567,11 +701,21 @@ const [filesByExpense, setFilesByExpense] = useState({});
     },
     fixedButtonContainer: {
       position: 'absolute',
-      bottom: 20,
+      bottom: 0,
       left: 0,
       right: 0,
       alignItems: 'center',
       justifyContent: 'center',
+      paddingVertical: verticalScale(12),
+      paddingHorizontal: horizontalScale(16),
+      backgroundColor: CustomColors.cardBackground,
+      borderTopWidth: 1,
+      borderTopColor: CustomColors.borderLight,
+      shadowColor: CustomColors.textBlack,
+      shadowOffset: { width: 0, height: -2 },
+      shadowOpacity: 0.08,
+      shadowRadius: moderateScale(4),
+      elevation: 8,
       zIndex: 10,
     },
     pickerItem: {
@@ -620,6 +764,78 @@ const [filesByExpense, setFilesByExpense] = useState({});
       color: CustomColors.textWhite,
       fontSize: moderateScale(16),
       fontFamily: Fonts.bold,
+    },
+    addExpenseModalOverlay: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      paddingHorizontal: horizontalScale(18),
+      backgroundColor: 'transparent',
+    },
+    addExpenseModalContent: {
+      width: '100%',
+      maxWidth: 440,
+      maxHeight: '88%',
+      padding: moderateScale(22),
+      borderRadius: moderateScale(22),
+      backgroundColor: CustomColors.modal_background,
+      borderWidth: 1,
+      borderColor: CustomColors.borderLight,
+      shadowColor: CustomColors.textBlack,
+      shadowOffset: { width: 0, height: verticalScale(6) },
+      shadowOpacity: 0.2,
+      shadowRadius: moderateScale(12),
+      elevation: 12,
+    },
+    addExpenseModalHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginBottom: verticalScale(20),
+    },
+    addExpenseModalIcon: {
+      width: moderateScale(46),
+      height: moderateScale(46),
+      borderRadius: moderateScale(14),
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginRight: horizontalScale(12),
+      backgroundColor: CustomColors.primaryLight,
+    },
+    addExpenseModalHeading: {
+      flex: 1,
+      fontSize: moderateScale(19),
+      fontFamily: Fonts.bold,
+      color: CustomColors.textDarkGray,
+    },
+    addExpenseModalHint: {
+      marginTop: verticalScale(3),
+      fontSize: moderateScale(12),
+      fontFamily: Fonts.regular,
+      color: CustomColors.textGray,
+    },
+    addExpenseFieldLabel: {
+      fontSize: moderateScale(14),
+      fontFamily: Fonts.semiBold,
+      color: CustomColors.textDarkGray,
+    },
+    addExpenseCommentsInput: {
+      minHeight: verticalScale(110),
+      borderRadius: moderateScale(14),
+      borderColor: CustomColors.borderLight,
+      paddingHorizontal: horizontalScale(14),
+      backgroundColor: CustomColors.inputBackground,
+    },
+    addExpenseModalActions: {
+      flexDirection: 'row',
+      marginTop: verticalScale(6),
+    },
+    addExpenseCancelButton: {
+      backgroundColor: CustomColors.backgroundGray2,
+      borderWidth: 1,
+      borderColor: CustomColors.borderLight,
+    },
+    addExpenseCancelText: {
+      color: CustomColors.textDarkGray,
     },
     overlay: {
       position: 'absolute',
@@ -720,16 +936,74 @@ const [filesByExpense, setFilesByExpense] = useState({});
     },
     actionSheetTriggerButton: {
       borderWidth: 1,
-      borderColor: CustomColors.appThemeColor,
-      backgroundColor: CustomColors.appliteThemecolor,
-      borderRadius: moderateScale(8),
-      paddingVertical: verticalScale(12),
+      borderColor: CustomColors.borderLight,
+      backgroundColor: CustomColors.cardBackground,
+      borderRadius: moderateScale(12),
+      paddingVertical: verticalScale(9),
       paddingHorizontal: horizontalScale(12),
-      minHeight: verticalScale(45),
+      minHeight: verticalScale(54),
       flexDirection: 'row',
-      justifyContent: 'space-between',
       alignItems: 'center',
-      marginBottom: verticalScale(12),
+      marginBottom: verticalScale(8),
+    },
+    expenseTypeLabelRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: horizontalScale(6),
+      marginBottom: verticalScale(8),
+    },
+    expenseTypePickerIconWrap: {
+      width: moderateScale(34),
+      height: moderateScale(34),
+      borderRadius: moderateScale(10),
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: CustomColors.primaryLight,
+      marginRight: horizontalScale(10),
+    },
+    expenseTypePickerText: {
+      flex: 1,
+      minWidth: 0,
+      fontSize: moderateScale(15),
+      fontFamily: Fonts.medium,
+    },
+    expenseTypeOption: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingVertical: verticalScale(13),
+      paddingHorizontal: horizontalScale(14),
+      marginHorizontal: horizontalScale(14),
+      marginVertical: verticalScale(4),
+      borderRadius: moderateScale(12),
+      borderWidth: 1,
+      borderColor: CustomColors.borderLight,
+      backgroundColor: CustomColors.cardBackground,
+    },
+    expenseTypeOptionSelected: {
+      backgroundColor: CustomColors.primaryLight || CustomColors.backgroundGray2,
+      borderColor: CustomColors.appThemeColor,
+    },
+    expenseTypeOptionIcon: {
+      width: moderateScale(34),
+      height: moderateScale(34),
+      borderRadius: moderateScale(10),
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginRight: horizontalScale(12),
+      backgroundColor: CustomColors.backgroundGray2,
+    },
+    expenseTypeOptionIconSelected: {
+      backgroundColor: CustomColors.appThemeColor + '18',
+    },
+    expenseTypeOptionLabel: {
+      flex: 1,
+      fontSize: moderateScale(14),
+      fontFamily: Fonts.medium,
+      color: CustomColors.textDark,
+    },
+    expenseTypeOptionLabelSelected: {
+      color: CustomColors.appThemeColor,
+      fontFamily: Fonts.semiBold,
     },
     actionSheetTriggerButtonText: {
       fontSize: moderateScale(15),
@@ -2595,20 +2869,46 @@ const handleUpload = async (typeId) => {
     <>
       <ScrollView
         style={styles.container}
+        contentContainerStyle={styles.expenseDetailsContent}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[CustomColors.appThemeColor]} />
         }
       >
         {/* Tour Number Highlighted at Top */}
         <View style={styles.tourNoContainer}>
-          <Text allowFontScaling={false} style={styles.tourNoLabel}>Tour No:</Text>
-          <Text allowFontScaling={false} style={styles.tourNoValue}>{tourNo || 'N/A'}</Text>
+          <View style={styles.tourNoIconWrap}>
+            <MaterialIcons
+              name="confirmation-number"
+              size={moderateScale(20)}
+              color={CustomColors.appThemeColor}
+            />
+          </View>
+          <View style={styles.tourNoTextWrap}>
+            <Text allowFontScaling={false} style={styles.tourNoLabel}>Tour Number</Text>
+            <Text allowFontScaling={false} style={styles.tourNoValue}>{tourNo || 'N/A'}</Text>
+          </View>
         </View>
 
         {/* Expense Items Section - Each item is a card */}
         {expenseItems.length > 0 && expenseItems[0].expenseid ? (
           <View style={globalStyle.sectionCard}>
-            <Text allowFontScaling={false} style={globalStyle.sectionHeader}>Expense Items</Text>
+            <View style={styles.expenseItemsSectionHeader}>
+              <View style={styles.expenseItemsTitleWrap}>
+                <View style={styles.expenseItemsIconWrap}>
+                  <MaterialIcons
+                    name="receipt-long"
+                    size={moderateScale(18)}
+                    color={CustomColors.appThemeColor}
+                  />
+                </View>
+                <Text allowFontScaling={false} style={styles.expenseItemsTitle}>Expense Items</Text>
+              </View>
+              <View style={styles.expenseItemsCountBadge}>
+                <Text allowFontScaling={false} style={styles.expenseItemsCountText}>
+                  {expenseItems.length} {expenseItems.length === 1 ? 'Item' : 'Items'}
+                </Text>
+              </View>
+            </View>
             {expenseItems.map((item) => (
               <TouchableOpacity
                 key={item.id?.toString() || `temp-${Math.random()}`}
@@ -2620,19 +2920,48 @@ const handleUpload = async (typeId) => {
                 style={styles.expenseItemCard}
               >
                 <View style={styles.cardHeader}>
-                  <Text allowFontScaling={false} style={styles.cardItemTitle}>{item.expensename || item.expenseTypeName}</Text>
+                  <View style={styles.expenseCardTitleWrap}>
+                    <View style={styles.expenseCardIconWrap}>
+                      <MaterialIcons
+                        name="receipt"
+                        size={moderateScale(17)}
+                        color={CustomColors.appThemeColor}
+                      />
+                    </View>
+                    <Text allowFontScaling={false} style={styles.cardItemTitle} numberOfLines={2}>
+                      {item.expensename || item.expenseTypeName}
+                    </Text>
+                  </View>
                   {canEditDeleteItems && (
-                    <MaterialIcons name="edit" size={moderateScale(20)} color={CustomColors.primaryBlue} />
+                    <View style={styles.editIconWrap}>
+                      <MaterialIcons name="edit" size={moderateScale(17)} color={CustomColors.appThemeColor} />
+                    </View>
                   )}
                 </View>
                 <View style={styles.cardContent}>
-                  <View style={styles.cardDetailRow}>
-                    <Text allowFontScaling={false} style={styles.cardLabel}>Comments:</Text>
-                    <Text allowFontScaling={false} style={styles.cardValue}>{item.requestercomment || ''}</Text>
-                  </View>
-                  <View style={styles.cardDetailRow}>
-                    <Text allowFontScaling={false} style={styles.cardLabel}>Claimed Amount:</Text>
+                  <View style={styles.commentDetailBlock}>
+                    <View style={styles.detailLabelWithIcon}>
+                      <MaterialIcons
+                        name="chat-bubble-outline"
+                        size={moderateScale(15)}
+                        color={CustomColors.textGray}
+                      />
+                      <Text allowFontScaling={false} style={styles.cardLabel}>Comments</Text>
+                    </View>
                     <Text allowFontScaling={false} style={styles.cardValue}>
+                      {item.requestercomment || 'No comments added'}
+                    </Text>
+                  </View>
+                  <View style={styles.claimedAmountRow}>
+                    <View style={styles.detailLabelWithIcon}>
+                      <MaterialIcons
+                        name="account-balance-wallet"
+                        size={moderateScale(16)}
+                        color={CustomColors.appThemeColor}
+                      />
+                      <Text allowFontScaling={false} style={styles.claimedAmountLabel}>Claimed Amount</Text>
+                    </View>
+                    <Text allowFontScaling={false} style={styles.claimedAmountValue}>
                       ₹{(parseFloat(item.claimedamount) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                     </Text>
                   </View>
@@ -2700,7 +3029,16 @@ const handleUpload = async (typeId) => {
 
             {/* Total Claimed Amount */}
             <View style={styles.totalAmountCard}>
-              <Text allowFontScaling={false} style={styles.totalAmountLabel}>Total Claimed:</Text>
+              <View style={styles.totalAmountLabelWrap}>
+                <View style={styles.totalAmountIconWrap}>
+                  <MaterialIcons
+                    name="account-balance-wallet"
+                    size={moderateScale(18)}
+                    color={CustomColors.appThemeColor}
+                  />
+                </View>
+                <Text allowFontScaling={false} style={styles.totalAmountLabel}>Total Claimed</Text>
+              </View>
               <Text allowFontScaling={false} style={styles.totalAmountValue}>
                 ₹{calculateTotalClaimedAmount().toLocaleString('en-IN', { minimumFractionDigits: 2 })}
               </Text>
@@ -2776,19 +3114,64 @@ const handleUpload = async (typeId) => {
           visible={isAddExpenseModalVisible}
           onRequestClose={() => setIsAddExpenseModalVisible(false)}
         >
-          <View style={styles.modalOverlay}>
-            <View style={styles.modalContent}>
-              <Text allowFontScaling={false} style={styles.modalTitle}>Add New Expense Item</Text>
+          <View style={styles.addExpenseModalOverlay}>
+            <View style={styles.addExpenseModalContent}>
+              <View style={styles.addExpenseModalHeader}>
+                <View style={styles.addExpenseModalIcon}>
+                  <MaterialIcons
+                    name="add-circle-outline"
+                    size={moderateScale(26)}
+                    color={CustomColors.appThemeColor}
+                  />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text allowFontScaling={false} style={styles.addExpenseModalHeading}>
+                    Add New Expense Item
+                  </Text>
+                  <Text allowFontScaling={false} style={styles.addExpenseModalHint}>
+                    Choose a type and add a comment
+                  </Text>
+                </View>
+              </View>
 
               <View style={styles.formField}>
-                <Text allowFontScaling={false} style={styles.label}>Expense Type<Text style={styles.required}>*</Text></Text>
+                <View style={styles.expenseTypeLabelRow}>
+                  <MaterialIcons
+                    name="category"
+                    size={moderateScale(16)}
+                    color={CustomColors.appThemeColor}
+                  />
+                  <Text allowFontScaling={false} style={styles.addExpenseFieldLabel}>
+                    Expense Type<Text style={styles.required}>*</Text>
+                  </Text>
+                </View>
                 <TouchableOpacity
                   style={styles.actionSheetTriggerButton}
                   onPress={() => setExpenseTypePickerVisible(true)}
+                  activeOpacity={0.75}
                 >
-                  <Text allowFontScaling={false} style={selectedExpenseType ? styles.selectedText : styles.placeholderText}>
+                  <View style={styles.expenseTypePickerIconWrap}>
+                    <MaterialIcons
+                      name="receipt-long"
+                      size={moderateScale(18)}
+                      color={CustomColors.appThemeColor}
+                    />
+                  </View>
+                  <Text
+                    allowFontScaling={false}
+                    style={[
+                      styles.expenseTypePickerText,
+                      selectedExpenseType ? styles.selectedText : styles.placeholderText,
+                    ]}
+                    numberOfLines={1}
+                  >
                     {selectedExpenseTypeName || 'Select Expense Type'}
                   </Text>
+                  <MaterialIcons
+                    name="keyboard-arrow-down"
+                    size={moderateScale(24)}
+                    color={CustomColors.textGray}
+                  />
                 </TouchableOpacity>
 
                 <CustomActionSheetPicker
@@ -2801,23 +3184,63 @@ const handleUpload = async (typeId) => {
                     expense: item,   // ✅ FULL OBJECT
                   }))}
 
-                  RenderItem={({ options, onPress, selected, setPickerStatus }) => (
-                    <TouchableOpacity
-                      onPress={() => {
-                        setSelectedExpenseType(options.value);
-                        setSelectedExpenseTypeName(options.label);
-                        onPress?.(options.value);
-                        setPickerStatus(false);
-                      }}
-                      style={{
-                        padding: 15,
-                        backgroundColor: selected === options.value ? CustomColors.primaryLight : CustomColors.backgroundWhite,
+                  RenderItem={({ options, onPress, selected, setPickerStatus }) => {
+                    const isSelected =
+                      selected != null && String(selected) === String(options.value);
 
-                      }}
-                    >
-                      <Text allowFontScaling={false} style={{ color: selected === options.value ? CustomColors.primaryBlue : CustomColors.textDark }}>{options.label}</Text>
-                    </TouchableOpacity>
-                  )}
+                    return (
+                      <TouchableOpacity
+                        onPress={() => {
+                          setSelectedExpenseType(options.value);
+                          setSelectedExpenseTypeName(options.label);
+                          onPress?.(options.value);
+                          setPickerStatus(false);
+                        }}
+                        activeOpacity={0.75}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Select ${options.label}`}
+                        accessibilityState={{ selected: isSelected }}
+                        style={[
+                          styles.expenseTypeOption,
+                          isSelected && styles.expenseTypeOptionSelected,
+                        ]}
+                      >
+                        <View
+                          style={[
+                            styles.expenseTypeOptionIcon,
+                            isSelected && styles.expenseTypeOptionIconSelected,
+                          ]}
+                        >
+                          <MaterialIcons
+                            name="receipt-long"
+                            size={moderateScale(18)}
+                            color={
+                              isSelected
+                                ? CustomColors.appThemeColor
+                                : CustomColors.textGray
+                            }
+                          />
+                        </View>
+                        <Text
+                          allowFontScaling={false}
+                          style={[
+                            styles.expenseTypeOptionLabel,
+                            isSelected && styles.expenseTypeOptionLabelSelected,
+                          ]}
+                          numberOfLines={2}
+                        >
+                          {options.label}
+                        </Text>
+                        {isSelected && (
+                          <MaterialIcons
+                            name="check-circle"
+                            size={moderateScale(20)}
+                            color={CustomColors.appThemeColor}
+                          />
+                        )}
+                      </TouchableOpacity>
+                    );
+                  }}
                   onPress={(value) => {
                     setSelectedExpenseType(value);
                     const selectedItem = expenseList?.find(item => item.id === value);
@@ -2838,9 +3261,18 @@ const handleUpload = async (typeId) => {
 
 
               <View style={styles.formField}>
-                <Text allowFontScaling={false} style={styles.label}>Requester Comments<Text allowFontScaling={false} style={styles.required}>*</Text></Text>
+                <View style={styles.expenseTypeLabelRow}>
+                  <MaterialIcons
+                    name="chat-bubble-outline"
+                    size={moderateScale(16)}
+                    color={CustomColors.appThemeColor}
+                  />
+                  <Text allowFontScaling={false} style={styles.addExpenseFieldLabel}>
+                    Requester Comments<Text allowFontScaling={false} style={styles.required}>*</Text>
+                  </Text>
+                </View>
                 <TextInput allowFontScaling={false}
-                  style={[styles.input, styles.multilineInput]}
+                  style={[styles.input, styles.multilineInput, styles.addExpenseCommentsInput]}
                   placeholder="Comments"
                   value={newComments}
                   onChangeText={setNewComments}
@@ -2852,21 +3284,28 @@ const handleUpload = async (typeId) => {
 
 
 
-              <View style={styles.modalActions}>
+              <View style={styles.addExpenseModalActions}>
                 <TouchableOpacity
-                  style={[styles.modalButton, styles.cancelButton]}
+                  style={[
+                    styles.modalButton,
+                    styles.addExpenseCancelButton,
+                  ]}
                   onPress={() => {
                     setIsAddExpenseModalVisible(false);
                     setTempLocalFiles([]); // Clear temp files on cancel
                     setSelectedExpenseType(null);
                     setSelectedExpenseTypeName("")
                   }}
+                  activeOpacity={0.8}
                 >
-                  <Text allowFontScaling={false} style={styles.modalButtonText}>Cancel</Text>
+                  <Text allowFontScaling={false} style={[styles.modalButtonText, styles.addExpenseCancelText]}>
+                    Cancel
+                  </Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={[styles.modalButton, styles.submitButton]}
                   onPress={handleAddExpenseItem}
+                  activeOpacity={0.8}
                 >
                   <Text allowFontScaling={false} style={styles.modalButtonText}>Submit</Text>
                 </TouchableOpacity>
@@ -2984,7 +3423,7 @@ const handleUpload = async (typeId) => {
   <Icon name="plus" size={22} color="#fff" />
 </TouchableOpacity>
 </View> */}
-      <View style={styles.fixedButtonContainer}>
+      <View style={from !== 'Checker' ? styles.fixedButtonContainer : undefined}>
         {from !== 'Checker' && (
           <TouchableOpacity
             style={[

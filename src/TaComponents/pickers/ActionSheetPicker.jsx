@@ -171,7 +171,7 @@ const CustomActionSheetPicker = ({
             <FlatList
               style={styles.optionsList}
               data={optionsData || []}
-              keyExtractor={(item, index) => getOptionKey(item) || index.toString()}
+              keyExtractor={(item, index) => `${getOptionKey(item) || 'option'}-${index}`}
               nestedScrollEnabled={true}
               onEndReachedThreshold={0.8}
               onEndReached={() => {

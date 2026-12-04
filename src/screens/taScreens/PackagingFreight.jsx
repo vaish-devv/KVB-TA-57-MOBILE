@@ -162,29 +162,59 @@ const EditableRow = ({
   isRequired = false,
   rightAccessory = null,
   editable = true,
+  containerStyle = null,
   styles,
   CustomColors,
 }) => (
-  <View style={styles.detailItemContainer}>
-    <View style={styles.labelContainer}>
-      <Text allowFontScaling={false} style={styles.detailLabel}>{label}:</Text>
-      {isRequired && <Text allowFontScaling={false} style={{ color: CustomColors.red, marginLeft: 2 }}>*</Text>}
+  <View style={[styles.detailItemContainer, containerStyle]}>
+    <View
+      style={[
+        styles.labelContainer,
+        containerStyle && styles.columnLabelContainer,
+      ]}
+    >
+      <Text
+        allowFontScaling={false}
+        style={styles.detailLabel}
+        numberOfLines={containerStyle ? 2 : undefined}
+      >
+        {label}
+      </Text>
+      {isRequired && (
+        <Text allowFontScaling={false} style={{ color: CustomColors.dangerRed || CustomColors.red, marginLeft: 3 }}>
+          *
+        </Text>
+      )}
     </View>
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       <View style={{ flex: 1 }}>
         {isDatePicker ? (
-          <TouchableOpacity onPress={onPressDatePicker} style={styles.editableTextInput} activeOpacity={0.8}>
+          <TouchableOpacity
+            onPress={onPressDatePicker}
+            style={styles.editableTextInput}
+            activeOpacity={0.8}
+            accessibilityRole="button"
+          >
             <Text allowFontScaling={false} style={[styles.actionSheetTriggerButtonText, !value && styles.placeholderText]}>
               {value && value !== 'N/A' ? value : placeholder || 'Select Date'}
             </Text>
-            <MaterialIcons name="event" size={moderateScale(20)} color={CustomColors.textMuted} />
+            <View style={styles.fieldAccessoryIcon}>
+              <MaterialIcons name="event" size={moderateScale(17)} color={CustomColors.appThemeColor} />
+            </View>
           </TouchableOpacity>
         ) : isPicker ? (
-          <TouchableOpacity onPress={onPressPicker} style={styles.editableTextInput} activeOpacity={0.8}>
+          <TouchableOpacity
+            onPress={onPressPicker}
+            style={styles.editableTextInput}
+            activeOpacity={0.8}
+            accessibilityRole="button"
+          >
             <Text allowFontScaling={false} style={[styles.actionSheetTriggerButtonText, !value && styles.placeholderText]}>
               {value || placeholder || 'Select Option'}
             </Text>
-            <MaterialIcons name="keyboard-arrow-down" size={moderateScale(22)} color={CustomColors.textMuted} />
+            <View style={styles.fieldAccessoryIcon}>
+              <MaterialIcons name="keyboard-arrow-down" size={moderateScale(20)} color={CustomColors.appThemeColor} />
+            </View>
           </TouchableOpacity>
         ) : (
           <TextInput
@@ -199,13 +229,29 @@ const EditableRow = ({
             keyboardType={keyboardType}
             multiline={multiline}
             placeholder={placeholder}
-            placeholderTextColor={CustomColors.textMuted}
+            placeholderTextColor={CustomColors.textGray}
             editable={editable}
           />
         )}
       </View>
       {rightAccessory}
     </View>
+  </View>
+);
+
+const FormSectionHeader = ({ title, icon, styles, CustomColors }) => (
+  <View style={styles.formSectionHeader}>
+    <View style={styles.formSectionIcon}>
+      <MaterialIcons
+        name={icon}
+        size={moderateScale(15)}
+        color={CustomColors.appThemeColor}
+      />
+    </View>
+    <Text allowFontScaling={false} style={styles.formSectionTitle}>
+      {title}
+    </Text>
+    <View style={styles.formSectionDivider} />
   </View>
 );
 
@@ -1383,27 +1429,33 @@ const PackagingFreight = ({ route }) => {
   // ---------------------------------------------------------------------------
   const styles = StyleSheet.create({
     container: { flex: 1, backgroundColor: CustomColors.appScreenColor },
-    flatListContent: { padding: moderateScale(16), paddingBottom: verticalScale(100) },
+    flatListContent: {
+      paddingHorizontal: moderateScale(16),
+      paddingTop: moderateScale(16),
+      paddingBottom: verticalScale(110),
+    },
     /* Non-editable Tour Details Card */
     tourCard: {
       backgroundColor: CustomColors.cardBackground,
-      borderRadius: moderateScale(14),
+      borderRadius: moderateScale(16),
       borderWidth: 1,
       borderColor: CustomColors.borderLight,
-      padding: moderateScale(14),
-      marginBottom: verticalScale(16),
-      elevation: 2,
+      borderTopWidth: moderateScale(4),
+      borderTopColor: CustomColors.appThemeColor,
+      padding: moderateScale(16),
+      marginBottom: verticalScale(18),
+      elevation: 3,
       shadowColor: '#000',
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.05,
-      shadowRadius: 4,
+      shadowOffset: { width: 0, height: 3 },
+      shadowOpacity: 0.07,
+      shadowRadius: 10,
     },
     tourCardHeaderRow: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      marginBottom: verticalScale(12),
-      paddingBottom: verticalScale(10),
+      marginBottom: verticalScale(14),
+      paddingBottom: verticalScale(12),
       borderBottomWidth: 1,
       borderBottomColor: CustomColors.borderLight,
     },
@@ -1412,24 +1464,25 @@ const PackagingFreight = ({ route }) => {
       alignItems: 'center',
     },
     tourIconWrap: {
-      width: moderateScale(32),
-      height: moderateScale(32),
-      borderRadius: moderateScale(8),
+      width: moderateScale(36),
+      height: moderateScale(36),
+      borderRadius: moderateScale(10),
       backgroundColor: CustomColors.primaryLight,
       alignItems: 'center',
       justifyContent: 'center',
-      marginRight: horizontalScale(8),
+      marginRight: horizontalScale(10),
     },
     tourDetailsHeading: {
-      fontSize: moderateScale(16),
+      fontSize: moderateScale(17),
       fontFamily: Fonts.bold,
       color: CustomColors.textDark,
+      letterSpacing: 0.2,
     },
     tourReqBadge: {
       backgroundColor: CustomColors.primaryLight,
-      paddingHorizontal: horizontalScale(10),
-      paddingVertical: verticalScale(4),
-      borderRadius: moderateScale(12),
+      paddingHorizontal: horizontalScale(12),
+      paddingVertical: verticalScale(5),
+      borderRadius: moderateScale(14),
       borderWidth: 1,
       borderColor: CustomColors.borderLight,
     },
@@ -1437,39 +1490,40 @@ const PackagingFreight = ({ route }) => {
       fontSize: moderateScale(12),
       fontFamily: Fonts.semiBold,
       color: CustomColors.appThemeColor,
+      letterSpacing: 0.3,
     },
     tourFieldsGrid: {
       flexDirection: 'row',
       flexWrap: 'wrap',
       justifyContent: 'space-between',
-      rowGap: verticalScale(8),
+      rowGap: verticalScale(10),
     },
     tourFieldBlock: {
       width: '48%',
       backgroundColor: CustomColors.appScreenColor,
-      borderRadius: moderateScale(8),
-      paddingHorizontal: horizontalScale(10),
-      paddingVertical: verticalScale(8),
+      borderRadius: moderateScale(10),
+      paddingHorizontal: horizontalScale(12),
+      paddingVertical: verticalScale(10),
       borderWidth: 1,
       borderColor: CustomColors.borderLight,
     },
     tourFieldBlockFull: {
       width: '100%',
       backgroundColor: CustomColors.appScreenColor,
-      borderRadius: moderateScale(8),
-      paddingHorizontal: horizontalScale(10),
-      paddingVertical: verticalScale(8),
+      borderRadius: moderateScale(10),
+      paddingHorizontal: horizontalScale(12),
+      paddingVertical: verticalScale(10),
       borderWidth: 1,
       borderColor: CustomColors.borderLight,
       marginTop: verticalScale(4),
     },
     tourFieldLabel: {
-      fontSize: moderateScale(11),
+      fontSize: moderateScale(10),
       fontFamily: Fonts.medium,
-      color: CustomColors.textMuted || '#6B7280',
-      marginBottom: verticalScale(2),
+      color: CustomColors.textGray,
+      marginBottom: verticalScale(3),
       textTransform: 'uppercase',
-      letterSpacing: 0.3,
+      letterSpacing: 0.6,
     },
     tourFieldValueText: {
       fontSize: moderateScale(13),
@@ -1480,99 +1534,190 @@ const PackagingFreight = ({ route }) => {
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
-      marginBottom: verticalScale(12),
+      marginBottom: verticalScale(14),
       marginTop: verticalScale(4),
     },
     mainHeading: {
-      fontSize: moderateScale(16),
+      fontSize: moderateScale(17),
       fontFamily: Fonts.bold,
       color: CustomColors.textDark,
       flex: 1,
+      flexShrink: 1,
+      letterSpacing: 0.2,
     },
     addButton: {
       flexDirection: 'row',
       alignItems: 'center',
       backgroundColor: CustomColors.appThemeColor,
-      paddingHorizontal: horizontalScale(14),
+      paddingHorizontal: horizontalScale(16),
       paddingVertical: verticalScale(8),
-      borderRadius: moderateScale(8),
+      borderRadius: moderateScale(20),
+      elevation: 3,
+      shadowColor: CustomColors.appThemeColor,
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.25,
+      shadowRadius: 4,
+      flexShrink: 0,
     },
     addButtonText: {
       color: CustomColors.white,
       fontFamily: Fonts.semiBold,
       fontSize: moderateScale(13),
       marginLeft: horizontalScale(4),
+      letterSpacing: 0.3,
+    },
+    formSectionHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginTop: verticalScale(4),
+      marginBottom: verticalScale(12),
+    },
+    formSectionIcon: {
+      width: moderateScale(28),
+      height: moderateScale(28),
+      borderRadius: moderateScale(9),
+      backgroundColor: CustomColors.primaryLight,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginRight: horizontalScale(8),
+    },
+    formSectionTitle: {
+      color: CustomColors.appThemeColor,
+      fontSize: moderateScale(12),
+      fontFamily: Fonts.bold,
+      letterSpacing: 0.5,
+      textTransform: 'uppercase',
+      marginRight: horizontalScale(10),
+    },
+    formSectionDivider: {
+      flex: 1,
+      height: StyleSheet.hairlineWidth,
+      backgroundColor: CustomColors.borderLight,
+    },
+    fieldRow: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      marginHorizontal: -horizontalScale(4),
+    },
+    fieldColumn: {
+      flex: 1,
+      marginHorizontal: horizontalScale(4),
     },
     itemCard: {
       backgroundColor: CustomColors.cardBackground,
-      borderRadius: moderateScale(12),
-      marginBottom: verticalScale(14),
-      elevation: 2,
+      borderRadius: moderateScale(16),
+      marginBottom: verticalScale(16),
+      elevation: 3,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 3 },
+      shadowOpacity: 0.07,
+      shadowRadius: 8,
       borderWidth: 1,
-      borderColor: '#f0f0f0',
+      borderColor: CustomColors.borderLight,
       overflow: 'hidden',
     },
     cardHeader: {
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
-      padding: moderateScale(14),
-      backgroundColor: '#f8fafc',
+      paddingHorizontal: moderateScale(16),
+      paddingVertical: verticalScale(13),
+      backgroundColor: CustomColors.backgroundGray2,
     },
     cardHeaderLeft: { flexDirection: 'row', alignItems: 'center', flex: 1 },
     sNoBadge: {
       backgroundColor: CustomColors.appThemeColor,
-      borderRadius: moderateScale(6),
-      paddingHorizontal: horizontalScale(8),
-      paddingVertical: verticalScale(3),
-      marginRight: horizontalScale(8),
+      borderRadius: moderateScale(10),
+      paddingHorizontal: horizontalScale(10),
+      paddingVertical: verticalScale(4),
+      marginRight: horizontalScale(10),
     },
-    sNoText: { color: CustomColors.white, fontSize: moderateScale(11), fontFamily: Fonts.bold },
+    sNoText: { color: CustomColors.white, fontSize: moderateScale(12), fontFamily: Fonts.bold, letterSpacing: 0.3 },
     cardTitle: { fontSize: moderateScale(14), fontFamily: Fonts.semiBold, color: CustomColors.textDark, flex: 1 },
-    cardDetails: { padding: moderateScale(14) },
-    detailItemContainer: { marginBottom: verticalScale(12) },
-    labelContainer: { flexDirection: 'row', marginBottom: verticalScale(4) },
-    detailLabel: { fontSize: moderateScale(13), fontFamily: Fonts.medium, color: CustomColors.textDark },
+    cardDetails: {
+      paddingHorizontal: moderateScale(16),
+      paddingTop: verticalScale(16),
+      paddingBottom: verticalScale(6),
+      borderTopWidth: 1,
+      borderTopColor: CustomColors.borderLight,
+    },
+    detailItemContainer: { marginBottom: verticalScale(16) },
+    labelContainer: { flexDirection: 'row', alignItems: 'center', marginBottom: verticalScale(7) },
+    detailLabel: {
+      fontSize: moderateScale(13),
+      fontFamily: Fonts.semiBold,
+      color: CustomColors.textDark,
+      letterSpacing: 0.1,
+      flexShrink: 1,
+    },
+    columnLabelContainer: {
+      height: verticalScale(38),
+      alignItems: 'flex-start',
+    },
     editableTextInput: {
       borderWidth: 1,
-      borderColor: '#d1d5db',
-      backgroundColor: '#fff',
-      borderRadius: moderateScale(8),
+      borderColor: CustomColors.borderLight,
+      backgroundColor: CustomColors.cardBackground,
+      borderRadius: moderateScale(12),
       paddingHorizontal: horizontalScale(12),
-      paddingVertical: verticalScale(9),
-      fontSize: moderateScale(13),
+      paddingVertical: verticalScale(10),
+      minHeight: verticalScale(48),
+      fontSize: moderateScale(14),
       fontFamily: Fonts.regular,
       color: CustomColors.textDark,
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
     },
-    readOnlyInput: {
-      backgroundColor: '#f9fafb',
-      borderColor: '#e5e7eb',
-    },
-    multilineInput: { minHeight: verticalScale(65), textAlignVertical: 'top' },
-    placeholderText: { color: CustomColors.textMuted },
-    actionSheetTriggerButtonText: { fontSize: moderateScale(13), fontFamily: Fonts.regular, color: CustomColors.textDark, flex: 1 },
-    validateBtn: {
-      marginLeft: horizontalScale(8),
-      paddingVertical: verticalScale(10),
-      paddingHorizontal: horizontalScale(14),
-      backgroundColor: CustomColors.appThemeColor,
-      borderRadius: moderateScale(8),
+    fieldAccessoryIcon: {
+      width: moderateScale(30),
+      height: moderateScale(30),
+      borderRadius: moderateScale(9),
+      backgroundColor: CustomColors.primaryLight,
       alignItems: 'center',
       justifyContent: 'center',
+      marginLeft: horizontalScale(8),
     },
-    validateBtnText: { color: CustomColors.white, fontSize: moderateScale(12), fontFamily: Fonts.semiBold },
+    readOnlyInput: {
+      backgroundColor: CustomColors.appScreenColor,
+      borderColor: CustomColors.borderLight,
+      color: CustomColors.textGray,
+    },
+    multilineInput: {
+      minHeight: verticalScale(88),
+      textAlignVertical: 'top',
+      paddingTop: verticalScale(12),
+    },
+    placeholderText: { color: CustomColors.textGray },
+    actionSheetTriggerButtonText: {
+      fontSize: moderateScale(14),
+      fontFamily: Fonts.regular,
+      color: CustomColors.textDark,
+      flex: 1,
+    },
+    validateBtn: {
+      marginLeft: horizontalScale(8),
+      paddingVertical: verticalScale(12),
+      paddingHorizontal: horizontalScale(16),
+      backgroundColor: CustomColors.appThemeColor,
+      borderRadius: moderateScale(12),
+      alignItems: 'center',
+      justifyContent: 'center',
+      minHeight: verticalScale(46),
+      elevation: 2,
+    },
+    validateBtnText: { color: CustomColors.white, fontSize: moderateScale(12), fontFamily: Fonts.semiBold, letterSpacing: 0.3 },
     copyBtn: {
       marginLeft: horizontalScale(8),
-      paddingVertical: verticalScale(10),
-      paddingHorizontal: horizontalScale(12),
+      paddingVertical: verticalScale(12),
+      paddingHorizontal: horizontalScale(14),
       backgroundColor: CustomColors.appThemeColor,
-      borderRadius: moderateScale(8),
+      borderRadius: moderateScale(12),
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
+      minHeight: verticalScale(46),
+      elevation: 2,
     },
     copyBtnText: {
       color: CustomColors.white,
@@ -1581,34 +1726,44 @@ const PackagingFreight = ({ route }) => {
       marginLeft: horizontalScale(4),
     },
     calcEligibleBtn: {
-      backgroundColor: '#0284c7',
+      backgroundColor: CustomColors.appThemeColor,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      paddingVertical: verticalScale(10),
-      borderRadius: moderateScale(8),
-      marginVertical: verticalScale(8),
+      paddingVertical: verticalScale(12),
+      borderRadius: moderateScale(12),
+      marginTop: verticalScale(4),
+      marginBottom: verticalScale(16),
+      elevation: 3,
+      shadowColor: CustomColors.appThemeColor,
+      shadowOffset: { width: 0, height: 3 },
+      shadowOpacity: 0.25,
+      shadowRadius: 5,
     },
     calcEligibleBtnText: {
       color: '#fff',
       fontFamily: Fonts.semiBold,
-      fontSize: moderateScale(13),
-      marginLeft: horizontalScale(6),
+      fontSize: moderateScale(14),
+      marginLeft: horizontalScale(8),
+      letterSpacing: 0.3,
     },
     dependentsContainer: {
-      backgroundColor: '#f1f5f9',
-      borderRadius: moderateScale(8),
-      padding: moderateScale(12),
-      marginVertical: verticalScale(8),
+      backgroundColor: CustomColors.backgroundGray2,
+      borderRadius: moderateScale(12),
+      borderWidth: 1,
+      borderColor: CustomColors.borderLight,
+      padding: moderateScale(14),
+      marginTop: verticalScale(2),
+      marginBottom: verticalScale(14),
     },
     dependentsHeader: {
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
-      marginBottom: verticalScale(8),
+      marginBottom: verticalScale(10),
     },
     dependentsTitle: {
-      fontSize: moderateScale(13),
+      fontSize: moderateScale(14),
       fontFamily: Fonts.semiBold,
       color: CustomColors.textDark,
     },
@@ -1616,9 +1771,9 @@ const PackagingFreight = ({ route }) => {
       flexDirection: 'row',
       alignItems: 'center',
       backgroundColor: CustomColors.appThemeColor,
-      paddingHorizontal: horizontalScale(8),
-      paddingVertical: verticalScale(4),
-      borderRadius: moderateScale(6),
+      paddingHorizontal: horizontalScale(12),
+      paddingVertical: verticalScale(5),
+      borderRadius: moderateScale(16),
     },
     addDepBtnText: {
       color: '#fff',
@@ -1629,41 +1784,69 @@ const PackagingFreight = ({ route }) => {
     depRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      marginBottom: verticalScale(8),
+      marginBottom: verticalScale(10),
     },
     depInput: {
       flex: 1,
       borderWidth: 1,
-      borderColor: '#cbd5e1',
-      backgroundColor: '#fff',
-      borderRadius: moderateScale(6),
-      paddingHorizontal: horizontalScale(8),
-      paddingVertical: verticalScale(6),
-      fontSize: moderateScale(12),
+      borderColor: CustomColors.borderLight,
+      backgroundColor: CustomColors.cardBackground,
+      borderRadius: moderateScale(10),
+      minHeight: verticalScale(44),
+      paddingHorizontal: horizontalScale(12),
+      paddingVertical: verticalScale(9),
+      fontSize: moderateScale(13),
       color: CustomColors.textDark,
-      marginRight: horizontalScale(6),
+      marginRight: horizontalScale(8),
     },
     bottomActionBar: {
       position: 'absolute', bottom: 0, left: 0, right: 0,
-      backgroundColor: CustomColors.cardBackground, padding: moderateScale(12),
-      borderTopWidth: 1, borderTopColor: '#e5e7eb', flexDirection: 'row', justifyContent: 'space-between',
+      backgroundColor: CustomColors.cardBackground,
+      paddingHorizontal: moderateScale(14),
+      paddingVertical: moderateScale(14),
+      borderTopLeftRadius: moderateScale(20),
+      borderTopRightRadius: moderateScale(20),
+      borderTopWidth: 1, borderTopColor: CustomColors.borderLight, flexDirection: 'row', justifyContent: 'space-between',
+      elevation: 12,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: -3 },
+      shadowOpacity: 0.12,
+      shadowRadius: 8,
     },
-    bottomButton: { flex: 1, paddingVertical: verticalScale(12), borderRadius: moderateScale(8), alignItems: 'center', marginHorizontal: horizontalScale(6) },
+    bottomButton: {
+      flex: 1, paddingVertical: verticalScale(13), borderRadius: moderateScale(12), alignItems: 'center',
+      justifyContent: 'center', marginHorizontal: horizontalScale(5), elevation: 2,
+    },
     backButton: { backgroundColor: CustomColors.mediumGray },
     submitButton: { backgroundColor: CustomColors.appThemeColor },
-    bottomButtonText: { color: CustomColors.white, fontFamily: Fonts.bold, fontSize: moderateScale(14) },
-    noDataText: { textAlign: 'center', color: CustomColors.textMuted, marginTop: verticalScale(20), fontFamily: Fonts.regular },
-    modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' },
-    hsnModalContainer: { backgroundColor: CustomColors.cardBackground, borderTopLeftRadius: 16, borderTopRightRadius: 16, maxHeight: '75%', paddingBottom: 20 },
-    hsnModalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16, borderBottomWidth: 1, borderBottomColor: '#e5e7eb' },
-    hsnModalTitle: { fontSize: 17, fontFamily: Fonts.bold, color: CustomColors.appThemeColor },
-    hsnSearchInput: { margin: 16, borderWidth: 1, borderColor: '#d1d5db', borderRadius: 8, padding: 10, fontSize: 14, fontFamily: Fonts.regular },
-    hsnRow: { padding: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#f1f5f9' },
+    bottomButtonText: { color: CustomColors.white, fontFamily: Fonts.bold, fontSize: moderateScale(14), letterSpacing: 0.4 },
+    noDataText: { textAlign: 'center', color: CustomColors.textGray, marginTop: verticalScale(8), fontFamily: Fonts.regular },
+    modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
+    hsnModalContainer: { backgroundColor: CustomColors.cardBackground, borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '75%', paddingBottom: 24 },
+    hsnModalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: CustomColors.borderLight },
+    hsnModalTitle: { fontSize: 17, fontFamily: Fonts.bold, color: CustomColors.appThemeColor, letterSpacing: 0.3 },
+    hsnSearchInput: { marginHorizontal: 16, marginVertical: 14, borderWidth: 1, borderColor: CustomColors.borderLight, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 11, fontSize: 14, fontFamily: Fonts.regular, backgroundColor: CustomColors.backgroundGray2, color: CustomColors.textDark },
+    hsnRow: { paddingHorizontal: 20, paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: CustomColors.borderLight },
     hsnRowCode: { fontSize: 14, fontFamily: Fonts.semiBold, color: CustomColors.textDark },
-    hsnRowSub: { fontSize: 12, color: CustomColors.textMuted, marginTop: 2, fontFamily: Fonts.regular },
-    actionSheetItem: { padding: moderateScale(14), borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#f1f5f9' },
-    actionSheetItemSelected: { backgroundColor: '#eff6ff' },
-    actionSheetItemText: { fontSize: moderateScale(14), fontFamily: Fonts.regular, color: CustomColors.textDark },
+    hsnRowSub: { fontSize: 12, color: CustomColors.textGray, marginTop: 3, fontFamily: Fonts.regular },
+    actionSheetItem: { paddingHorizontal: moderateScale(18), paddingVertical: moderateScale(15), borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: CustomColors.borderLight },
+    actionSheetItemSelected: { backgroundColor: CustomColors.primaryLight, borderLeftWidth: 4, borderLeftColor: CustomColors.appThemeColor },
+    emptyState: {
+      alignItems: 'center',
+      backgroundColor: CustomColors.cardBackground,
+      borderColor: CustomColors.borderLight,
+      borderRadius: moderateScale(14),
+      borderWidth: 1,
+      paddingHorizontal: horizontalScale(20),
+      paddingVertical: verticalScale(24),
+    },
+    emptyStateTitle: {
+      color: CustomColors.textDark,
+      fontSize: moderateScale(14),
+      fontFamily: Fonts.semiBold,
+      marginTop: verticalScale(8),
+    },
+    actionSheetItemText: { fontSize: moderateScale(15), fontFamily: Fonts.regular, color: CustomColors.textDark },
   });
 
   // ---------------------------------------------------------------------------
@@ -1699,37 +1882,48 @@ const PackagingFreight = ({ route }) => {
         {/* Card Body */}
         {isExpanded && (
           <View style={styles.cardDetails}>
-            {/* 1. 2 Wheeler Transport (Required Picker) */}
-            <EditableRow
-              label="2 Wheeler Transport"
-              value={getYesNoLabel(item.twoWheelerTransport)}
-              isPicker
-              isRequired
-              onPressPicker={() => {
-                setActivePickerItemId(item.id);
-                setActivePickerField('twoWheelerTransport');
-                setPickerModalVisible(true);
-              }}
-              placeholder="Select Yes/No"
+            <FormSectionHeader
+              title="Transport & Eligibility"
+              icon="local-shipping"
               styles={styles}
               CustomColors={CustomColors}
             />
 
-            {/* 2. Household Goods Transport (Required Picker) */}
-            <EditableRow
-              label="Household Goods Transport"
-              value={getYesNoLabel(item.householdGoodsTransport)}
-              isPicker
-              isRequired
-              onPressPicker={() => {
-                setActivePickerItemId(item.id);
-                setActivePickerField('householdGoodsTransport');
-                setPickerModalVisible(true);
-              }}
-              placeholder="Select Yes/No"
-              styles={styles}
-              CustomColors={CustomColors}
-            />
+            <View style={styles.fieldRow}>
+              {/* 1. 2 Wheeler Transport (Required Picker) */}
+              <EditableRow
+                containerStyle={styles.fieldColumn}
+                label="2 Wheeler Transport"
+                value={getYesNoLabel(item.twoWheelerTransport)}
+                isPicker
+                isRequired
+                onPressPicker={() => {
+                  setActivePickerItemId(item.id);
+                  setActivePickerField('twoWheelerTransport');
+                  setPickerModalVisible(true);
+                }}
+                placeholder="Select Yes/No"
+                styles={styles}
+                CustomColors={CustomColors}
+              />
+
+              {/* 2. Household Goods Transport (Required Picker) */}
+              <EditableRow
+                containerStyle={styles.fieldColumn}
+                label="Household Goods Transport"
+                value={getYesNoLabel(item.householdGoodsTransport)}
+                isPicker
+                isRequired
+                onPressPicker={() => {
+                  setActivePickerItemId(item.id);
+                  setActivePickerField('householdGoodsTransport');
+                  setPickerModalVisible(true);
+                }}
+                placeholder="Select Yes/No"
+                styles={styles}
+                CustomColors={CustomColors}
+              />
+            </View>
 
             {/* 3. Transport of 2 Wheeler By (Required Picker) */}
             <EditableRow
@@ -1747,51 +1941,59 @@ const PackagingFreight = ({ route }) => {
               CustomColors={CustomColors}
             />
 
-            {/* 4. Total Distance(KM) For Transport (Required Number Input) */}
-            <EditableRow
-              label="Total Distance(KM) For Transport"
-              value={item.totalDistanceKm}
-              onChangeText={(txt) => updateItemField(item.id, 'totalDistanceKm', txt.replace(/[^0-9.]/g, ''))}
-              keyboardType="numeric"
-              isRequired
-              placeholder="Enter Distance in KM"
-              styles={styles}
-              CustomColors={CustomColors}
-            />
+            <View style={styles.fieldRow}>
+              {/* 4. Total Distance(KM) For Transport (Required Number Input) */}
+              <EditableRow
+                containerStyle={styles.fieldColumn}
+                label="Total Distance (KM)"
+                value={item.totalDistanceKm}
+                onChangeText={(txt) => updateItemField(item.id, 'totalDistanceKm', txt.replace(/[^0-9.]/g, ''))}
+                keyboardType="numeric"
+                isRequired
+                placeholder="Enter KM"
+                styles={styles}
+                CustomColors={CustomColors}
+              />
 
-            {/* 5. Distance in Hilly Terrain (Required Number Input) */}
-            <EditableRow
-              label="Distance in Hilly Terrain"
-              value={item.distanceHillyTerrain}
-              onChangeText={(txt) => updateItemField(item.id, 'distanceHillyTerrain', txt.replace(/[^0-9.]/g, ''))}
-              keyboardType="numeric"
-              isRequired
-              placeholder="Enter Hilly Distance in KM"
-              styles={styles}
-              CustomColors={CustomColors}
-            />
+              {/* 5. Distance in Hilly Terrain (Required Number Input) */}
+              <EditableRow
+                containerStyle={styles.fieldColumn}
+                label="Hilly Distance (KM)"
+                value={item.distanceHillyTerrain}
+                onChangeText={(txt) => updateItemField(item.id, 'distanceHillyTerrain', txt.replace(/[^0-9.]/g, ''))}
+                keyboardType="numeric"
+                isRequired
+                placeholder="Enter KM"
+                styles={styles}
+                CustomColors={CustomColors}
+              />
+            </View>
 
-            {/* 6. Tonnage of Household Goods (Number Input) */}
-            <EditableRow
-              label="Tonnage of Household Goods"
-              value={item.tonnageHouseholdGoods}
-              onChangeText={(txt) => updateItemField(item.id, 'tonnageHouseholdGoods', txt.replace(/[^0-9.]/g, ''))}
-              keyboardType="numeric"
-              placeholder="Enter Tonnage"
-              styles={styles}
-              CustomColors={CustomColors}
-            />
+            <View style={styles.fieldRow}>
+              {/* 6. Tonnage of Household Goods (Number Input) */}
+              <EditableRow
+                containerStyle={styles.fieldColumn}
+                label="Goods Tonnage"
+                value={item.tonnageHouseholdGoods}
+                onChangeText={(txt) => updateItemField(item.id, 'tonnageHouseholdGoods', txt.replace(/[^0-9.]/g, ''))}
+                keyboardType="numeric"
+                placeholder="Enter Tonnage"
+                styles={styles}
+                CustomColors={CustomColors}
+              />
 
-            {/* 7. Max Eligible Tonnage (Non-editable) */}
-            <EditableRow
-              label="Max Eligible Tonnage"
-              value={item.maxEligibleTonnage || tourDetails.maxTonnage || '3000'}
-              editable={false}
-              keyboardType="numeric"
-              placeholder="Max Eligible Tonnage"
-              styles={styles}
-              CustomColors={CustomColors}
-            />
+              {/* 7. Max Eligible Tonnage (Non-editable) */}
+              <EditableRow
+                containerStyle={styles.fieldColumn}
+                label="Max Eligible Tonnage"
+                value={item.maxEligibleTonnage || tourDetails.maxTonnage || '3000'}
+                editable={false}
+                keyboardType="numeric"
+                placeholder="Max tonnage"
+                styles={styles}
+                CustomColors={CustomColors}
+              />
+            </View>
 
             {/* 8. Billed Amount of Household Goods Transport (Number Input) */}
             <EditableRow
@@ -1872,51 +2074,66 @@ const PackagingFreight = ({ route }) => {
               CustomColors={CustomColors}
             />
 
-            {/* 13. No of Days Driver Engaged (Input Field) */}
-            <EditableRow
-              label="No of Days Driver Engaged"
-              value={item.noDaysDriverEngaged}
-              onChangeText={(txt) => updateItemField(item.id, 'noDaysDriverEngaged', txt.replace(/[^0-9]/g, ''))}
-              keyboardType="numeric"
-              placeholder="No of Days"
+            <FormSectionHeader
+              title="Driver & Additional Charges"
+              icon="directions-car"
               styles={styles}
               CustomColors={CustomColors}
             />
 
-            {/* 14. Driver Battas (Input Field) */}
-            <EditableRow
-              label="Driver Battas"
-              value={item.driverBattas}
-              onChangeText={(txt) => updateItemField(item.id, 'driverBattas', txt.replace(/[^0-9.]/g, ''))}
-              keyboardType="numeric"
-              placeholder="Driver Battas"
-              styles={styles}
-              CustomColors={CustomColors}
-            />
+            <View style={styles.fieldRow}>
+              {/* 13. No of Days Driver Engaged (Input Field) */}
+              <EditableRow
+                containerStyle={styles.fieldColumn}
+                label="Driver Days"
+                value={item.noDaysDriverEngaged}
+                onChangeText={(txt) => updateItemField(item.id, 'noDaysDriverEngaged', txt.replace(/[^0-9]/g, ''))}
+                keyboardType="numeric"
+                placeholder="No of Days"
+                styles={styles}
+                CustomColors={CustomColors}
+              />
 
-            {/* 15. Octroi Charges For Transport Vehicle (Required Number Input) */}
-            <EditableRow
-              label="Octroi Charges For Transport Vehicle"
-              value={item.octroiCharges}
-              onChangeText={(txt) => updateItemField(item.id, 'octroiCharges', txt.replace(/[^0-9.]/g, ''))}
-              keyboardType="numeric"
-              isRequired
-              placeholder="Enter Octroi Charges"
-              styles={styles}
-              CustomColors={CustomColors}
-            />
+              {/* 14. Driver Battas (Input Field) */}
+              <EditableRow
+                containerStyle={styles.fieldColumn}
+                label="Driver Battas"
+                value={item.driverBattas}
+                onChangeText={(txt) => updateItemField(item.id, 'driverBattas', txt.replace(/[^0-9.]/g, ''))}
+                keyboardType="numeric"
+                placeholder="Driver Battas"
+                styles={styles}
+                CustomColors={CustomColors}
+              />
+            </View>
 
-            {/* 16. Breakage Charges (Required Number Input) */}
-            <EditableRow
-              label="Breakage Charges"
-              value={item.breakageCharges}
-              onChangeText={(txt) => updateItemField(item.id, 'breakageCharges', txt.replace(/[^0-9.]/g, ''))}
-              keyboardType="numeric"
-              isRequired
-              placeholder="Enter Breakage Charges"
-              styles={styles}
-              CustomColors={CustomColors}
-            />
+            <View style={styles.fieldRow}>
+              {/* 15. Octroi Charges For Transport Vehicle (Required Number Input) */}
+              <EditableRow
+                containerStyle={styles.fieldColumn}
+                label="Octroi Charges"
+                value={item.octroiCharges}
+                onChangeText={(txt) => updateItemField(item.id, 'octroiCharges', txt.replace(/[^0-9.]/g, ''))}
+                keyboardType="numeric"
+                isRequired
+                placeholder="Enter amount"
+                styles={styles}
+                CustomColors={CustomColors}
+              />
+
+              {/* 16. Breakage Charges (Required Number Input) */}
+              <EditableRow
+                containerStyle={styles.fieldColumn}
+                label="Breakage Charges"
+                value={item.breakageCharges}
+                onChangeText={(txt) => updateItemField(item.id, 'breakageCharges', txt.replace(/[^0-9.]/g, ''))}
+                keyboardType="numeric"
+                isRequired
+                placeholder="Enter breakage"
+                styles={styles}
+                CustomColors={CustomColors}
+              />
+            </View>
 
             {/* 17. Receipt for Losses Due to Damage Produced (Picker) */}
             <EditableRow
@@ -1933,24 +2150,35 @@ const PackagingFreight = ({ route }) => {
               CustomColors={CustomColors}
             />
 
-            {/* 18. Eligible Breakage/Lumpsum Charge (Input Field) */}
-            <EditableRow
-              label="Eligible Breakage/Lumpsum Charge"
-              value={item.eligibleBreakageLumpsum}
-              onChangeText={(txt) => updateItemField(item.id, 'eligibleBreakageLumpsum', txt.replace(/[^0-9.]/g, ''))}
-              keyboardType="numeric"
-              placeholder="Eligible Breakage Charge"
-              styles={styles}
-              CustomColors={CustomColors}
-            />
+            <View style={styles.fieldRow}>
+              {/* 18. Eligible Breakage/Lumpsum Charge (Input Field) */}
+              <EditableRow
+                containerStyle={styles.fieldColumn}
+                label="Eligible Breakage / Lumpsum"
+                value={item.eligibleBreakageLumpsum}
+                onChangeText={(txt) => updateItemField(item.id, 'eligibleBreakageLumpsum', txt.replace(/[^0-9.]/g, ''))}
+                keyboardType="numeric"
+                placeholder="Enter amount"
+                styles={styles}
+                CustomColors={CustomColors}
+              />
 
-            {/* 19. Eligible Amount (Input Field) */}
-            <EditableRow
-              label="Eligible Amount"
-              value={item.eligibleAmount}
-              onChangeText={(txt) => updateItemField(item.id, 'eligibleAmount', txt.replace(/[^0-9.]/g, ''))}
-              keyboardType="numeric"
-              placeholder="Eligible Amount"
+              {/* 19. Eligible Amount (Input Field) */}
+              <EditableRow
+                containerStyle={styles.fieldColumn}
+                label="Eligible Amount"
+                value={item.eligibleAmount}
+                onChangeText={(txt) => updateItemField(item.id, 'eligibleAmount', txt.replace(/[^0-9.]/g, ''))}
+                keyboardType="numeric"
+                placeholder="Enter amount"
+                styles={styles}
+                CustomColors={CustomColors}
+              />
+            </View>
+
+            <FormSectionHeader
+              title="Transfer & Dependents"
+              icon="people"
               styles={styles}
               CustomColors={CustomColors}
             />
@@ -2018,7 +2246,7 @@ const PackagingFreight = ({ route }) => {
                       value={dep.name}
                       onChangeText={(t) => handleUpdateDependent(item.id, dIdx, 'name', t)}
                       placeholder="Name"
-                      placeholderTextColor={CustomColors.textMuted}
+                      placeholderTextColor={CustomColors.textGray}
                     />
                     <TextInput
                       allowFontScaling={false}
@@ -2026,7 +2254,7 @@ const PackagingFreight = ({ route }) => {
                       value={dep.relation}
                       onChangeText={(t) => handleUpdateDependent(item.id, dIdx, 'relation', t)}
                       placeholder="Relation"
-                      placeholderTextColor={CustomColors.textMuted}
+                      placeholderTextColor={CustomColors.textGray}
                     />
                     {isEditable && (
                       <TouchableOpacity onPress={() => handleRemoveDependent(item.id, dIdx)}>
@@ -2037,6 +2265,13 @@ const PackagingFreight = ({ route }) => {
                 ))}
               </View>
             )}
+
+            <FormSectionHeader
+              title="Claim & Invoice"
+              icon="receipt"
+              styles={styles}
+              CustomColors={CustomColors}
+            />
 
             {/* 23. Claim Amount (Required Number Input) */}
             <EditableRow
@@ -2050,35 +2285,46 @@ const PackagingFreight = ({ route }) => {
               CustomColors={CustomColors}
             />
 
-            {/* 24. Invoice Date (Date Picker) */}
-            <EditableRow
-              label="Invoice Date"
-              value={item.invoiceDate}
-              isDatePicker
-              onPressDatePicker={() => {
-                setDateActiveItemId(item.id);
-                if (Platform.OS === 'android') {
-                  DateTimePickerAndroid.open({
-                    value: parseDDMMYYYYToDate(item.invoiceDate),
-                    onChange: (e, date) => date && updateItemField(item.id, 'invoiceDate', formatDateToDDMMYYYY(date)),
-                    mode: 'date',
-                  });
-                } else {
-                  setDatePickerValue(parseDDMMYYYYToDate(item.invoiceDate).toISOString());
-                  setShowDatePicker(true);
-                }
-              }}
-              placeholder="DD-MMM-YYYY"
-              styles={styles}
-              CustomColors={CustomColors}
-            />
+            <View style={styles.fieldRow}>
+              {/* 24. Invoice Date (Date Picker) */}
+              <EditableRow
+                containerStyle={styles.fieldColumn}
+                label="Invoice Date"
+                value={item.invoiceDate}
+                isDatePicker
+                onPressDatePicker={() => {
+                  setDateActiveItemId(item.id);
+                  if (Platform.OS === 'android') {
+                    DateTimePickerAndroid.open({
+                      value: parseDDMMYYYYToDate(item.invoiceDate),
+                      onChange: (e, date) => date && updateItemField(item.id, 'invoiceDate', formatDateToDDMMYYYY(date)),
+                      mode: 'date',
+                    });
+                  } else {
+                    setDatePickerValue(parseDDMMYYYYToDate(item.invoiceDate).toISOString());
+                    setShowDatePicker(true);
+                  }
+                }}
+                placeholder="DD-MMM-YYYY"
+                styles={styles}
+                CustomColors={CustomColors}
+              />
 
-            {/* 25. Invoice No (Text Input) */}
-            <EditableRow
-              label="Invoice No"
-              value={item.invoiceNo}
-              onChangeText={(txt) => updateItemField(item.id, 'invoiceNo', txt)}
-              placeholder="Enter Invoice No"
+              {/* 25. Invoice No (Text Input) */}
+              <EditableRow
+                containerStyle={styles.fieldColumn}
+                label="Invoice No"
+                value={item.invoiceNo}
+                onChangeText={(txt) => updateItemField(item.id, 'invoiceNo', txt)}
+                placeholder="Enter Invoice No"
+                styles={styles}
+                CustomColors={CustomColors}
+              />
+            </View>
+
+            <FormSectionHeader
+              title="Supplier & GST Details"
+              icon="business"
               styles={styles}
               CustomColors={CustomColors}
             />
@@ -2163,6 +2409,13 @@ const PackagingFreight = ({ route }) => {
               CustomColors={CustomColors}
             />
 
+            <FormSectionHeader
+              title="Tax Breakdown"
+              icon="percent"
+              styles={styles}
+              CustomColors={CustomColors}
+            />
+
             {/* 31. HSN Code (Picker to Modal) */}
             <EditableRow
               label="HSN Code"
@@ -2185,38 +2438,43 @@ const PackagingFreight = ({ route }) => {
               CustomColors={CustomColors}
             />
 
-            {/* 33. CGST (Input Field) */}
-            <EditableRow
-              label={`CGST${item.cgstRate ? ` (${item.cgstRate}%)` : ''}`}
-              value={item.cgst}
-              onChangeText={(txt) => updateItemField(item.id, 'cgst', txt.replace(/[^0-9.]/g, ''))}
-              keyboardType="numeric"
-              placeholder="CGST Amount"
-              styles={styles}
-              CustomColors={CustomColors}
-            />
+            <View style={styles.fieldRow}>
+              {/* 33. CGST (Input Field) */}
+              <EditableRow
+                containerStyle={styles.fieldColumn}
+                label={`CGST${item.cgstRate ? ` (${item.cgstRate}%)` : ''}`}
+                value={item.cgst}
+                onChangeText={(txt) => updateItemField(item.id, 'cgst', txt.replace(/[^0-9.]/g, ''))}
+                keyboardType="numeric"
+                placeholder="CGST Amount"
+                styles={styles}
+                CustomColors={CustomColors}
+              />
 
-            {/* 34. SGST (Input Field) */}
-            <EditableRow
-              label={`SGST${item.sgstRate ? ` (${item.sgstRate}%)` : ''}`}
-              value={item.sgst}
-              onChangeText={(txt) => updateItemField(item.id, 'sgst', txt.replace(/[^0-9.]/g, ''))}
-              keyboardType="numeric"
-              placeholder="SGST Amount"
-              styles={styles}
-              CustomColors={CustomColors}
-            />
+              {/* 34. SGST (Input Field) */}
+              <EditableRow
+                containerStyle={styles.fieldColumn}
+                label={`SGST${item.sgstRate ? ` (${item.sgstRate}%)` : ''}`}
+                value={item.sgst}
+                onChangeText={(txt) => updateItemField(item.id, 'sgst', txt.replace(/[^0-9.]/g, ''))}
+                keyboardType="numeric"
+                placeholder="SGST Amount"
+                styles={styles}
+                CustomColors={CustomColors}
+              />
 
-            {/* 35. IGST (Input Field) */}
-            <EditableRow
-              label={`IGST${item.igstRate ? ` (${item.igstRate}%)` : ''}`}
-              value={item.igst}
-              onChangeText={(txt) => updateItemField(item.id, 'igst', txt.replace(/[^0-9.]/g, ''))}
-              keyboardType="numeric"
-              placeholder="IGST Amount"
-              styles={styles}
-              CustomColors={CustomColors}
-            />
+              {/* 35. IGST (Input Field) */}
+              <EditableRow
+                containerStyle={styles.fieldColumn}
+                label={`IGST${item.igstRate ? ` (${item.igstRate}%)` : ''}`}
+                value={item.igst}
+                onChangeText={(txt) => updateItemField(item.id, 'igst', txt.replace(/[^0-9.]/g, ''))}
+                keyboardType="numeric"
+                placeholder="IGST Amount"
+                styles={styles}
+                CustomColors={CustomColors}
+              />
+            </View>
 
             {/* 36. Invoice Amount (Input Field) */}
             <EditableRow
@@ -2348,7 +2606,13 @@ const PackagingFreight = ({ route }) => {
 
             {/* Section Heading & Add Row Button */}
             <View style={styles.headerRow}>
-              <Text allowFontScaling={false} style={styles.mainHeading}>Packing & Moving Items</Text>
+              <Text
+                allowFontScaling={false}
+                style={styles.mainHeading}
+                numberOfLines={2}
+              >
+                Packing & Moving Items
+              </Text>
               {isEditable && (
                 <TouchableOpacity style={styles.addButton} onPress={handleAddExpenseItem} activeOpacity={0.8}>
                   <MaterialIcons name="add" size={moderateScale(18)} color="#fff" />
@@ -2358,7 +2622,13 @@ const PackagingFreight = ({ route }) => {
             </View>
 
             {items.length === 0 && (
-              <Text allowFontScaling={false} style={styles.noDataText}>No packing expense items found.</Text>
+              <View style={styles.emptyState}>
+                <MaterialIcons name="inventory-2" size={moderateScale(34)} color={CustomColors.appThemeColor} />
+                <Text allowFontScaling={false} style={styles.emptyStateTitle}>No packing items yet</Text>
+                <Text allowFontScaling={false} style={styles.noDataText}>
+                  {isEditable ? 'Add an item to start your packing and moving claim.' : 'No packing expense items are available.'}
+                </Text>
+              </View>
             )}
           </>
         }
@@ -2455,7 +2725,7 @@ const PackagingFreight = ({ route }) => {
               value={hsnSearchText}
               onChangeText={onHsnSearchChange}
               placeholder="Search HSN code..."
-              placeholderTextColor={CustomColors.textMuted}
+              placeholderTextColor={CustomColors.textGray}
             />
             {isSearchingHsn && hsnResults.length === 0 ? (
               <ActivityIndicator size="small" color={CustomColors.appThemeColor} style={{ marginTop: 20 }} />

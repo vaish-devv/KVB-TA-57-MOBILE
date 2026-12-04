@@ -509,7 +509,7 @@ const dateStyles = StyleSheet.create({
   modalCard: {
     width: '100%',
     maxWidth: 360,
-    borderRadius: moderateScale(16),
+    borderRadius: moderateScale(20),
     overflow: 'hidden',
     elevation: 10,
     shadowColor: '#000',
@@ -518,7 +518,7 @@ const dateStyles = StyleSheet.create({
     shadowRadius: 8,
   },
   header: {
-    padding: moderateScale(18),
+    padding: moderateScale(20),
   },
   headerYear: {
     color: 'rgba(255,255,255,0.85)',
@@ -563,7 +563,7 @@ const dateStyles = StyleSheet.create({
     paddingVertical: verticalScale(10),
     marginVertical: verticalScale(4),
     alignItems: 'center',
-    borderRadius: moderateScale(8),
+    borderRadius: moderateScale(10),
   },
   yearButtonText: {
     fontSize: moderateScale(15),
@@ -580,7 +580,7 @@ const dateStyles = StyleSheet.create({
     paddingVertical: verticalScale(14),
     marginVertical: verticalScale(6),
     alignItems: 'center',
-    borderRadius: moderateScale(8),
+    borderRadius: moderateScale(10),
   },
   monthButtonText: {
     fontSize: moderateScale(14),
@@ -632,7 +632,7 @@ const dateStyles = StyleSheet.create({
   confirmBtn: {
     paddingHorizontal: horizontalScale(20),
     paddingVertical: verticalScale(10),
-    borderRadius: moderateScale(8),
+    borderRadius: moderateScale(10),
   },
   confirmBtnText: {
     color: '#FFF',
@@ -644,6 +644,65 @@ const dateStyles = StyleSheet.create({
 /* ============================================================================
  * MAIN LODGING SCREEN
  * ========================================================================== */
+
+const LodgingFieldLabel = ({
+  label,
+  icon,
+  required = false,
+  CustomColors,
+  style,
+}) => (
+  <View style={[screenStyles.fieldLabelRow, style]}>
+    <MaterialIcons
+      name={icon}
+      size={moderateScale(15)}
+      color={CustomColors.appThemeColor}
+      style={screenStyles.fieldLabelIcon}
+    />
+    <Text
+      allowFontScaling={false}
+      style={[
+        screenStyles.fieldLabel,
+        { color: CustomColors.textDark, marginBottom: 0 },
+      ]}
+    >
+      {label}
+      {required && <Text style={{ color: CustomColors.dangerRed }}> *</Text>}
+    </Text>
+  </View>
+);
+
+const LodgingSectionHeading = ({ title, icon, CustomColors }) => (
+  <View style={screenStyles.sectionHeadingRow}>
+    <View
+      style={[
+        screenStyles.sectionHeadingIcon,
+        { backgroundColor: CustomColors.appThemeColor + '16' },
+      ]}
+    >
+      <MaterialIcons
+        name={icon}
+        size={moderateScale(17)}
+        color={CustomColors.appThemeColor}
+      />
+    </View>
+    <Text
+      allowFontScaling={false}
+      style={[
+        screenStyles.sectionHeadingText,
+        { color: CustomColors.appThemeColor },
+      ]}
+    >
+      {title}
+    </Text>
+    <View
+      style={[
+        screenStyles.sectionHeadingLine,
+        { backgroundColor: CustomColors.borderLight },
+      ]}
+    />
+  </View>
+);
 
 const LodgingScreen = ({ route }) => {
   const navigation = useNavigation();
@@ -2238,12 +2297,13 @@ const LodgingScreen = ({ route }) => {
                   marginBottom: verticalScale(6),
                 }}
               >
-                <Text
-                  allowFontScaling={false}
-                  style={[screenStyles.fieldLabel, { color: CustomColors.textDark, marginBottom: 0 }]}
-                >
-                  City <Text style={{ color: CustomColors.dangerRed }}>*</Text>
-                </Text>
+                <LodgingFieldLabel
+                  label="City"
+                  icon="location-city"
+                  required
+                  CustomColors={CustomColors}
+                  style={{ marginBottom: 0 }}
+                />
                 {isGloballyEditable && (
                   <TouchableOpacity
                     style={[
@@ -2289,13 +2349,12 @@ const LodgingScreen = ({ route }) => {
 
             {/* Center Classification */}
             <View style={screenStyles.formFieldGroup}>
-              <Text
-                allowFontScaling={false}
-                style={[screenStyles.fieldLabel, { color: CustomColors.textDark }]}
-              >
-                Center Classification{' '}
-                <Text style={{ color: CustomColors.dangerRed }}>*</Text>
-              </Text>
+              <LodgingFieldLabel
+                label="Center Classification"
+                icon="business"
+                required
+                CustomColors={CustomColors}
+              />
               <TouchableOpacity
                 style={[
                   screenStyles.pickerTrigger,
@@ -2336,13 +2395,12 @@ const LodgingScreen = ({ route }) => {
 
             {/* Place of Actual Stay */}
             <View style={screenStyles.formFieldGroup}>
-              <Text
-                allowFontScaling={false}
-                style={[screenStyles.fieldLabel, { color: CustomColors.textDark }]}
-              >
-                Place of Actual Stay{' '}
-                <Text style={{ color: CustomColors.dangerRed }}>*</Text>
-              </Text>
+              <LodgingFieldLabel
+                label="Place of Actual Stay"
+                icon="place"
+                required
+                CustomColors={CustomColors}
+              />
               <TextInput
                 allowFontScaling={false}
                 style={[
@@ -2367,12 +2425,12 @@ const LodgingScreen = ({ route }) => {
 
             {/* Hotel Name */}
             <View style={screenStyles.formFieldGroup}>
-              <Text
-                allowFontScaling={false}
-                style={[screenStyles.fieldLabel, { color: CustomColors.textDark }]}
-              >
-                Hotel Name <Text style={{ color: CustomColors.dangerRed }}>*</Text>
-              </Text>
+              <LodgingFieldLabel
+                label="Hotel Name"
+                icon="hotel"
+                required
+                CustomColors={CustomColors}
+              />
               <TextInput
                 allowFontScaling={false}
                 style={[
@@ -2394,15 +2452,11 @@ const LodgingScreen = ({ route }) => {
             </View>
 
             {/* Check-in & Check-out Section */}
-            <Text
-              allowFontScaling={false}
-              style={[
-                screenStyles.sectionTitle,
-                { color: CustomColors.appThemeColor, marginTop: verticalScale(14) },
-              ]}
-            >
-              Check-in & Check-out
-            </Text>
+            <LodgingSectionHeading
+              title="Check-in & Check-out"
+              icon="date-range"
+              CustomColors={CustomColors}
+            />
 
             <View style={screenStyles.rowFields}>
               {/* Check-in Date (Custom Year Picker) */}
@@ -2737,15 +2791,11 @@ const LodgingScreen = ({ route }) => {
             )}
 
             {/* Accommodation & Bill Section */}
-            <Text
-              allowFontScaling={false}
-              style={[
-                screenStyles.sectionTitle,
-                { color: CustomColors.appThemeColor, marginTop: verticalScale(14) },
-              ]}
-            >
-              Accommodation & Bill Details
-            </Text>
+            <LodgingSectionHeading
+              title="Accommodation & Bill Details"
+              icon="hotel"
+              CustomColors={CustomColors}
+            />
 
             <View style={screenStyles.rowFields}>
               <View style={[screenStyles.formFieldGroup, { flex: 1, marginRight: 8 }]}>
@@ -3026,15 +3076,11 @@ const LodgingScreen = ({ route }) => {
             </View>
 
             {/* GST & Invoice Details */}
-            <Text
-              allowFontScaling={false}
-              style={[
-                screenStyles.sectionTitle,
-                { color: CustomColors.appThemeColor, marginTop: verticalScale(14) },
-              ]}
-            >
-              GST & Invoice Details
-            </Text>
+            <LodgingSectionHeading
+              title="GST & Invoice Details"
+              icon="receipt-long"
+              CustomColors={CustomColors}
+            />
 
             <View style={screenStyles.rowFields}>
               {/* Invoice Date */}
@@ -4557,22 +4603,22 @@ const screenStyles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    paddingHorizontal: horizontalScale(14),
-    paddingTop: verticalScale(12),
+    paddingHorizontal: horizontalScale(16),
+    paddingTop: verticalScale(16),
     paddingBottom: verticalScale(100),
   },
 
   /* TOUR DETAILS CARD */
   tourDetailsCard: {
-    borderRadius: moderateScale(12),
+    borderRadius: moderateScale(16),
     borderWidth: 1,
-    padding: moderateScale(14),
-    marginBottom: verticalScale(12),
-    elevation: 2,
+    padding: moderateScale(16),
+    marginBottom: verticalScale(16),
+    elevation: 3,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 3,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
   },
   tourDetailsHeaderRow: {
     flexDirection: 'row',
@@ -4581,16 +4627,17 @@ const screenStyles = StyleSheet.create({
     marginBottom: verticalScale(12),
   },
   tourDetailsHeading: {
-    fontSize: moderateScale(18),
+    fontSize: moderateScale(17),
     fontFamily: Fonts.bold,
+    letterSpacing: 0.3,
   },
   greenPlusBtn: {
-    width: moderateScale(36),
-    height: moderateScale(36),
-    borderRadius: moderateScale(8),
+    width: moderateScale(38),
+    height: moderateScale(38),
+    borderRadius: moderateScale(10),
     alignItems: 'center',
     justifyContent: 'center',
-    elevation: 3,
+    elevation: 4,
   },
   tourFieldsGrid: {
     flexDirection: 'row',
@@ -4601,22 +4648,24 @@ const screenStyles = StyleSheet.create({
     marginBottom: verticalScale(10),
   },
   tourFieldLabel: {
-    fontSize: moderateScale(12),
+    fontSize: moderateScale(11),
     color: '#666',
     marginBottom: verticalScale(4),
     fontFamily: Fonts.medium,
+    letterSpacing: 0.4,
+    textTransform: 'uppercase',
   },
   tourFieldValueBox: {
     borderWidth: 1,
     borderColor: '#DDD',
-    borderRadius: moderateScale(6),
+    borderRadius: moderateScale(8),
     paddingHorizontal: horizontalScale(10),
-    paddingVertical: verticalScale(8),
-    minHeight: verticalScale(38),
+    paddingVertical: verticalScale(9),
+    minHeight: verticalScale(40),
     justifyContent: 'center',
   },
   tourFieldValueText: {
-    fontSize: moderateScale(13),
+    fontSize: moderateScale(14),
     fontFamily: Fonts.medium,
   },
 
@@ -4626,24 +4675,25 @@ const screenStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: verticalScale(10),
-    marginTop: verticalScale(4),
+    marginTop: verticalScale(8),
   },
   staysSectionHeading: {
-    fontSize: moderateScale(16),
+    fontSize: moderateScale(17),
     fontFamily: Fonts.bold,
+    letterSpacing: 0.3,
   },
   topAddStayBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: horizontalScale(12),
-    paddingVertical: verticalScale(6),
-    borderRadius: moderateScale(6),
+    paddingHorizontal: horizontalScale(14),
+    paddingVertical: verticalScale(7),
+    borderRadius: moderateScale(20),
     borderWidth: 1,
   },
   topAddStayBtnText: {
     fontSize: moderateScale(13),
     fontFamily: Fonts.bold,
-    marginLeft: 4,
+    marginLeft: 6,
   },
 
   loaderContainer: {
@@ -4658,9 +4708,9 @@ const screenStyles = StyleSheet.create({
   addStayCityHeaderBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: horizontalScale(8),
-    paddingVertical: verticalScale(4),
-    borderRadius: moderateScale(6),
+    paddingHorizontal: horizontalScale(10),
+    paddingVertical: verticalScale(5),
+    borderRadius: moderateScale(16),
   },
   addStayCityHeaderBtnText: {
     color: '#FFF',
@@ -4669,13 +4719,14 @@ const screenStyles = StyleSheet.create({
     marginLeft: 2,
   },
   emptyStaysContainer: {
-    paddingVertical: verticalScale(32),
+    paddingVertical: verticalScale(36),
     paddingHorizontal: horizontalScale(20),
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: moderateScale(12),
+    borderRadius: moderateScale(16),
     borderWidth: 1,
     marginBottom: verticalScale(14),
+    borderStyle: 'dashed',
   },
   emptyStaysText: {
     fontSize: moderateScale(15),
@@ -4685,9 +4736,10 @@ const screenStyles = StyleSheet.create({
   addFirstStayBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: horizontalScale(16),
-    paddingVertical: verticalScale(10),
-    borderRadius: moderateScale(8),
+    paddingHorizontal: horizontalScale(20),
+    paddingVertical: verticalScale(12),
+    borderRadius: moderateScale(24),
+    elevation: 3,
   },
   addFirstStayBtnText: {
     color: '#FFF',
@@ -4697,22 +4749,22 @@ const screenStyles = StyleSheet.create({
   },
 
   cardContainer: {
-    borderRadius: moderateScale(12),
+    borderRadius: moderateScale(16),
     borderWidth: 1,
-    marginBottom: verticalScale(14),
+    marginBottom: verticalScale(16),
     overflow: 'hidden',
-    elevation: 2,
+    elevation: 3,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
   },
   cardHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: verticalScale(12),
-    paddingHorizontal: horizontalScale(14),
+    paddingVertical: verticalScale(14),
+    paddingHorizontal: horizontalScale(16),
     borderBottomWidth: 1,
   },
   cardHeaderLeft: {
@@ -4721,20 +4773,21 @@ const screenStyles = StyleSheet.create({
     flex: 1,
   },
   indexBadge: {
-    width: moderateScale(26),
-    height: moderateScale(26),
-    borderRadius: moderateScale(13),
+    width: moderateScale(28),
+    height: moderateScale(28),
+    borderRadius: moderateScale(14),
     alignItems: 'center',
     justifyContent: 'center',
   },
   indexBadgeText: {
     color: '#FFF',
-    fontSize: moderateScale(13),
+    fontSize: moderateScale(12),
     fontFamily: Fonts.bold,
   },
   cardHeaderTitle: {
     fontSize: moderateScale(15),
     fontFamily: Fonts.bold,
+    letterSpacing: 0.2,
   },
   cardHeaderSub: {
     fontSize: moderateScale(12),
@@ -4745,37 +4798,72 @@ const screenStyles = StyleSheet.create({
     alignItems: 'center',
   },
   deleteIconButton: {
-    padding: moderateScale(6),
+    padding: moderateScale(7),
     marginRight: horizontalScale(6),
+    borderRadius: moderateScale(20),
   },
   cardBody: {
-    padding: moderateScale(14),
+    padding: moderateScale(16),
   },
   sectionTitle: {
-    fontSize: moderateScale(15),
+    fontSize: moderateScale(14),
     fontFamily: Fonts.bold,
-    marginBottom: verticalScale(12),
+    marginBottom: verticalScale(14),
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: '#DDD',
-    paddingBottom: verticalScale(4),
+    paddingBottom: verticalScale(8),
+    letterSpacing: 0.6,
   },
-  formFieldGroup: {
+  sectionHeadingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: verticalScale(14),
     marginBottom: verticalScale(12),
   },
+  sectionHeadingIcon: {
+    width: moderateScale(30),
+    height: moderateScale(30),
+    borderRadius: moderateScale(10),
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: horizontalScale(8),
+  },
+  sectionHeadingText: {
+    fontSize: moderateScale(14),
+    fontFamily: Fonts.bold,
+    letterSpacing: 0.3,
+    marginRight: horizontalScale(10),
+  },
+  sectionHeadingLine: {
+    flex: 1,
+    height: StyleSheet.hairlineWidth,
+  },
+  formFieldGroup: {
+    marginBottom: verticalScale(14),
+  },
+  fieldLabelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: verticalScale(6),
+  },
+  fieldLabelIcon: {
+    marginRight: horizontalScale(6),
+  },
   fieldLabel: {
-    fontSize: moderateScale(13),
+    fontSize: moderateScale(12),
     fontFamily: Fonts.medium,
     marginBottom: verticalScale(6),
+    letterSpacing: 0.3,
   },
   pickerTrigger: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     borderWidth: 1,
-    borderRadius: moderateScale(8),
-    paddingHorizontal: horizontalScale(12),
+    borderRadius: moderateScale(10),
+    paddingHorizontal: horizontalScale(14),
     paddingVertical: verticalScale(11),
-    minHeight: verticalScale(44),
+    minHeight: verticalScale(46),
   },
   pickerTriggerText: {
     fontSize: moderateScale(14),
@@ -4783,11 +4871,11 @@ const screenStyles = StyleSheet.create({
   },
   textInput: {
     borderWidth: 1,
-    borderRadius: moderateScale(8),
-    paddingHorizontal: horizontalScale(12),
+    borderRadius: moderateScale(10),
+    paddingHorizontal: horizontalScale(14),
     paddingVertical: verticalScale(10),
     fontSize: moderateScale(14),
-    minHeight: verticalScale(44),
+    minHeight: verticalScale(46),
   },
   multilineInput: {
     minHeight: verticalScale(44),
@@ -4796,7 +4884,7 @@ const screenStyles = StyleSheet.create({
     lineHeight: moderateScale(18),
   },
   addressInput: {
-    minHeight: verticalScale(76),
+    minHeight: verticalScale(80),
     paddingVertical: verticalScale(10),
     textAlignVertical: 'top',
     lineHeight: moderateScale(20),
@@ -4814,10 +4902,11 @@ const screenStyles = StyleSheet.create({
     marginLeft: horizontalScale(8),
     paddingHorizontal: horizontalScale(14),
     paddingVertical: verticalScale(12),
-    borderRadius: moderateScale(8),
+    borderRadius: moderateScale(10),
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: verticalScale(44),
+    minHeight: verticalScale(46),
+    elevation: 2,
   },
   validateButtonText: {
     color: '#FFF',
@@ -4826,8 +4915,8 @@ const screenStyles = StyleSheet.create({
   },
   sharedPersonBox: {
     borderWidth: 1,
-    borderRadius: moderateScale(10),
-    padding: moderateScale(12),
+    borderRadius: moderateScale(12),
+    padding: moderateScale(14),
     marginBottom: verticalScale(14),
   },
   sharedPersonHeader: {
@@ -4843,9 +4932,9 @@ const screenStyles = StyleSheet.create({
   addPersonButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: horizontalScale(10),
+    paddingHorizontal: horizontalScale(12),
     paddingVertical: verticalScale(5),
-    borderRadius: moderateScale(6),
+    borderRadius: moderateScale(16),
   },
   addPersonButtonText: {
     color: '#FFF',
@@ -4862,9 +4951,9 @@ const screenStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderRadius: moderateScale(16),
+    borderRadius: moderateScale(18),
     paddingHorizontal: horizontalScale(12),
-    paddingVertical: verticalScale(6),
+    paddingVertical: verticalScale(7),
   },
   personChipText: {
     fontSize: moderateScale(13),
@@ -4875,8 +4964,8 @@ const screenStyles = StyleSheet.create({
   },
   approverBox: {
     borderWidth: 1.5,
-    borderRadius: moderateScale(10),
-    padding: moderateScale(14),
+    borderRadius: moderateScale(12),
+    padding: moderateScale(16),
     marginTop: verticalScale(16),
   },
   itcRow: {
@@ -4894,19 +4983,21 @@ const screenStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: horizontalScale(16),
-    paddingVertical: verticalScale(12),
+    paddingVertical: verticalScale(14),
     borderTopWidth: 1,
-    elevation: 8,
+    elevation: 12,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: -2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
+    shadowOpacity: 0.12,
+    shadowRadius: 8,
+    borderTopLeftRadius: moderateScale(20),
+    borderTopRightRadius: moderateScale(20),
   },
   backButton: {
     flex: 1,
-    borderWidth: 1,
-    borderRadius: moderateScale(8),
-    paddingVertical: verticalScale(12),
+    borderWidth: 1.5,
+    borderRadius: moderateScale(12),
+    paddingVertical: verticalScale(13),
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: horizontalScale(10),
@@ -4914,26 +5005,29 @@ const screenStyles = StyleSheet.create({
   backButtonText: {
     fontSize: moderateScale(15),
     fontFamily: Fonts.bold,
+    letterSpacing: 0.4,
   },
   submitButton: {
     flex: 2,
-    borderRadius: moderateScale(8),
-    paddingVertical: verticalScale(12),
+    borderRadius: moderateScale(12),
+    paddingVertical: verticalScale(13),
     alignItems: 'center',
     justifyContent: 'center',
+    elevation: 3,
   },
   submitButtonText: {
     color: '#FFF',
     fontSize: moderateScale(15),
     fontFamily: Fonts.bold,
+    letterSpacing: 0.5,
   },
   modalOverlay: {
     flex: 1,
     justifyContent: 'flex-end',
   },
   modalCard: {
-    borderTopLeftRadius: moderateScale(20),
-    borderTopRightRadius: moderateScale(20),
+    borderTopLeftRadius: moderateScale(24),
+    borderTopRightRadius: moderateScale(24),
     maxHeight: '80%',
     minHeight: '50%',
     paddingHorizontal: horizontalScale(18),
@@ -4954,12 +5048,13 @@ const screenStyles = StyleSheet.create({
   modalTitle: {
     fontSize: moderateScale(16),
     fontFamily: Fonts.bold,
+    letterSpacing: 0.3,
   },
   modalSearchBox: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderRadius: moderateScale(8),
+    borderRadius: moderateScale(12),
     paddingHorizontal: horizontalScale(12),
     marginVertical: verticalScale(12),
   },
@@ -4973,7 +5068,7 @@ const screenStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: verticalScale(14),
+    paddingVertical: verticalScale(15),
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   modalListText: {
@@ -4985,14 +5080,14 @@ const screenStyles = StyleSheet.create({
     fontSize: moderateScale(14),
   },
   rateBadge: {
-    paddingHorizontal: horizontalScale(8),
+    paddingHorizontal: horizontalScale(10),
     paddingVertical: verticalScale(4),
-    borderRadius: moderateScale(6),
+    borderRadius: moderateScale(12),
   },
   timeModalCard: {
     marginHorizontal: horizontalScale(20),
     marginBottom: verticalScale(100),
-    borderRadius: moderateScale(14),
+    borderRadius: moderateScale(18),
     padding: moderateScale(16),
     elevation: 8,
     shadowColor: '#000',
@@ -5009,7 +5104,7 @@ const screenStyles = StyleSheet.create({
   timeSlotButton: {
     width: '28%',
     borderWidth: 1,
-    borderRadius: moderateScale(8),
+    borderRadius: moderateScale(10),
     paddingVertical: verticalScale(10),
     alignItems: 'center',
     justifyContent: 'center',
@@ -5020,7 +5115,7 @@ const screenStyles = StyleSheet.create({
   personModalCard: {
     marginHorizontal: horizontalScale(20),
     marginBottom: verticalScale(100),
-    borderRadius: moderateScale(14),
+    borderRadius: moderateScale(18),
     paddingTop: moderateScale(16),
     elevation: 8,
     shadowColor: '#000',
@@ -5031,13 +5126,13 @@ const screenStyles = StyleSheet.create({
   },
   modalCancelButton: {
     borderWidth: 1,
-    borderRadius: moderateScale(8),
+    borderRadius: moderateScale(10),
     paddingHorizontal: horizontalScale(16),
     paddingVertical: verticalScale(10),
     marginRight: horizontalScale(10),
   },
   modalSaveButton: {
-    borderRadius: moderateScale(8),
+    borderRadius: moderateScale(10),
     paddingHorizontal: horizontalScale(20),
     paddingVertical: verticalScale(10),
   },

@@ -44,6 +44,12 @@ import {
 } from "../../globalstyles/Metrics";
 import { Fonts } from "../../styles/Fonts";
 
+const serif = Platform.select({
+  ios: "Georgia",
+  android: "serif",
+  default: "serif",
+});
+
 const getInitials = (name) => {
   if (!name) return "AA";
   const parts = String(name).trim().split(/\s+/);
@@ -61,6 +67,18 @@ const AssignApproverScreen = ({ navigation }) => {
   const styles = useMemo(
     () => createStyles(isDark, themeColor, colors),
     [isDark, themeColor, colors]
+  );
+
+  // Permission tone colors (forest / navy / burgundy) - match the styles below
+  const tone = useMemo(
+    () => ({
+      tour: isDark ? "#7fc3a0" : "#2f6b4f",
+      adv: isDark ? "#8fb2e6" : "#274a78",
+      exp: isDark ? "#d79ab3" : "#7a2e4a",
+      off: isDark ? "#74807a" : "#8d948c",
+      muted: isDark ? "#a7aea3" : "#5c665e",
+    }),
+    [isDark]
   );
 
   const authToken = useSelector(
@@ -241,7 +259,8 @@ const AssignApproverScreen = ({ navigation }) => {
       headerTintColor: "#ffffff",
       headerTitleStyle: {
         fontSize: moderateScale(18),
-        fontFamily: Fonts.bold,
+        fontFamily: serif,
+        fontWeight: "700",
         color: "#ffffff",
         letterSpacing: 0.3,
       },
@@ -309,7 +328,15 @@ const AssignApproverScreen = ({ navigation }) => {
         </View>
       ),
     });
-  }, [navigation, activeFilterCount, isDownloading, appliedFilters, themeColor, styles]);
+  }, [
+    navigation,
+    activeFilterCount,
+    isDownloading,
+    appliedFilters,
+    authToken,
+    themeColor,
+    styles,
+  ]);
 
   // -------------------------------------------------------------
   // Searchable Picker Helper
@@ -569,7 +596,7 @@ const AssignApproverScreen = ({ navigation }) => {
                   <Ionicons
                     name="card-outline"
                     size={moderateScale(12)}
-                    color={isDark ? "#94a3b8" : "#64748b"}
+                    color={tone.muted}
                   />
                   <Text style={styles.employeeCode}>{item.employee_code}</Text>
                 </View>
@@ -602,7 +629,7 @@ const AssignApproverScreen = ({ navigation }) => {
             />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.branchLabel}>Assigned Branch</Text>
+            <Text style={styles.branchLabel}>Assigned branch</Text>
             <Text style={styles.branchText} numberOfLines={2}>
               {item.branch_code ? `[${item.branch_code}] ` : ""}
               {item.branch_name || "-"}
@@ -627,7 +654,7 @@ const AssignApproverScreen = ({ navigation }) => {
               <Ionicons
                 name={isTourActive ? "checkmark-circle" : "close-circle"}
                 size={moderateScale(13)}
-                color={isTourActive ? "#059669" : (isDark ? "#64748b" : "#94a3b8")}
+                color={isTourActive ? tone.tour : tone.off}
                 style={{ marginRight: horizontalScale(4) }}
               />
               <Text
@@ -650,7 +677,7 @@ const AssignApproverScreen = ({ navigation }) => {
               <Ionicons
                 name={isAdvActive ? "checkmark-circle" : "close-circle"}
                 size={moderateScale(13)}
-                color={isAdvActive ? "#2563eb" : (isDark ? "#64748b" : "#94a3b8")}
+                color={isAdvActive ? tone.adv : tone.off}
                 style={{ marginRight: horizontalScale(4) }}
               />
               <Text
@@ -673,7 +700,7 @@ const AssignApproverScreen = ({ navigation }) => {
               <Ionicons
                 name={isExpActive ? "checkmark-circle" : "close-circle"}
                 size={moderateScale(13)}
-                color={isExpActive ? "#9333ea" : (isDark ? "#64748b" : "#94a3b8")}
+                color={isExpActive ? tone.exp : tone.off}
                 style={{ marginRight: horizontalScale(4) }}
               />
               <Text
@@ -709,7 +736,7 @@ const AssignApproverScreen = ({ navigation }) => {
                 <Ionicons
                   name="business"
                   size={moderateScale(13)}
-                  color="#0284c7"
+                  color={tone.muted}
                   style={{ marginRight: horizontalScale(4) }}
                 />
                 <Text style={styles.filterChipText} numberOfLines={1}>
@@ -724,7 +751,7 @@ const AssignApproverScreen = ({ navigation }) => {
                   <Ionicons
                     name="close-circle"
                     size={moderateScale(15)}
-                    color="#0284c7"
+                    color={tone.muted}
                   />
                 </TouchableOpacity>
               </View>
@@ -735,7 +762,7 @@ const AssignApproverScreen = ({ navigation }) => {
                 <Ionicons
                   name="person"
                   size={moderateScale(13)}
-                  color="#0284c7"
+                  color={tone.muted}
                   style={{ marginRight: horizontalScale(4) }}
                 />
                 <Text style={styles.filterChipText} numberOfLines={1}>
@@ -752,7 +779,7 @@ const AssignApproverScreen = ({ navigation }) => {
                   <Ionicons
                     name="close-circle"
                     size={moderateScale(15)}
-                    color="#0284c7"
+                    color={tone.muted}
                   />
                 </TouchableOpacity>
               </View>
@@ -766,10 +793,10 @@ const AssignApproverScreen = ({ navigation }) => {
               <Ionicons
                 name="trash-outline"
                 size={moderateScale(13)}
-                color="#ef4444"
+                color="#a33a3a"
                 style={{ marginRight: 2 }}
               />
-              <Text style={styles.clearAllText}>Clear All</Text>
+              <Text style={styles.clearAllText}>Clear all</Text>
             </TouchableOpacity>
           </ScrollView>
         </View>
@@ -780,12 +807,12 @@ const AssignApproverScreen = ({ navigation }) => {
         <View style={styles.countLeft}>
           <MaterialCommunityIcons
             name="shield-account-outline"
-            size={moderateScale(16)}
+            size={moderateScale(17)}
             color={themeColor}
           />
           <Text style={styles.countText}>
             {totalCount > 0
-              ? `Showing ${records.length} of ${totalCount} Approvers`
+              ? `Showing ${records.length} of ${totalCount} approvers`
               : "No approvers assigned"}
           </Text>
         </View>
@@ -815,6 +842,7 @@ const AssignApproverScreen = ({ navigation }) => {
               refreshing={isRefreshing}
               onRefresh={handleRefresh}
               colors={[themeColor]}
+              tintColor={themeColor}
             />
           }
           onEndReached={handleLoadMore}
@@ -836,11 +864,11 @@ const AssignApproverScreen = ({ navigation }) => {
               <View style={styles.emptyIconCircle}>
                 <MaterialCommunityIcons
                   name="shield-account-outline"
-                  size={moderateScale(40)}
-                  color={isDark ? "#64748b" : "#94a3b8"}
+                  size={moderateScale(38)}
+                  color={tone.off}
                 />
               </View>
-              <Text style={styles.emptyTitle}>No Records Found</Text>
+              <Text style={styles.emptyTitle}>No records found</Text>
               <Text style={styles.emptySubtitle}>
                 {activeFilterCount > 0
                   ? "Try adjusting your filters to see more results"
@@ -852,9 +880,7 @@ const AssignApproverScreen = ({ navigation }) => {
                   onPress={handleClearFilter}
                   activeOpacity={0.8}
                 >
-                  <Text style={styles.emptyResetText}>
-                    Clear Filters
-                  </Text>
+                  <Text style={styles.emptyResetText}>Clear filters</Text>
                 </TouchableOpacity>
               )}
             </View>
@@ -887,7 +913,7 @@ const AssignApproverScreen = ({ navigation }) => {
                       color="#ffffff"
                     />
                   </View>
-                  <Text style={styles.modalTitleText}>Filter Approvers</Text>
+                  <Text style={styles.modalTitleText}>Filter approvers</Text>
                 </View>
                 <TouchableOpacity
                   onPress={() => setIsFilterModalVisible(false)}
@@ -901,7 +927,7 @@ const AssignApproverScreen = ({ navigation }) => {
               {/* Modal Body */}
               <ScrollView style={styles.modalBody} showsVerticalScrollIndicator={false}>
                 {/* Branch Selector */}
-                <Text style={styles.inputLabel}>Select Branch</Text>
+                <Text style={styles.inputLabel}>Branch</Text>
                 <TouchableOpacity
                   style={styles.selectorButton}
                   onPress={() =>
@@ -912,7 +938,7 @@ const AssignApproverScreen = ({ navigation }) => {
                   <Ionicons
                     name="business-outline"
                     size={moderateScale(18)}
-                    color={isDark ? "#94a3b8" : "#64748b"}
+                    color={tone.muted}
                     style={{ marginRight: horizontalScale(8) }}
                   />
                   <Text
@@ -930,12 +956,12 @@ const AssignApproverScreen = ({ navigation }) => {
                   <Ionicons
                     name="chevron-down"
                     size={moderateScale(18)}
-                    color={isDark ? "#94a3b8" : "#64748b"}
+                    color={tone.muted}
                   />
                 </TouchableOpacity>
 
                 {/* Employee Selector */}
-                <Text style={styles.inputLabel}>Select Employee</Text>
+                <Text style={styles.inputLabel}>Employee</Text>
                 <TouchableOpacity
                   style={styles.selectorButton}
                   onPress={() =>
@@ -946,7 +972,7 @@ const AssignApproverScreen = ({ navigation }) => {
                   <Ionicons
                     name="person-outline"
                     size={moderateScale(18)}
-                    color={isDark ? "#94a3b8" : "#64748b"}
+                    color={tone.muted}
                     style={{ marginRight: horizontalScale(8) }}
                   />
                   <Text
@@ -959,13 +985,13 @@ const AssignApproverScreen = ({ navigation }) => {
                   >
                     {filterEmployee
                       ? filterEmployee.full_name ||
-                      `(${filterEmployee.code}) ${filterEmployee.name}`
+                        `(${filterEmployee.code}) ${filterEmployee.name}`
                       : "Choose employee..."}
                   </Text>
                   <Ionicons
                     name="chevron-down"
                     size={moderateScale(18)}
-                    color={isDark ? "#94a3b8" : "#64748b"}
+                    color={tone.muted}
                   />
                 </TouchableOpacity>
               </ScrollView>
@@ -988,7 +1014,7 @@ const AssignApproverScreen = ({ navigation }) => {
                   onPress={handleApplyFilter}
                   activeOpacity={0.8}
                 >
-                  <Text style={styles.btnPrimaryText}>Apply Filters</Text>
+                  <Text style={styles.btnPrimaryText}>Apply filters</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -1026,7 +1052,7 @@ const AssignApproverScreen = ({ navigation }) => {
                     />
                   </View>
                   <Text style={styles.modalTitleText}>
-                    {formMode === "edit" ? "Edit Approver" : "Assign Approver"}
+                    {formMode === "edit" ? "Edit approver" : "Assign approver"}
                   </Text>
                 </View>
                 <TouchableOpacity
@@ -1042,7 +1068,7 @@ const AssignApproverScreen = ({ navigation }) => {
               <ScrollView style={styles.modalBody} showsVerticalScrollIndicator={false}>
                 {/* Branch Field */}
                 <Text style={styles.inputLabel}>
-                  Branch <Text style={{ color: "#ef4444" }}>*</Text>
+                  Branch <Text style={{ color: "#a33a3a" }}>*</Text>
                 </Text>
                 <TouchableOpacity
                   style={styles.selectorButton}
@@ -1052,7 +1078,7 @@ const AssignApproverScreen = ({ navigation }) => {
                   <Ionicons
                     name="business-outline"
                     size={moderateScale(18)}
-                    color={isDark ? "#94a3b8" : "#64748b"}
+                    color={tone.muted}
                     style={{ marginRight: horizontalScale(8) }}
                   />
                   <Text
@@ -1070,13 +1096,13 @@ const AssignApproverScreen = ({ navigation }) => {
                   <Ionicons
                     name="chevron-down"
                     size={moderateScale(18)}
-                    color={isDark ? "#94a3b8" : "#64748b"}
+                    color={tone.muted}
                   />
                 </TouchableOpacity>
 
                 {/* Employee Field */}
                 <Text style={styles.inputLabel}>
-                  Employee <Text style={{ color: "#ef4444" }}>*</Text>
+                  Employee <Text style={{ color: "#a33a3a" }}>*</Text>
                 </Text>
                 <TouchableOpacity
                   style={styles.selectorButton}
@@ -1092,7 +1118,7 @@ const AssignApproverScreen = ({ navigation }) => {
                   <Ionicons
                     name="person-outline"
                     size={moderateScale(18)}
-                    color={isDark ? "#94a3b8" : "#64748b"}
+                    color={tone.muted}
                     style={{ marginRight: horizontalScale(8) }}
                   />
                   <Text
@@ -1105,21 +1131,21 @@ const AssignApproverScreen = ({ navigation }) => {
                   >
                     {formEmployee
                       ? formEmployee.full_name ||
-                      `(${formEmployee.code}) ${formEmployee.name}`
+                        `(${formEmployee.code}) ${formEmployee.name}`
                       : "Choose employee"}
                   </Text>
                   <Ionicons
                     name="chevron-down"
                     size={moderateScale(18)}
-                    color={isDark ? "#94a3b8" : "#64748b"}
+                    color={tone.muted}
                   />
                 </TouchableOpacity>
 
                 {/* Approver Permission Checkboxes Section */}
                 <View style={styles.permissionsSection}>
                   <Text style={styles.sectionTitle}>
-                    Approver Permissions{" "}
-                    <Text style={{ color: "#ef4444" }}>*</Text>
+                    Approver permissions{" "}
+                    <Text style={{ color: "#a33a3a" }}>*</Text>
                   </Text>
 
                   {/* Tour Approver Checkbox Tile */}
@@ -1138,16 +1164,16 @@ const AssignApproverScreen = ({ navigation }) => {
                           : "checkbox-blank-outline"
                       }
                       size={moderateScale(22)}
-                      color={tourApprove ? "#059669" : (isDark ? "#64748b" : "#94a3b8")}
+                      color={tourApprove ? tone.tour : tone.off}
                     />
                     <View style={styles.checkboxTextContainer}>
                       <Text
                         style={[
                           styles.checkboxLabel,
-                          tourApprove && { color: isDark ? "#6ee7b7" : "#047857" },
+                          tourApprove && { color: tone.tour },
                         ]}
                       >
-                        Tour Approver
+                        Tour approver
                       </Text>
                       <Text style={styles.checkboxSubLabel}>
                         Authorizes review & approval of tour requests
@@ -1171,16 +1197,16 @@ const AssignApproverScreen = ({ navigation }) => {
                           : "checkbox-blank-outline"
                       }
                       size={moderateScale(22)}
-                      color={advanceApprove ? "#2563eb" : (isDark ? "#64748b" : "#94a3b8")}
+                      color={advanceApprove ? tone.adv : tone.off}
                     />
                     <View style={styles.checkboxTextContainer}>
                       <Text
                         style={[
                           styles.checkboxLabel,
-                          advanceApprove && { color: isDark ? "#93c5fd" : "#1d4ed8" },
+                          advanceApprove && { color: tone.adv },
                         ]}
                       >
-                        Advance Approver
+                        Advance approver
                       </Text>
                       <Text style={styles.checkboxSubLabel}>
                         Authorizes approval of tour travel advance funds
@@ -1204,16 +1230,16 @@ const AssignApproverScreen = ({ navigation }) => {
                           : "checkbox-blank-outline"
                       }
                       size={moderateScale(22)}
-                      color={expenseApprove ? "#9333ea" : (isDark ? "#64748b" : "#94a3b8")}
+                      color={expenseApprove ? tone.exp : tone.off}
                     />
                     <View style={styles.checkboxTextContainer}>
                       <Text
                         style={[
                           styles.checkboxLabel,
-                          expenseApprove && { color: isDark ? "#d8b4fe" : "#7e22ce" },
+                          expenseApprove && { color: tone.exp },
                         ]}
                       >
-                        Expense Approver
+                        Expense approver
                       </Text>
                       <Text style={styles.checkboxSubLabel}>
                         Authorizes approval of travel expense claims
@@ -1248,7 +1274,7 @@ const AssignApproverScreen = ({ navigation }) => {
                     <ActivityIndicator size="small" color="#ffffff" />
                   ) : (
                     <Text style={styles.btnPrimaryText}>
-                      {formMode === "edit" ? "Update Approver" : "Assign Approver"}
+                      {formMode === "edit" ? "Update approver" : "Assign approver"}
                     </Text>
                   )}
                 </TouchableOpacity>
@@ -1298,13 +1324,13 @@ const AssignApproverScreen = ({ navigation }) => {
               <Ionicons
                 name="search-outline"
                 size={moderateScale(18)}
-                color={isDark ? "#94a3b8" : "#64748b"}
+                color={tone.muted}
                 style={{ marginRight: horizontalScale(8) }}
               />
               <TextInput
                 style={styles.pickerSearchInput}
                 placeholder="Type to search..."
-                placeholderTextColor={isDark ? "#64748b" : "#94a3b8"}
+                placeholderTextColor={tone.off}
                 value={pickerConfig.searchQuery}
                 onChangeText={handlePickerSearch}
                 autoCorrect={false}
@@ -1317,7 +1343,7 @@ const AssignApproverScreen = ({ navigation }) => {
                   <Ionicons
                     name="close-circle"
                     size={moderateScale(18)}
-                    color={isDark ? "#94a3b8" : "#94a3b8"}
+                    color={tone.off}
                   />
                 </TouchableOpacity>
               )}
@@ -1361,7 +1387,7 @@ const AssignApproverScreen = ({ navigation }) => {
                       <Ionicons
                         name="chevron-forward"
                         size={moderateScale(16)}
-                        color={isDark ? "#64748b" : "#cbd5e1"}
+                        color={tone.off}
                       />
                     </TouchableOpacity>
                   );
@@ -1374,7 +1400,7 @@ const AssignApproverScreen = ({ navigation }) => {
                     <Ionicons
                       name="alert-circle-outline"
                       size={moderateScale(32)}
-                      color={isDark ? "#64748b" : "#94a3b8"}
+                      color={tone.off}
                     />
                     <Text style={styles.pickerEmptyText}>
                       No matches found
@@ -1393,16 +1419,42 @@ const AssignApproverScreen = ({ navigation }) => {
 export default AssignApproverScreen;
 
 // -------------------------------------------------------------
-// Upgraded Professional Styles
+// Classic / ledger-style theme
 // -------------------------------------------------------------
-const createStyles = (isDark, themeColor, colors) =>
-  StyleSheet.create({
+const createStyles = (isDark, themeColor, colors) => {
+  // ---- Palette ----
+  const P = {
+    bg: isDark ? "#101612" : "#f2f1ea",
+    surface: isDark ? "#17201b" : "#fffefa",
+    surfaceAlt: isDark ? "#1c2721" : "#f7f5ec",
+    rule: isDark ? "#2c382f" : "#d8d4c4",
+    ruleSoft: isDark ? "#232e27" : "#e8e5d8",
+    ink: isDark ? "#ece8dc" : "#1f2a24",
+    inkSoft: isDark ? "#a7aea3" : "#5c665e",
+    inkFaint: isDark ? "#74807a" : "#8d948c",
+    brass: isDark ? "#c4a465" : "#9a7b3f",
+    danger: "#a33a3a",
+    // permission tones: forest / navy / burgundy
+    tour: isDark ? "#7fc3a0" : "#2f6b4f",
+    tourBg: isDark ? "rgba(127,195,160,0.10)" : "#edf4ef",
+    tourBorder: isDark ? "#3f7a5d" : "#b9d3c3",
+    adv: isDark ? "#8fb2e6" : "#274a78",
+    advBg: isDark ? "rgba(143,178,230,0.10)" : "#edf1f8",
+    advBorder: isDark ? "#41608f" : "#bccae2",
+    exp: isDark ? "#d79ab3" : "#7a2e4a",
+    expBg: isDark ? "rgba(215,154,179,0.10)" : "#f7edf1",
+    expBorder: isDark ? "#8a4d67" : "#dbbac7",
+  };
+
+  const R = moderateScale(4); // one small, classic radius everywhere
+
+  return StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: isDark ? "#0f172a" : "#f8fafc",
+      backgroundColor: P.bg,
     },
 
-    // Header Controls
+    // ---------------- Header controls ----------------
     headerRightContainer: {
       flexDirection: "row",
       alignItems: "center",
@@ -1412,25 +1464,26 @@ const createStyles = (isDark, themeColor, colors) =>
     headerIconButton: {
       width: moderateScale(36),
       height: moderateScale(36),
-      borderRadius: moderateScale(18),
-      backgroundColor: "rgba(255, 255, 255, 0.16)",
+      borderRadius: R,
+      backgroundColor: "transparent",
       borderWidth: 1,
-      borderColor: "rgba(255, 255, 255, 0.28)",
+      borderColor: "rgba(255,255,255,0.45)",
       justifyContent: "center",
       alignItems: "center",
       position: "relative",
     },
     headerAddButton: {
-      backgroundColor: "rgba(255, 255, 255, 0.24)",
+      backgroundColor: "rgba(255,255,255,0.16)",
+      borderColor: "rgba(255,255,255,0.7)",
     },
     filterBadge: {
       position: "absolute",
-      top: -verticalScale(4),
-      right: -horizontalScale(4),
-      backgroundColor: "#ef4444",
+      top: -verticalScale(5),
+      right: -horizontalScale(5),
+      backgroundColor: P.brass,
       borderRadius: moderateScale(9),
-      minWidth: moderateScale(18),
-      height: moderateScale(18),
+      minWidth: moderateScale(17),
+      height: moderateScale(17),
       alignItems: "center",
       justifyContent: "center",
       paddingHorizontal: 3,
@@ -1439,16 +1492,16 @@ const createStyles = (isDark, themeColor, colors) =>
     },
     filterBadgeText: {
       color: "#ffffff",
-      fontSize: moderateScale(10),
-      fontWeight: "800",
+      fontSize: moderateScale(9.5),
+      fontWeight: "700",
     },
 
-    // Filter Chips Bar
+    // ---------------- Filter chips bar ----------------
     filterChipContainer: {
-      backgroundColor: isDark ? "#1e293b" : "#ffffff",
-      borderBottomWidth: 1,
-      borderBottomColor: isDark ? "#334155" : "#e2e8f0",
-      paddingVertical: verticalScale(8),
+      backgroundColor: P.surface,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: P.rule,
+      paddingVertical: verticalScale(9),
     },
     filterChipScrollContent: {
       flexDirection: "row",
@@ -1459,17 +1512,17 @@ const createStyles = (isDark, themeColor, colors) =>
     filterChip: {
       flexDirection: "row",
       alignItems: "center",
-      backgroundColor: isDark ? "#0c4a6e" : "#f0f9ff",
-      borderRadius: moderateScale(20),
+      backgroundColor: P.surfaceAlt,
+      borderRadius: R,
       paddingVertical: verticalScale(5),
       paddingHorizontal: horizontalScale(10),
       borderWidth: 1,
-      borderColor: isDark ? "#0284c7" : "#bae6fd",
-      maxWidth: horizontalScale(220),
+      borderColor: P.brass,
+      maxWidth: horizontalScale(230),
     },
     filterChipText: {
       fontSize: moderateScale(11.5),
-      color: isDark ? "#e0f2fe" : "#0369a1",
+      color: P.ink,
       fontFamily: Fonts.medium || "System",
       marginRight: horizontalScale(4),
     },
@@ -1481,40 +1534,41 @@ const createStyles = (isDark, themeColor, colors) =>
       alignItems: "center",
       paddingVertical: verticalScale(5),
       paddingHorizontal: horizontalScale(10),
-      backgroundColor: isDark ? "#450a0a" : "#fef2f2",
-      borderRadius: moderateScale(20),
+      backgroundColor: "transparent",
+      borderRadius: R,
       borderWidth: 1,
-      borderColor: isDark ? "#991b1b" : "#fecaca",
+      borderColor: P.danger,
     },
     clearAllText: {
       fontSize: moderateScale(11.5),
-      color: "#ef4444",
-      fontWeight: "700",
+      color: P.danger,
+      fontWeight: "600",
     },
 
-    // Record Count Header Bar
+    // ---------------- Record count bar ----------------
     countBar: {
       flexDirection: "row",
       justifyContent: "space-between",
       alignItems: "center",
       paddingHorizontal: horizontalScale(16),
       paddingVertical: verticalScale(10),
-      backgroundColor: isDark ? "#1e293b" : "#ffffff",
-      borderBottomWidth: 1,
-      borderBottomColor: isDark ? "#334155" : "#e2e8f0",
+      backgroundColor: P.surface,
+      borderBottomWidth: 2,
+      borderBottomColor: P.brass, // single brass rule, the one accent
     },
     countLeft: {
       flexDirection: "row",
       alignItems: "center",
-      gap: horizontalScale(6),
+      gap: horizontalScale(8),
     },
     countText: {
-      fontSize: moderateScale(12.5),
-      color: isDark ? "#94a3b8" : "#64748b",
-      fontFamily: Fonts.medium || "System",
+      fontSize: moderateScale(13),
+      color: P.inkSoft,
+      fontFamily: serif,
+      fontStyle: "italic",
     },
 
-    // List & Loading
+    // ---------------- List & loading ----------------
     listContent: {
       padding: moderateScale(14),
       paddingBottom: verticalScale(30),
@@ -1528,8 +1582,9 @@ const createStyles = (isDark, themeColor, colors) =>
     loaderText: {
       marginTop: verticalScale(12),
       fontSize: moderateScale(13.5),
-      color: isDark ? "#94a3b8" : "#64748b",
-      fontWeight: "500",
+      color: P.inkSoft,
+      fontFamily: serif,
+      fontStyle: "italic",
     },
     footerLoader: {
       paddingVertical: verticalScale(16),
@@ -1540,10 +1595,12 @@ const createStyles = (isDark, themeColor, colors) =>
     },
     footerText: {
       fontSize: moderateScale(12),
-      color: isDark ? "#94a3b8" : "#64748b",
+      color: P.inkSoft,
+      fontFamily: serif,
+      fontStyle: "italic",
     },
 
-    // Empty State
+    // ---------------- Empty state ----------------
     emptyContainer: {
       alignItems: "center",
       justifyContent: "center",
@@ -1551,60 +1608,61 @@ const createStyles = (isDark, themeColor, colors) =>
       paddingHorizontal: horizontalScale(24),
     },
     emptyIconCircle: {
-      width: moderateScale(76),
-      height: moderateScale(76),
-      borderRadius: moderateScale(38),
-      backgroundColor: isDark ? "#1e293b" : "#f1f5f9",
+      width: moderateScale(72),
+      height: moderateScale(72),
+      borderRadius: moderateScale(36),
+      backgroundColor: P.surface,
       justifyContent: "center",
       alignItems: "center",
       marginBottom: verticalScale(14),
       borderWidth: 1,
-      borderColor: isDark ? "#334155" : "#e2e8f0",
+      borderColor: P.brass,
     },
     emptyTitle: {
-      fontSize: moderateScale(17),
+      fontSize: moderateScale(18),
+      fontFamily: serif,
       fontWeight: "700",
-      color: isDark ? "#f8fafc" : "#1e293b",
-      fontFamily: Fonts.bold || "System",
+      color: P.ink,
     },
     emptySubtitle: {
       fontSize: moderateScale(13),
-      color: isDark ? "#94a3b8" : "#64748b",
+      color: P.inkSoft,
       textAlign: "center",
       marginTop: verticalScale(6),
-      lineHeight: moderateScale(18),
+      lineHeight: moderateScale(19),
       maxWidth: 280,
     },
     emptyResetBtn: {
       marginTop: verticalScale(18),
-      paddingVertical: verticalScale(9),
-      paddingHorizontal: horizontalScale(18),
-      borderRadius: moderateScale(8),
+      paddingVertical: verticalScale(10),
+      paddingHorizontal: horizontalScale(20),
+      borderRadius: R,
     },
     emptyResetText: {
       color: "#ffffff",
       fontSize: moderateScale(12.5),
-      fontWeight: "700",
+      fontWeight: "600",
+      letterSpacing: 0.3,
     },
 
-    // Approver Card
+    // ---------------- Approver card ----------------
     card: {
-      backgroundColor: isDark ? "#1e293b" : "#ffffff",
-      borderRadius: moderateScale(14),
-      padding: moderateScale(14),
+      backgroundColor: P.surface,
+      borderRadius: R,
+      padding: moderateScale(15),
       marginBottom: verticalScale(12),
       borderWidth: 1,
-      borderColor: isDark ? "#334155" : "#e2e8f0",
+      borderColor: P.rule,
+      borderTopWidth: 3,
+      borderTopColor: themeColor, // thick top edge, like a ledger tab
       ...Platform.select({
         ios: {
-          shadowColor: "#000",
-          shadowOffset: { width: 0, height: 2 },
-          shadowOpacity: 0.05,
-          shadowRadius: 5,
+          shadowColor: "#2a2a1e",
+          shadowOffset: { width: 0, height: 1 },
+          shadowOpacity: 0.06,
+          shadowRadius: 2,
         },
-        android: {
-          elevation: 2,
-        },
+        android: { elevation: 1 },
       }),
     },
     cardHeader: {
@@ -1618,21 +1676,24 @@ const createStyles = (isDark, themeColor, colors) =>
       flex: 1,
       marginRight: horizontalScale(8),
     },
+    // monogram seal
     avatarContainer: {
-      width: moderateScale(40),
-      height: moderateScale(40),
-      borderRadius: moderateScale(20),
-      backgroundColor: isDark ? "#334155" : "#f1f5f9",
+      width: moderateScale(44),
+      height: moderateScale(44),
+      borderRadius: moderateScale(22),
+      backgroundColor: P.surfaceAlt,
       borderWidth: 1.5,
-      borderColor: themeColor,
+      borderColor: P.brass,
       justifyContent: "center",
       alignItems: "center",
-      marginRight: horizontalScale(10),
+      marginRight: horizontalScale(11),
     },
     avatarText: {
-      fontSize: moderateScale(13),
-      fontWeight: "800",
+      fontSize: moderateScale(14),
+      fontFamily: serif,
+      fontWeight: "700",
       color: themeColor,
+      letterSpacing: 0.5,
     },
     employeeInfo: {
       flex: 1,
@@ -1644,87 +1705,89 @@ const createStyles = (isDark, themeColor, colors) =>
       gap: horizontalScale(6),
     },
     employeeName: {
-      fontSize: moderateScale(14.5),
-      fontFamily: Fonts.bold || "System",
-      color: isDark ? "#f8fafc" : "#0f172a",
+      fontSize: moderateScale(15.5),
+      fontFamily: serif,
+      color: P.ink,
       fontWeight: "700",
     },
     snoBadge: {
-      backgroundColor: isDark ? "#334155" : "#f1f5f9",
-      paddingHorizontal: horizontalScale(6),
-      paddingVertical: verticalScale(2),
-      borderRadius: moderateScale(6),
+      backgroundColor: "transparent",
+      paddingHorizontal: horizontalScale(5),
+      paddingVertical: verticalScale(1),
+      borderRadius: moderateScale(3),
+      borderWidth: 1,
+      borderColor: P.rule,
     },
     snoText: {
       fontSize: moderateScale(10.5),
-      fontWeight: "700",
-      color: isDark ? "#94a3b8" : "#64748b",
+      fontWeight: "600",
+      color: P.inkFaint,
     },
     codeBadge: {
       flexDirection: "row",
       alignItems: "center",
-      marginTop: verticalScale(2),
+      marginTop: verticalScale(3),
       gap: horizontalScale(4),
     },
     employeeCode: {
       fontSize: moderateScale(11.5),
-      color: isDark ? "#94a3b8" : "#64748b",
+      color: P.inkSoft,
       fontWeight: "500",
+      letterSpacing: 0.3,
     },
     editButton: {
       flexDirection: "row",
       alignItems: "center",
-      backgroundColor: isDark ? "rgba(79, 128, 109, 0.15)" : "#f0fdf4",
+      backgroundColor: "transparent",
       paddingVertical: verticalScale(5),
       paddingHorizontal: horizontalScale(10),
-      borderRadius: moderateScale(8),
+      borderRadius: R,
       borderWidth: 1,
-      borderColor: isDark ? "rgba(79, 128, 109, 0.4)" : "#bbf7d0",
+      borderColor: themeColor,
       gap: horizontalScale(4),
     },
     editText: {
       fontSize: moderateScale(12),
-      fontWeight: "700",
+      fontWeight: "600",
       color: themeColor,
     },
     branchContainer: {
       flexDirection: "row",
       alignItems: "center",
-      backgroundColor: isDark ? "#0f172a" : "#f8fafc",
+      backgroundColor: P.surfaceAlt,
       padding: moderateScale(10),
-      borderRadius: moderateScale(10),
-      marginTop: verticalScale(10),
+      borderRadius: R,
+      marginTop: verticalScale(12),
       borderWidth: 1,
-      borderColor: isDark ? "#334155" : "#f1f5f9",
+      borderColor: P.ruleSoft,
     },
     branchIconBox: {
       width: moderateScale(30),
       height: moderateScale(30),
-      borderRadius: moderateScale(8),
-      backgroundColor: isDark ? "#1e293b" : "#ffffff",
+      borderRadius: R,
+      backgroundColor: P.surface,
       justifyContent: "center",
       alignItems: "center",
-      marginRight: horizontalScale(8),
+      marginRight: horizontalScale(10),
       borderWidth: 1,
-      borderColor: isDark ? "#334155" : "#e2e8f0",
+      borderColor: P.rule,
     },
     branchLabel: {
-      fontSize: moderateScale(10),
-      color: isDark ? "#94a3b8" : "#64748b",
-      fontWeight: "600",
-      textTransform: "uppercase",
-      letterSpacing: 0.3,
+      fontSize: moderateScale(11),
+      color: P.inkFaint,
+      fontFamily: serif,
+      fontStyle: "italic",
     },
     branchText: {
-      fontSize: moderateScale(12.5),
-      color: isDark ? "#e2e8f0" : "#1e293b",
+      fontSize: moderateScale(13),
+      color: P.ink,
       fontWeight: "600",
       marginTop: 1,
     },
     divider: {
       height: 1,
-      backgroundColor: isDark ? "#334155" : "#f1f5f9",
-      marginVertical: verticalScale(10),
+      backgroundColor: P.ruleSoft,
+      marginVertical: verticalScale(11),
     },
     permissionsContainer: {
       flexDirection: "row",
@@ -1734,59 +1797,46 @@ const createStyles = (isDark, themeColor, colors) =>
       gap: verticalScale(6),
     },
     permissionsLabel: {
-      fontSize: moderateScale(11.5),
-      color: isDark ? "#94a3b8" : "#64748b",
-      fontWeight: "600",
+      fontSize: moderateScale(12),
+      color: P.inkSoft,
+      fontFamily: serif,
+      fontStyle: "italic",
     },
     permissionChipsRow: {
       flexDirection: "row",
       gap: horizontalScale(6),
     },
+    // stamp-like, square-ish chips
     permissionChip: {
       flexDirection: "row",
       alignItems: "center",
       paddingVertical: verticalScale(3.5),
       paddingHorizontal: horizontalScale(8),
-      borderRadius: moderateScale(8),
+      borderRadius: moderateScale(3),
       borderWidth: 1,
     },
     permissionChipText: {
       fontSize: moderateScale(11),
       fontWeight: "700",
+      letterSpacing: 0.3,
     },
-    chipActiveTour: {
-      backgroundColor: isDark ? "#064e3b" : "#ecfdf5",
-      borderColor: isDark ? "#059669" : "#a7f3d0",
-    },
-    textActiveTour: {
-      color: isDark ? "#6ee7b7" : "#047857",
-    },
-    chipActiveAdv: {
-      backgroundColor: isDark ? "#1e3a8a" : "#eff6ff",
-      borderColor: isDark ? "#2563eb" : "#bfdbfe",
-    },
-    textActiveAdv: {
-      color: isDark ? "#93c5fd" : "#1d4ed8",
-    },
-    chipActiveExp: {
-      backgroundColor: isDark ? "#581c87" : "#faf5ff",
-      borderColor: isDark ? "#9333ea" : "#e9d5ff",
-    },
-    textActiveExp: {
-      color: isDark ? "#d8b4fe" : "#7e22ce",
-    },
+    chipActiveTour: { backgroundColor: P.tourBg, borderColor: P.tourBorder },
+    textActiveTour: { color: P.tour },
+    chipActiveAdv: { backgroundColor: P.advBg, borderColor: P.advBorder },
+    textActiveAdv: { color: P.adv },
+    chipActiveExp: { backgroundColor: P.expBg, borderColor: P.expBorder },
+    textActiveExp: { color: P.exp },
     chipInactive: {
-      backgroundColor: isDark ? "#0f172a" : "#f8fafc",
-      borderColor: isDark ? "#334155" : "#e2e8f0",
+      backgroundColor: "transparent",
+      borderColor: P.ruleSoft,
+      borderStyle: "dashed",
     },
-    textInactive: {
-      color: isDark ? "#64748b" : "#94a3b8",
-    },
+    textInactive: { color: P.inkFaint },
 
-    // Modal Styles
+    // ---------------- Modals ----------------
     modalBackdrop: {
       flex: 1,
-      backgroundColor: "rgba(0,0,0,0.6)",
+      backgroundColor: isDark ? "rgba(0,0,0,0.72)" : "rgba(28,36,30,0.45)",
       justifyContent: "center",
       alignItems: "center",
       padding: moderateScale(16),
@@ -1796,17 +1846,17 @@ const createStyles = (isDark, themeColor, colors) =>
       maxWidth: 440,
     },
     modalDialog: {
-      backgroundColor: isDark ? "#1e293b" : "#ffffff",
-      borderRadius: moderateScale(16),
+      backgroundColor: P.surface,
+      borderRadius: R,
       overflow: "hidden",
       maxHeight: "90%",
-      elevation: 12,
+      elevation: 10,
       shadowColor: "#000",
-      shadowOffset: { width: 0, height: 6 },
-      shadowOpacity: 0.3,
-      shadowRadius: 10,
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.25,
+      shadowRadius: 8,
       borderWidth: 1,
-      borderColor: isDark ? "#334155" : "#e2e8f0",
+      borderColor: P.rule,
     },
     modalHeader: {
       flexDirection: "row",
@@ -1814,6 +1864,8 @@ const createStyles = (isDark, themeColor, colors) =>
       justifyContent: "space-between",
       paddingHorizontal: horizontalScale(16),
       paddingVertical: verticalScale(14),
+      borderBottomWidth: 2,
+      borderBottomColor: P.brass,
     },
     modalHeaderTitleRow: {
       flexDirection: "row",
@@ -1823,22 +1875,25 @@ const createStyles = (isDark, themeColor, colors) =>
       width: moderateScale(30),
       height: moderateScale(30),
       borderRadius: moderateScale(15),
-      backgroundColor: "rgba(255, 255, 255, 0.2)",
+      borderWidth: 1,
+      borderColor: "rgba(255,255,255,0.55)",
       justifyContent: "center",
       alignItems: "center",
       marginRight: horizontalScale(10),
     },
     modalTitleText: {
-      fontSize: moderateScale(16),
+      fontSize: moderateScale(17),
+      fontFamily: serif,
       fontWeight: "700",
       color: "#ffffff",
-      fontFamily: Fonts.bold || "System",
+      letterSpacing: 0.2,
     },
     modalCloseButton: {
       width: moderateScale(30),
       height: moderateScale(30),
-      borderRadius: moderateScale(15),
-      backgroundColor: "rgba(255, 255, 255, 0.2)",
+      borderRadius: R,
+      borderWidth: 1,
+      borderColor: "rgba(255,255,255,0.45)",
       justifyContent: "center",
       alignItems: "center",
     },
@@ -1847,9 +1902,10 @@ const createStyles = (isDark, themeColor, colors) =>
       paddingVertical: verticalScale(14),
     },
     inputLabel: {
-      fontSize: moderateScale(12.5),
+      fontSize: moderateScale(13),
+      fontFamily: serif,
       fontWeight: "700",
-      color: isDark ? "#cbd5e1" : "#334155",
+      color: P.ink,
       marginBottom: verticalScale(6),
       marginTop: verticalScale(10),
     },
@@ -1857,57 +1913,59 @@ const createStyles = (isDark, themeColor, colors) =>
       flexDirection: "row",
       justifyContent: "space-between",
       alignItems: "center",
-      backgroundColor: isDark ? "#0f172a" : "#f8fafc",
+      backgroundColor: P.surfaceAlt,
       borderWidth: 1,
-      borderColor: isDark ? "#334155" : "#cbd5e1",
-      borderRadius: moderateScale(10),
+      borderColor: P.rule,
+      borderRadius: R,
       paddingHorizontal: horizontalScale(12),
       paddingVertical: verticalScale(12),
     },
     selectorTextSelected: {
       fontSize: moderateScale(13),
-      color: isDark ? "#f8fafc" : "#0f172a",
+      color: P.ink,
       flex: 1,
       fontWeight: "500",
     },
     selectorTextPlaceholder: {
       fontSize: moderateScale(13),
-      color: isDark ? "#64748b" : "#94a3b8",
+      color: P.inkFaint,
       flex: 1,
+      fontStyle: "italic",
     },
     permissionsSection: {
-      marginTop: verticalScale(16),
+      marginTop: verticalScale(18),
       paddingTop: verticalScale(12),
       borderTopWidth: 1,
-      borderTopColor: isDark ? "#334155" : "#f1f5f9",
+      borderTopColor: P.rule,
     },
     sectionTitle: {
-      fontSize: moderateScale(13.5),
+      fontSize: moderateScale(14),
+      fontFamily: serif,
       fontWeight: "700",
-      color: isDark ? "#f8fafc" : "#0f172a",
+      color: P.ink,
       marginBottom: verticalScale(10),
     },
     permissionCardTile: {
       flexDirection: "row",
       alignItems: "center",
       padding: moderateScale(12),
-      backgroundColor: isDark ? "#0f172a" : "#f8fafc",
-      borderRadius: moderateScale(10),
+      backgroundColor: P.surfaceAlt,
+      borderRadius: R,
       borderWidth: 1,
-      borderColor: isDark ? "#334155" : "#e2e8f0",
+      borderColor: P.rule,
       marginBottom: verticalScale(8),
     },
     permissionCardTileActiveTour: {
-      backgroundColor: isDark ? "rgba(5, 150, 105, 0.1)" : "#ecfdf5",
-      borderColor: isDark ? "#059669" : "#a7f3d0",
+      backgroundColor: P.tourBg,
+      borderColor: P.tour,
     },
     permissionCardTileActiveAdv: {
-      backgroundColor: isDark ? "rgba(37, 99, 235, 0.1)" : "#eff6ff",
-      borderColor: isDark ? "#2563eb" : "#bfdbfe",
+      backgroundColor: P.advBg,
+      borderColor: P.adv,
     },
     permissionCardTileActiveExp: {
-      backgroundColor: isDark ? "rgba(147, 51, 234, 0.1)" : "#faf5ff",
-      borderColor: isDark ? "#9333ea" : "#e9d5ff",
+      backgroundColor: P.expBg,
+      borderColor: P.exp,
     },
     checkboxTextContainer: {
       marginLeft: horizontalScale(10),
@@ -1916,11 +1974,11 @@ const createStyles = (isDark, themeColor, colors) =>
     checkboxLabel: {
       fontSize: moderateScale(13.5),
       fontWeight: "700",
-      color: isDark ? "#f8fafc" : "#0f172a",
+      color: P.ink,
     },
     checkboxSubLabel: {
       fontSize: moderateScale(11),
-      color: isDark ? "#94a3b8" : "#64748b",
+      color: P.inkSoft,
       marginTop: verticalScale(1),
     },
     modalFooter: {
@@ -1928,14 +1986,14 @@ const createStyles = (isDark, themeColor, colors) =>
       paddingHorizontal: horizontalScale(18),
       paddingVertical: verticalScale(14),
       borderTopWidth: 1,
-      borderTopColor: isDark ? "#334155" : "#e2e8f0",
+      borderTopColor: P.rule,
       gap: horizontalScale(12),
-      backgroundColor: isDark ? "#1e293b" : "#ffffff",
+      backgroundColor: P.surface,
     },
     modalFooterButton: {
       flex: 1,
       paddingVertical: verticalScale(12),
-      borderRadius: moderateScale(10),
+      borderRadius: R,
       alignItems: "center",
       justifyContent: "center",
     },
@@ -1944,41 +2002,41 @@ const createStyles = (isDark, themeColor, colors) =>
       color: "#ffffff",
       fontSize: moderateScale(14),
       fontWeight: "700",
-      letterSpacing: 0.2,
+      letterSpacing: 0.4,
     },
     btnSecondary: {
-      backgroundColor: isDark ? "#334155" : "#f1f5f9",
+      backgroundColor: "transparent",
       borderWidth: 1,
-      borderColor: isDark ? "#475569" : "#e2e8f0",
+      borderColor: P.rule,
     },
     btnSecondaryText: {
-      color: isDark ? "#cbd5e1" : "#475569",
+      color: P.inkSoft,
       fontSize: moderateScale(14),
       fontWeight: "600",
     },
 
-    // Searchable Picker Modal
+    // ---------------- Searchable picker ----------------
     pickerOverlay: {
       flex: 1,
-      backgroundColor: "rgba(0,0,0,0.6)",
+      backgroundColor: "rgba(0,0,0,0.55)",
       justifyContent: "center",
       alignItems: "center",
       padding: moderateScale(20),
     },
     pickerContainer: {
-      backgroundColor: isDark ? "#1e293b" : "#ffffff",
-      borderRadius: moderateScale(16),
+      backgroundColor: P.surface,
+      borderRadius: R,
       maxHeight: "80%",
       width: "100%",
       maxWidth: 440,
       overflow: "hidden",
-      elevation: 12,
+      elevation: 10,
       shadowColor: "#000",
-      shadowOffset: { width: 0, height: 6 },
-      shadowOpacity: 0.3,
-      shadowRadius: 10,
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.25,
+      shadowRadius: 8,
       borderWidth: 1,
-      borderColor: isDark ? "#334155" : "#e2e8f0",
+      borderColor: P.rule,
     },
     pickerHeader: {
       flexDirection: "row",
@@ -1986,29 +2044,31 @@ const createStyles = (isDark, themeColor, colors) =>
       alignItems: "center",
       paddingHorizontal: horizontalScale(16),
       paddingVertical: verticalScale(14),
+      borderBottomWidth: 2,
+      borderBottomColor: P.brass,
     },
     pickerTitle: {
-      fontSize: moderateScale(15.5),
+      fontSize: moderateScale(16),
+      fontFamily: serif,
       fontWeight: "700",
       color: "#ffffff",
-      fontFamily: Fonts.bold || "System",
     },
     pickerSearchBox: {
       flexDirection: "row",
       alignItems: "center",
-      backgroundColor: isDark ? "#0f172a" : "#f1f5f9",
-      borderRadius: moderateScale(10),
+      backgroundColor: P.surfaceAlt,
+      borderRadius: R,
       marginHorizontal: horizontalScale(14),
       marginVertical: verticalScale(10),
       paddingHorizontal: horizontalScale(12),
       paddingVertical: verticalScale(9),
       borderWidth: 1,
-      borderColor: isDark ? "#334155" : "#e2e8f0",
+      borderColor: P.rule,
     },
     pickerSearchInput: {
       flex: 1,
       fontSize: moderateScale(13),
-      color: isDark ? "#f8fafc" : "#0f172a",
+      color: P.ink,
       padding: 0,
     },
     pickerLoaderBox: {
@@ -2027,21 +2087,24 @@ const createStyles = (isDark, themeColor, colors) =>
       width: moderateScale(28),
       height: moderateScale(28),
       borderRadius: moderateScale(14),
-      backgroundColor: isDark ? "#0f172a" : "#f1f5f9",
+      backgroundColor: P.surfaceAlt,
+      borderWidth: 1,
+      borderColor: P.rule,
       justifyContent: "center",
       alignItems: "center",
       marginRight: horizontalScale(10),
     },
     pickerItemText: {
       fontSize: moderateScale(13),
-      color: isDark ? "#e2e8f0" : "#1e293b",
+      color: P.ink,
       flex: 1,
       marginRight: horizontalScale(8),
       fontWeight: "500",
     },
     pickerSeparator: {
-      height: 1,
-      backgroundColor: isDark ? "#334155" : "#f1f5f9",
+      height: StyleSheet.hairlineWidth,
+      backgroundColor: P.rule,
+      marginHorizontal: horizontalScale(16),
     },
     pickerEmptyBox: {
       paddingVertical: verticalScale(35),
@@ -2051,6 +2114,9 @@ const createStyles = (isDark, themeColor, colors) =>
     },
     pickerEmptyText: {
       fontSize: moderateScale(13),
-      color: isDark ? "#64748b" : "#94a3b8",
+      color: P.inkFaint,
+      fontFamily: serif,
+      fontStyle: "italic",
     },
   });
+};

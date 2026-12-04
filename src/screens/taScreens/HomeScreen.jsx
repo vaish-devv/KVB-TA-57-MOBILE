@@ -17,6 +17,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { horizontalScale, verticalScale, moderateScale } from "../../globalstyles/Metrics";
 import { getCustomColors } from "../../styles/CustomColors";
 import { Fonts } from "../../styles/Fonts";
+import { useEmployeeDetailsUpdateQuery } from "../../redux/rtk_query/apiSlice";
 
 // Icon library: MaterialCommunityIcons
 import { MaterialCommunityIcons } from "@expo/vector-icons";
@@ -42,6 +43,10 @@ export default function DashboardScreen() {
 
   const { openDrawer = () => {}, permittedList = [] } = route?.params || {};
   const user = useSelector((state) => state.auth?.user);
+  const employeeId = user?.employee_id || user?.user_id || user?.id;
+  const { data: employeeDetails } = useEmployeeDetailsUpdateQuery(employeeId, {
+    skip: !employeeId,
+  });
   const isFocused = useIsFocused();
 
   const getGreeting = () => {
@@ -203,12 +208,18 @@ export default function DashboardScreen() {
     }
   }, [isFocused, permittedList]);
 
-  // Support employee name / full name / name / code across all user schemas
+  // Prefer the employee profile name, then use the name fields returned at login.
   const displayName =
+    employeeDetails?.name ||
+    employeeDetails?.employee_name ||
+    employeeDetails?.full_name ||
+    employeeDetails?.data?.name ||
+    employeeDetails?.data?.employee_name ||
+    employeeDetails?.data?.full_name ||
     user?.name ||
     user?.employee_name ||
     user?.full_name ||
-    (user?.code ? `Emp ID: ${user.code}` : "Traveler");
+    "";
 
   const initials = getInitials(displayName);
 

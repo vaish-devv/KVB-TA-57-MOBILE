@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo, useCallback, useLayoutEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useLayoutEffect } from 'react';
 import {
   View,
   Text,
@@ -9,6 +9,7 @@ import {
   Platform,
   UIManager,
   TextInput,
+  ActivityIndicator,
   KeyboardAvoidingView,
   Animated,
   Alert,
@@ -196,45 +197,6 @@ const formatYesNoToBinary = (val) => {
   return '0';
 };
 
-const parseDateForMinMaxRange = (dateString, isEndDate = false) => {
-  if (!dateString) return null;
-  try {
-    let date = new Date(dateString.replace(/-/g, '/'));
-
-    if (isNaN(date.getTime())) {
-      const monthMap = {
-        'Jan': 0, 'Feb': 1, 'Mar': 2, 'Apr': 3, 'May': 4, 'Jun': 5,
-        'Jul': 6, 'Aug': 7, 'Sep': 8, 'Oct': 9, 'Nov': 10, 'Dec': 11
-      };
-      const parts = dateString.match(/^(\d{2})-(\w{3})-(\d{4})$/);
-      if (parts) {
-        const [, day, monthAbbr, year] = parts;
-        const monthNum = monthMap[monthAbbr];
-        if (monthNum !== undefined) {
-          date = new Date(Number(year), monthNum, Number(day));
-        } else {
-          return null;
-        }
-      } else {
-        return null;
-      }
-    }
-
-    if (isNaN(date.getTime())) {
-      return null;
-    }
-
-    if (isEndDate) {
-      date.setHours(23, 59, 59, 999);
-    } else {
-      date.setHours(0, 0, 0, 0);
-    }
-    return date;
-  } catch (error) {
-    return null;
-  }
-};
-
 const calculateHoursDifference = (fromDateStr, toDateStr) => {
   if (!fromDateStr || !toDateStr) return '0.00';
   const start = parseCustomDate(fromDateStr);
@@ -246,26 +208,38 @@ const calculateHoursDifference = (fromDateStr, toDateStr) => {
   return hours.toFixed(2);
 };
 
-const EditableRow = ({ label, value, onChangeText, isEditing, keyboardType = 'default', multiline = false, placeholder = '', placeholderTextColor, isDisabled = false, isDatePicker = false, onPressDatePicker = null, isRequired = false, styles, CustomColors }) => (
-  <View style={styles.detailItemContainer}>
+const EMPTY_TRAVEL_EXPENSE_DETAILS = [];
+
+const EditableRow = ({ label, value, onChangeText, isEditing, keyboardType = 'default', multiline = false, placeholder = '', placeholderTextColor, isDisabled = false, isDatePicker = false, onPressDatePicker = null, isRequired = false, styles, CustomColors, containerStyle = null, iconName = null }) => (
+  <View style={[styles.detailItemContainer, containerStyle]}>
     <View style={styles.labelContainer}>
-      <Text allowFontScaling={false} style={styles.detailLabel}>{label}:</Text>
-      {isRequired && <Text allowFontScaling={false} style={{ color: CustomColors.dangerRed }}>*</Text>}
+      <Text allowFontScaling={false} style={styles.detailLabel}>{label}</Text>
+      {isRequired && <Text allowFontScaling={false} style={styles.requiredMark}> *</Text>}
     </View>
     {isEditing ? (
       isDatePicker ? (
         <TouchableOpacity
           onPress={onPressDatePicker}
           disabled={isDisabled}
+          activeOpacity={0.7}
           style={[styles.editableTextInput, isDisabled && styles.disabledInput]}
         >
-          <Text allowFontScaling={false} style={[styles.actionSheetTriggerButtonText, !value && styles.placeholderText, isDisabled && styles.disabledText]}>
+          <Text
+            allowFontScaling={false}
+            numberOfLines={1}
+            style={[styles.actionSheetTriggerButtonText, !value && styles.placeholderText, isDisabled && styles.disabledText]}
+          >
             {value && value !== 'N/A' ? value : placeholder}
           </Text>
+          <MaterialIcons
+            name="event"
+            size={moderateScale(18)}
+            color={isDisabled ? CustomColors.disableText : CustomColors.appThemeColor}
+          />
         </TouchableOpacity>
       ) : (
         <TextInput allowFontScaling={false}
-          style={[styles.editableTextInput, multiline && styles.multilineInput, isDisabled && styles.disabledInput]}
+          style={[styles.editableTextInput, multiline && styles.multilineInput, isDisabled && styles.disabledInput, isDisabled && styles.disabledText]}
           value={value !== undefined && value !== null ? String(value) : ''}
           onChangeText={onChangeText}
           keyboardType={keyboardType}
@@ -328,10 +302,6 @@ const DailyReimbursementScreen = ({ route }) => {
     { name: 'No', value: 'No' },
   ]);
 
-  const cityOptions = [
-    { name: 'Joka', value: 'Joka' },
-  ];
-
   const [claimStatusId, setClaimStatusId] = useState(null);
 
   const [showDatePicker, setShowDatePicker] = useState(false);
@@ -343,23 +313,10 @@ const DailyReimbursementScreen = ({ route }) => {
   const [expandedItems, setExpandedItems] = useState({});
 
   const dispatch = useDispatch();
-  const travelExpenseDetails = useSelector(state => state.travelExpenseDetails.details);
-
-  const minDate = useMemo(() => {
-    if (claimdata?.startdate) {
-      const parsedStartDate = parseDateForMinMaxRange(claimdata.startdate, false);
-      return parsedStartDate || new Date(2000, 0, 1, 0, 0, 0);
-    }
-    return new Date(2000, 0, 1, 0, 0, 0);
-  }, [claimdata?.startdate]);
-
-  const maxDate = useMemo(() => {
-    if (claimdata?.enddate) {
-      const parsedEndDate = parseDateForMinMaxRange(claimdata.enddate, true);
-      return parsedEndDate || new Date(2050, 11, 31, 23, 59, 59);
-    }
-    return new Date(2050, 11, 31, 23, 59, 59);
-  }, [claimdata?.enddate]);
+  const storedTravelExpenseDetails = useSelector(state => state.travelExpenseDetails?.details);
+  const travelExpenseDetails = Array.isArray(storedTravelExpenseDetails)
+    ? storedTravelExpenseDetails
+    : EMPTY_TRAVEL_EXPENSE_DETAILS;
 
   const [triggerGetAllowance] = useLazyGetAllowanceQuery();
   const [eligibleDailyRate, setEligibleDailyRate] = useState('1500');
@@ -412,134 +369,297 @@ const DailyReimbursementScreen = ({ route }) => {
       flex: 1,
       backgroundColor: CustomColors.appScreenColor,
     },
+    screenContent: {
+      flexGrow: 1,
+      paddingTop: verticalScale(16),
+      paddingBottom: verticalScale(120),
+      paddingHorizontal: horizontalScale(16),
+    },
+
+    /* ---------- Travel summary card ---------- */
     sectionCard: {
       backgroundColor: CustomColors.cardBackground,
-      borderRadius: moderateScale(15),
-      padding: moderateScale(25),
-      marginBottom: verticalScale(25),
+      borderRadius: moderateScale(16),
+      marginBottom: verticalScale(22),
       shadowColor: CustomColors.iconBlack,
-      shadowOffset: { width: 0, height: verticalScale(4) },
-      shadowOpacity: 0.08,
+      shadowOffset: { width: 0, height: verticalScale(3) },
+      shadowOpacity: 0.07,
       shadowRadius: moderateScale(8),
-      elevation: 5,
-      borderLeftWidth: moderateScale(8),
-      borderLeftColor: CustomColors.appThemeColor,
-      margin: horizontalScale(10)
+      elevation: 3,
+      borderWidth: 1,
+      borderColor: CustomColors.borderLight,
+      overflow: 'hidden',
+    },
+    summaryHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingVertical: verticalScale(14),
+      paddingHorizontal: horizontalScale(16),
+      backgroundColor: CustomColors.appThemeColor,
+    },
+    summaryHeaderIcon: {
+      width: moderateScale(36),
+      height: moderateScale(36),
+      borderRadius: moderateScale(10),
+      backgroundColor: 'rgba(255,255,255,0.18)',
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginRight: horizontalScale(12),
+    },
+    summaryHeaderTextWrap: {
+      flex: 1,
     },
     sectionTitle: {
-      fontSize: moderateScale(22),
-      fontWeight: '700',
-      marginBottom: verticalScale(15),
-      color: CustomColors.appThemeColor,
-      borderBottomWidth: 1,
-      borderBottomColor: CustomColors.lightGray,
-      paddingBottom: verticalScale(10),
+      fontSize: moderateScale(16),
+      color: CustomColors.textWhite,
       fontFamily: Fonts.bold,
     },
-    detailRow: {
+    summarySubTitle: {
+      fontSize: moderateScale(12),
+      color: 'rgba(255,255,255,0.8)',
+      fontFamily: Fonts.regular,
+      marginTop: verticalScale(2),
+    },
+    summaryBody: {
+      padding: moderateScale(16),
       flexDirection: 'row',
-      alignItems: 'flex-start',
-      marginBottom: verticalScale(12),
-      justifyContent: 'space-between',
       flexWrap: 'wrap',
+    },
+    summaryCell: {
+      width: '50%',
+      paddingRight: horizontalScale(8),
+      marginBottom: verticalScale(14),
+    },
+    summaryCellFull: {
+      width: '100%',
+      paddingRight: 0,
+      marginBottom: 0,
+    },
+    summaryLabel: {
+      color: CustomColors.textGray2,
+      fontSize: moderateScale(11),
+      letterSpacing: 0.6,
+      textTransform: 'uppercase',
+      fontFamily: Fonts.medium,
+      marginBottom: verticalScale(3),
+    },
+    summaryValue: {
+      color: CustomColors.textDark,
+      fontSize: moderateScale(14),
+      fontFamily: Fonts.semiBold,
+    },
+    gradeBadge: {
+      alignSelf: 'flex-start',
+      paddingVertical: verticalScale(3),
+      paddingHorizontal: horizontalScale(10),
+      borderRadius: moderateScale(20),
+      backgroundColor: CustomColors.appThemeColor + '18',
+    },
+    gradeBadgeText: {
+      color: CustomColors.appThemeColor,
+      fontSize: moderateScale(13),
+      fontFamily: Fonts.bold,
+    },
+
+    /* ---------- Section heading row ---------- */
+    expenseTitleRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginBottom: verticalScale(14),
+    },
+    titleTextWrap: {
+      flex: 1,
+      paddingRight: horizontalScale(10),
+    },
+    mainHeading: {
+      fontSize: moderateScale(17),
+      color: CustomColors.textDark,
+      fontFamily: Fonts.bold,
+    },
+    mainSubHeading: {
+      fontSize: moderateScale(12),
+      color: CustomColors.textGray2,
+      fontFamily: Fonts.regular,
+      marginTop: verticalScale(2),
     },
     plusicon: {
       flexDirection: 'row',
-      alignItems: 'flex-start',
-      marginBottom: verticalScale(12),
-      justifyContent: 'space-between',
-      flexWrap: 'wrap',
-      left: verticalScale(-25)
-    },
-    boldText: {
-      fontWeight: '600',
-      color: CustomColors.textDark,
-      fontSize: moderateScale(15),
-      marginRight: horizontalScale(10),
-      minWidth: horizontalScale(120),
-      fontFamily: Fonts.semiBold,
-    },
-    mainHeading: {
-      fontSize: moderateScale(20),
-      fontWeight: 'bold',
-      color: CustomColors.appThemeColor,
-      marginVertical: verticalScale(15),
-      marginHorizontal: verticalScale(20),
-      fontFamily: Fonts.bold,
-    },
-    expenseItemCard: {
-      backgroundColor: CustomColors.cardBackground,
-      borderRadius: moderateScale(12),
-      marginBottom: verticalScale(15),
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingVertical: verticalScale(9),
+      paddingHorizontal: horizontalScale(14),
+      borderRadius: moderateScale(24),
+      backgroundColor: CustomColors.appThemeColor,
       shadowColor: CustomColors.iconBlack,
       shadowOffset: { width: 0, height: verticalScale(2) },
-      shadowOpacity: 0.05,
-      shadowRadius: moderateScale(6),
+      shadowOpacity: 0.15,
+      shadowRadius: moderateScale(4),
       elevation: 3,
+    },
+    plusiconText: {
+      color: CustomColors.textWhite,
+      fontSize: moderateScale(13),
+      fontFamily: Fonts.semiBold,
+      marginLeft: horizontalScale(4),
+    },
+
+    /* ---------- Item card ---------- */
+    expenseItemCard: {
+      backgroundColor: CustomColors.cardBackground,
+      borderRadius: moderateScale(14),
+      marginBottom: verticalScale(14),
+      shadowColor: CustomColors.iconBlack,
+      shadowOffset: { width: 0, height: verticalScale(2) },
+      shadowOpacity: 0.06,
+      shadowRadius: moderateScale(6),
+      elevation: 2,
       overflow: 'hidden',
-      borderColor: CustomColors.lightGray,
+      borderColor: CustomColors.borderLight,
       borderWidth: 1,
+      borderLeftWidth: moderateScale(4),
+      borderLeftColor: CustomColors.appThemeColor,
     },
     cardHeader: {
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
-      paddingVertical: verticalScale(18),
-      paddingHorizontal: horizontalScale(20),
-      backgroundColor: CustomColors.backgroundGray2,
+      paddingVertical: verticalScale(12),
+      paddingHorizontal: horizontalScale(14),
+      backgroundColor: CustomColors.cardBackground,
+    },
+    cardHeaderExpanded: {
       borderBottomWidth: 1,
-      borderBottomColor: CustomColors.lightGray,
+      borderBottomColor: CustomColors.borderLight,
+    },
+    cardIndexBadge: {
+      width: moderateScale(30),
+      height: moderateScale(30),
+      borderRadius: moderateScale(15),
+      backgroundColor: CustomColors.appThemeColor + '18',
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginRight: horizontalScale(12),
+    },
+    cardIndexText: {
+      color: CustomColors.appThemeColor,
+      fontSize: moderateScale(13),
+      fontFamily: Fonts.bold,
+    },
+    cardHeaderMain: {
+      flex: 1,
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
+    cardHeaderTextWrap: {
+      flex: 1,
+      paddingRight: horizontalScale(8),
     },
     headerRightContainer: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: horizontalScale(12),
+      gap: horizontalScale(10),
+    },
+    iconButton: {
+      width: moderateScale(32),
+      height: moderateScale(32),
+      borderRadius: moderateScale(16),
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: CustomColors.backgroundGray2,
+    },
+    iconButtonDanger: {
+      backgroundColor: (CustomColors.dangerRed || '#D93025') + '14',
     },
     cardTitle: {
-      fontSize: moderateScale(17),
-      fontWeight: '600',
+      fontSize: moderateScale(14),
       color: CustomColors.textDark,
-      flex: 1,
-      paddingRight: horizontalScale(10),
       fontFamily: Fonts.semiBold,
     },
-    toggleIcon: {
-      fontSize: moderateScale(22),
+    cardSubtitle: {
+      fontSize: moderateScale(12),
+      color: CustomColors.textGray2,
+      fontFamily: Fonts.regular,
+      marginTop: verticalScale(2),
+    },
+    amountPill: {
+      paddingVertical: verticalScale(3),
+      paddingHorizontal: horizontalScale(9),
+      borderRadius: moderateScale(12),
+      backgroundColor: CustomColors.appThemeColor + '14',
+      marginRight: horizontalScale(2),
+    },
+    amountPillText: {
       color: CustomColors.appThemeColor,
-      fontWeight: 'bold',
+      fontSize: moderateScale(12),
+      fontFamily: Fonts.bold,
     },
     cardContent: {
-      padding: moderateScale(20),
-      paddingLeft: horizontalScale(25),
-      borderLeftWidth: moderateScale(5),
-      borderLeftColor: CustomColors.lightGray,
+      paddingHorizontal: moderateScale(14),
+      paddingTop: moderateScale(14),
+      paddingBottom: moderateScale(6),
     },
+    groupHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginBottom: verticalScale(10),
+      marginTop: verticalScale(2),
+    },
+    groupHeaderText: {
+      color: CustomColors.appThemeColor,
+      fontSize: moderateScale(11),
+      letterSpacing: 0.8,
+      textTransform: 'uppercase',
+      fontFamily: Fonts.bold,
+      marginLeft: horizontalScale(6),
+    },
+    groupHeaderLine: {
+      flex: 1,
+      height: StyleSheet.hairlineWidth,
+      backgroundColor: CustomColors.borderLight,
+      marginLeft: horizontalScale(10),
+    },
+    fieldRow: {
+      flexDirection: 'row',
+      gap: horizontalScale(12),
+    },
+    fieldHalf: {
+      flex: 1,
+    },
+
+    /* ---------- Fields ---------- */
     detailItemContainer: {
-      marginBottom: verticalScale(12),
+      marginBottom: verticalScale(14),
     },
     detailLabel: {
-      fontWeight: '600',
-      color: CustomColors.textDark,
-      fontSize: moderateScale(15),
-      marginBottom: verticalScale(4),
-      fontFamily: Fonts.semiBold,
+      color: CustomColors.textGray2,
+      fontSize: moderateScale(12),
+      fontFamily: Fonts.medium,
+    },
+    requiredMark: {
+      color: CustomColors.dangerRed,
+      fontSize: moderateScale(12),
+      fontFamily: Fonts.bold,
     },
     detailValueText: {
-      fontSize: moderateScale(15),
-      color: CustomColors.textDarkGray,
-      lineHeight: moderateScale(22),
+      flex: 1,
+      fontSize: moderateScale(14),
+      color: CustomColors.textDark,
+      lineHeight: moderateScale(20),
       fontFamily: Fonts.regular,
-      paddingHorizontal: horizontalScale(5),
+      textAlign: 'right',
     },
     editableTextInput: {
       borderWidth: 1,
-      borderColor: CustomColors.lightGray,
-      borderRadius: moderateScale(8),
+      borderColor: CustomColors.borderLight,
+      borderRadius: moderateScale(10),
       paddingVertical: verticalScale(10),
-      paddingHorizontal: horizontalScale(10),
+      paddingHorizontal: horizontalScale(12),
+      minHeight: verticalScale(46),
       fontSize: moderateScale(14),
       color: CustomColors.textDark,
       fontFamily: Fonts.regular,
+      backgroundColor: CustomColors.backgroundGray2,
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
@@ -550,70 +670,32 @@ const DailyReimbursementScreen = ({ route }) => {
       paddingTop: verticalScale(10),
       paddingBottom: verticalScale(10),
     },
-    noItemsText: {
-      fontSize: moderateScale(16),
-      color: CustomColors.textGray,
-      textAlign: 'center',
-      marginTop: verticalScale(20),
-      fontStyle: 'italic',
-      fontFamily: Fonts.Italic,
-    },
-    bottomActionBar: {
-      position: 'absolute',
-      bottom: 0,
-      left: 0,
-      right: 0,
-      backgroundColor: CustomColors.bottomNavBarColor,
-      paddingVertical: verticalScale(12),
-      paddingHorizontal: horizontalScale(16),
-      borderTopWidth: 1,
-      borderTopColor: CustomColors.lightGray,
-      elevation: 8,
+    labelContainer: {
       flexDirection: 'row',
-      justifyContent: 'space-between',
-      gap: horizontalScale(12),
-      height: verticalScale(75),
-    },
-    actionButton: {
-      flex: 1,
-      borderRadius: moderateScale(8),
       alignItems: 'center',
-      justifyContent: 'center',
-      height: verticalScale(48),
-    },
-    submitButton: {
-      backgroundColor: CustomColors.appThemeColor,
-    },
-    backButton: {
-      backgroundColor: CustomColors.mediumGray || '#8C9BA5',
-    },
-    actionButtonText: {
-      color: CustomColors.textWhite,
-      fontWeight: '700',
-      fontSize: moderateScale(16),
-      fontFamily: Fonts.bold,
+      marginBottom: verticalScale(5),
     },
     dropdownLabel: {
-      fontWeight: '600',
-      color: CustomColors.textDark,
-      fontSize: moderateScale(15),
-      marginBottom: verticalScale(4),
-      fontFamily: Fonts.semiBold,
+      color: CustomColors.textGray2,
+      fontSize: moderateScale(12),
+      marginBottom: verticalScale(5),
+      fontFamily: Fonts.medium,
     },
     actionSheetTriggerButton: {
       borderWidth: 1,
-      borderColor: CustomColors.lightGray,
-      borderRadius: moderateScale(8),
-      paddingVertical: verticalScale(12),
+      borderColor: CustomColors.borderLight,
+      borderRadius: moderateScale(10),
+      paddingVertical: verticalScale(10),
       paddingHorizontal: horizontalScale(12),
-      minHeight: verticalScale(45),
+      minHeight: verticalScale(46),
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
-      marginBottom: verticalScale(12),
+      marginBottom: verticalScale(14),
+      backgroundColor: CustomColors.backgroundGray2,
     },
     actionSheetTriggerButtonText: {
-      fontSize: moderateScale(15),
+      fontSize: moderateScale(14),
       color: CustomColors.textDark,
       flex: 1,
       fontFamily: Fonts.regular,
@@ -622,7 +704,7 @@ const DailyReimbursementScreen = ({ route }) => {
       color: CustomColors.textLightGray,
     },
     dropdownArrow: {
-      fontSize: moderateScale(16),
+      fontSize: moderateScale(12),
       color: CustomColors.textDarkGray,
     },
     actionSheetItem: {
@@ -650,10 +732,99 @@ const DailyReimbursementScreen = ({ route }) => {
     disabledInput: {
       backgroundColor: CustomColors.disableInput,
     },
-    labelContainer: {
-      flexDirection: 'row',
+
+    /* ---------- Empty / loading ---------- */
+    noItemsText: {
+      fontSize: moderateScale(13),
+      color: CustomColors.textGray,
+      textAlign: 'center',
+      fontFamily: Fonts.regular,
+      lineHeight: moderateScale(19),
+    },
+    loadingState: {
       alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: CustomColors.cardBackground,
+      borderRadius: moderateScale(16),
+      borderWidth: 1,
+      borderColor: CustomColors.borderLight,
+      paddingVertical: verticalScale(32),
+      paddingHorizontal: horizontalScale(20),
+    },
+    emptyStateCard: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: CustomColors.cardBackground,
+      borderRadius: moderateScale(16),
+      borderWidth: 1,
+      borderStyle: 'dashed',
+      borderColor: CustomColors.borderLight,
+      paddingVertical: verticalScale(32),
+      paddingHorizontal: horizontalScale(20),
+    },
+    emptyIconWrap: {
+      width: moderateScale(64),
+      height: moderateScale(64),
+      borderRadius: moderateScale(32),
+      backgroundColor: CustomColors.appThemeColor + '14',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    emptyStateTitle: {
+      marginTop: verticalScale(12),
       marginBottom: verticalScale(4),
+      color: CustomColors.textDark,
+      fontSize: moderateScale(15),
+      fontFamily: Fonts.semiBold,
+      textAlign: 'center',
+    },
+
+    /* ---------- Bottom bar ---------- */
+    bottomActionBar: {
+      position: 'absolute',
+      bottom: 0,
+      left: 0,
+      right: 0,
+      backgroundColor: CustomColors.cardBackground,
+      paddingTop: verticalScale(12),
+      paddingBottom: verticalScale(16),
+      paddingHorizontal: horizontalScale(16),
+      borderTopWidth: 1,
+      borderTopColor: CustomColors.borderLight,
+      shadowColor: CustomColors.iconBlack,
+      shadowOffset: { width: 0, height: -verticalScale(3) },
+      shadowOpacity: 0.08,
+      shadowRadius: moderateScale(8),
+      elevation: 10,
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      gap: horizontalScale(12),
+    },
+    actionButton: {
+      flex: 1,
+      flexDirection: 'row',
+      borderRadius: moderateScale(12),
+      alignItems: 'center',
+      justifyContent: 'center',
+      height: verticalScale(50),
+    },
+    submitButton: {
+      flex: 1.4,
+      backgroundColor: CustomColors.appThemeColor,
+    },
+    backButton: {
+      backgroundColor: CustomColors.cardBackground,
+      borderWidth: 1,
+      borderColor: CustomColors.borderLight,
+    },
+    actionButtonText: {
+      color: CustomColors.textDark,
+      fontSize: moderateScale(14),
+      fontFamily: Fonts.bold,
+    },
+    submitButtonText: {
+      color: CustomColors.textWhite,
+      marginLeft: horizontalScale(6),
     },
   });
 
@@ -722,8 +893,14 @@ const DailyReimbursementScreen = ({ route }) => {
           data.grade
         );
       }
+      const reimbursementItems = data.data ?? [];
+      if (!Array.isArray(reimbursementItems)) {
+        console.error('Daily reimbursement details must be an array.', reimbursementItems);
+        return;
+      }
+
       const initialEditedData = {};
-      data.data.forEach(item => {
+      reimbursementItems.forEach(item => {
         const fromDateStr = item.fromdate || '';
         const toDateStr = item.todate || '';
         const calculatedHours = calculateHoursDifference(fromDateStr, toDateStr);
@@ -766,7 +943,7 @@ const DailyReimbursementScreen = ({ route }) => {
       });
       setEditedItemData(initialEditedData);
       setHasUnsavedChanges(false);
-      dispatch(setTravelExpenseDetails(data.data));
+      dispatch(setTravelExpenseDetails(reimbursementItems));
     }
   }, [isFetching, isLoading, data]);
 
@@ -871,7 +1048,7 @@ const DailyReimbursementScreen = ({ route }) => {
     setHasUnsavedChanges(true);
   };
 
-  const showDatepicker = (itemId, field, minDate, maxDate) => {
+  const showDatepicker = (itemId, field) => {
     const isTempItem = itemId?.toString().startsWith('temp-');
     if (!isEditable && !isTempItem) return;
 
@@ -885,8 +1062,6 @@ const DailyReimbursementScreen = ({ route }) => {
         mode: "date",
         is24Hour: true,
         display: "default",
-        minimumDate: minDate,
-        maximumDate: maxDate,
         onChange: (event, selectedDate) => {
           if (event.type === "dismissed" || !selectedDate) return;
           DateTimePickerAndroid.open({
@@ -894,8 +1069,6 @@ const DailyReimbursementScreen = ({ route }) => {
             mode: "time",
             is24Hour: true,
             display: "default",
-            minimumDate: minDate,
-            maximumDate: maxDate,
             onChange: (event2, selectedTime) => {
               if (event2.type === "dismissed" || !selectedTime) return;
               const combined = new Date(selectedDate);
@@ -1036,7 +1209,7 @@ const DailyReimbursementScreen = ({ route }) => {
 
     const newItem = {
       id: tempId,
-      sno: localAddedItems.length + (travelExpenseDetails?.length || 0) + 1,
+      sno: localAddedItems.length + travelExpenseDetails.length + 1,
       city: 'Joka',
       fromdate: '',
       fromtime: '',
@@ -1095,7 +1268,7 @@ const DailyReimbursementScreen = ({ route }) => {
 
   useEffect(() => {
     const hasChanges = Object.keys(editedItemData).some(itemId => {
-      const originalItem = travelExpenseDetails?.find(e => e.id === itemId);
+      const originalItem = travelExpenseDetails.find(e => e.id === itemId);
       const editedItem = editedItemData[itemId];
 
       return JSON.stringify(originalItem) !== JSON.stringify(editedItem);
@@ -1106,7 +1279,7 @@ const DailyReimbursementScreen = ({ route }) => {
 
   useLayoutEffect(() => {
     const hasChanges = Object.keys(editedItemData).some(itemId => {
-      const originalItem = travelExpenseDetails?.find(e => e.id === itemId);
+      const originalItem = travelExpenseDetails.find(e => e.id === itemId);
       const editedItem = editedItemData[itemId];
 
       if (itemId.toString().startsWith('temp-')) return true;
@@ -1117,6 +1290,54 @@ const DailyReimbursementScreen = ({ route }) => {
     setHasUnsavedChanges(hasChanges || localAddedItems.length > 0);
   }, [editedItemData, localAddedItems, travelExpenseDetails]);
 
+  /* ---------- Presentation helpers (UI only) ---------- */
+  const totalItemCount = travelExpenseDetails.length + localAddedItems.length;
+
+  const totalClaimedAmount = Object.values(editedItemData).reduce((sum, it) => {
+    const amt = parseFloat(it?.claimedamount);
+    return sum + (isNaN(amt) ? 0 : amt);
+  }, 0);
+
+  const renderGroupHeader = (icon, title) => (
+    <View style={styles.groupHeader}>
+      <MaterialIcons name={icon} size={moderateScale(15)} color={CustomColors.appThemeColor} />
+      <Text allowFontScaling={false} style={styles.groupHeaderText}>{title}</Text>
+      <View style={styles.groupHeaderLine} />
+    </View>
+  );
+
+  const renderYesNoDropdown = (item, itemDataForDisplay, isItemEditable, field, label) => (
+    <>
+      <Text allowFontScaling={false} style={styles.dropdownLabel}>{label}</Text>
+      <TouchableOpacity
+        style={[styles.actionSheetTriggerButton, !isItemEditable && styles.disabledInput]}
+        onPress={() => setActivePickerId(`${item.id}-${field}`)}
+        disabled={!isItemEditable}
+        activeOpacity={0.7}
+      >
+        <Text allowFontScaling={false} style={[styles.actionSheetTriggerButtonText, !isItemEditable && styles.disabledText]}>
+          {ynOptions.find(opt => opt.value === itemDataForDisplay[field])?.name || itemDataForDisplay[field] || "No"}
+        </Text>
+        <MaterialIcons
+          name="keyboard-arrow-down"
+          size={moderateScale(20)}
+          color={isItemEditable ? CustomColors.textDarkGray : CustomColors.disableText}
+        />
+      </TouchableOpacity>
+
+      <CustomActionSheetPicker
+        pickerStatus={activePickerId === `${item.id}-${field}`}
+        setPickerStatus={() => setActivePickerId(null)}
+        title={label}
+        optionsData={ynOptions}
+        RenderItem={ActionSheetPickerItem}
+        onPress={(selectedItem) => handleChange(item.id, field, selectedItem.value)}
+        selected={itemDataForDisplay[field]}
+        isDisabled={!isItemEditable}
+      />
+    </>
+  );
+
   return (
     <KeyboardAvoidingView
       style={styles.fullScreenContainer}
@@ -1124,117 +1345,194 @@ const DailyReimbursementScreen = ({ route }) => {
       keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : verticalScale(110)}
     >
       <ScrollView
-        contentContainerStyle={{ flexGrow: 1, paddingBottom: verticalScale(100), paddingHorizontal: horizontalScale(16) }}
+        contentContainerStyle={styles.screenContent}
         keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
+        {/* ---------- Travel Details ---------- */}
         <View style={styles.sectionCard}>
-          <Text allowFontScaling={false} style={styles.sectionTitle}>Travel Details</Text>
-          <View style={styles.detailRow}>
-            <Text allowFontScaling={false} style={styles.boldText}>Travel No:</Text>
-            <Text allowFontScaling={false} style={styles.detailValueText}>{travelNo || 'N/A'}</Text>
+          <View style={styles.summaryHeader}>
+            <View style={styles.summaryHeaderIcon}>
+              <MaterialIcons name="flight-takeoff" size={moderateScale(20)} color={CustomColors.textWhite} />
+            </View>
+            <View style={styles.summaryHeaderTextWrap}>
+              <Text allowFontScaling={false} style={styles.sectionTitle}>Travel Details</Text>
+              <Text allowFontScaling={false} style={styles.summarySubTitle}>
+                Travel No: {travelNo || 'N/A'}
+              </Text>
+            </View>
           </View>
-          <View style={styles.detailRow}>
-            <Text allowFontScaling={false} style={styles.boldText}>Employee Code:</Text>
-            <Text allowFontScaling={false} style={styles.detailValueText}>{employeeCode || 'N/A'}</Text>
-          </View>
-          <View style={styles.detailRow}>
-            <Text allowFontScaling={false} style={styles.boldText}>Employee Name:</Text>
-            <Text allowFontScaling={false} style={styles.detailValueText}>{employeeName || 'N/A'}</Text>
-          </View>
-          <View style={styles.detailRow}>
-            <Text allowFontScaling={false} style={styles.boldText}>Employee Grade:</Text>
-            <Text allowFontScaling={false} style={styles.detailValueText}>{employeeGrade || 'N/A'}</Text>
+
+          <View style={styles.summaryBody}>
+            <View style={styles.summaryCell}>
+              <Text allowFontScaling={false} style={styles.summaryLabel}>Employee Code</Text>
+              <Text allowFontScaling={false} style={styles.summaryValue}>{employeeCode || 'N/A'}</Text>
+            </View>
+            <View style={styles.summaryCell}>
+              <Text allowFontScaling={false} style={styles.summaryLabel}>Employee Grade</Text>
+              {employeeGrade ? (
+                <View style={styles.gradeBadge}>
+                  <Text allowFontScaling={false} style={styles.gradeBadgeText}>{employeeGrade}</Text>
+                </View>
+              ) : (
+                <Text allowFontScaling={false} style={styles.summaryValue}>N/A</Text>
+              )}
+            </View>
+            <View style={[styles.summaryCell, styles.summaryCellFull]}>
+              <Text allowFontScaling={false} style={styles.summaryLabel}>Employee Name</Text>
+              <Text allowFontScaling={false} style={styles.summaryValue}>{employeeName || 'N/A'}</Text>
+            </View>
           </View>
         </View>
 
-        <View style={styles.detailRow}>
-          <Text allowFontScaling={false} style={styles.mainHeading}>Daily Reimbursement Items</Text>
+        {/* ---------- Items heading ---------- */}
+        <View style={styles.expenseTitleRow}>
+          <View style={styles.titleTextWrap}>
+            <Text allowFontScaling={false} style={styles.mainHeading}>Daily Reimbursement Items</Text>
+            <Text allowFontScaling={false} style={styles.mainSubHeading}>
+              {totalItemCount} {totalItemCount === 1 ? 'item' : 'items'} · Total claimed ₹{totalClaimedAmount.toFixed(2)}
+            </Text>
+          </View>
           {isEditable && (
             <TouchableOpacity
               onPress={handleAddItem}
               style={styles.plusicon}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel="Add reimbursement item"
             >
-              <MaterialIcons name="add-circle" size={28} color={CustomColors.appThemeColor} />
+              <MaterialIcons name="add" size={moderateScale(18)} color={CustomColors.textWhite} />
+              <Text allowFontScaling={false} style={styles.plusiconText}>Add</Text>
             </TouchableOpacity>
           )}
         </View>
 
-        {(travelExpenseDetails?.length || 0) + localAddedItems.length === 0 ? (
-          <Text allowFontScaling={false} style={styles.noItemsText}>Tap "+" to add a new daily reimbursement item.</Text>
+        {isLoading && travelExpenseDetails.length + localAddedItems.length === 0 ? (
+          <View style={styles.loadingState}>
+            <ActivityIndicator size="small" color={CustomColors.appThemeColor} />
+            <Text allowFontScaling={false} style={[styles.noItemsText, { marginTop: verticalScale(10) }]}>
+              Loading reimbursement items...
+            </Text>
+          </View>
+        ) : travelExpenseDetails.length + localAddedItems.length === 0 ? (
+          <View style={styles.emptyStateCard}>
+            <View style={styles.emptyIconWrap}>
+              <MaterialIcons
+                name="receipt-long"
+                size={moderateScale(32)}
+                color={CustomColors.appThemeColor}
+              />
+            </View>
+            <Text allowFontScaling={false} style={styles.emptyStateTitle}>
+              No reimbursement items yet
+            </Text>
+            <Text allowFontScaling={false} style={styles.noItemsText}>
+              {isEditable
+                ? 'Tap "Add" to create a daily reimbursement item.'
+                : 'No reimbursement items are available for this trip.'}
+            </Text>
+          </View>
         ) : (
           [...travelExpenseDetails, ...localAddedItems].map((item, index) => {
             const itemDataForDisplay = editedItemData[item.id] || item;
             const isTempItem = item.id?.toString().startsWith('temp-');
             const isItemEditable = isEditable || isTempItem;
+            const isExpanded = !!expandedItems[item.id];
+            const itemClaimed = parseFloat(itemDataForDisplay.claimedamount);
+
+            const subtitleParts = [];
+            if (itemDataForDisplay.city) subtitleParts.push(String(itemDataForDisplay.city).toUpperCase());
+            if (itemDataForDisplay.fromdate) subtitleParts.push(formatDateTime(itemDataForDisplay.fromdate).split(' ')[0]);
+            const cardSubtitle = subtitleParts.length ? subtitleParts.join(' · ') : 'Tap to fill details';
 
             return (
               <View key={item.id || index} style={styles.expenseItemCard}>
-                <View style={styles.cardHeader}>
+                <View style={[styles.cardHeader, isExpanded && styles.cardHeaderExpanded]}>
                   <TouchableOpacity
                     onPress={() => toggleExpand(item)}
-                    style={{ flex: 1 }}
+                    style={styles.cardHeaderMain}
                     activeOpacity={0.8}
                   >
-                    <Text allowFontScaling={false} style={styles.cardTitle}>
-                      Reimbursement Item {index + 1}
-                    </Text>
+                    <View style={styles.cardIndexBadge}>
+                      <Text allowFontScaling={false} style={styles.cardIndexText}>{index + 1}</Text>
+                    </View>
+                    <View style={styles.cardHeaderTextWrap}>
+                      <Text allowFontScaling={false} style={styles.cardTitle} numberOfLines={1}>
+                        Reimbursement Item {index + 1}
+                      </Text>
+                      <Text allowFontScaling={false} style={styles.cardSubtitle} numberOfLines={1}>
+                        {cardSubtitle}
+                      </Text>
+                    </View>
+                    {!isNaN(itemClaimed) && itemClaimed > 0 && (
+                      <View style={styles.amountPill}>
+                        <Text allowFontScaling={false} style={styles.amountPillText}>₹{itemClaimed.toFixed(2)}</Text>
+                      </View>
+                    )}
                   </TouchableOpacity>
 
                   <View style={styles.headerRightContainer}>
                     {isItemEditable && (
-                      <TouchableOpacity onPress={() => handleDeleteItem(item.id)}>
-                        <Ionicons name="trash-outline" size={22} color={CustomColors.dangerRed || '#D93025'} />
+                      <TouchableOpacity
+                        onPress={() => handleDeleteItem(item.id)}
+                        style={[styles.iconButton, styles.iconButtonDanger]}
+                        activeOpacity={0.7}
+                        accessibilityRole="button"
+                        accessibilityLabel="Delete item"
+                      >
+                        <Ionicons name="trash-outline" size={moderateScale(17)} color={CustomColors.dangerRed || '#D93025'} />
                       </TouchableOpacity>
                     )}
-                    <TouchableOpacity onPress={() => toggleExpand(item)}>
-                      <Text allowFontScaling={false} style={styles.toggleIcon}>
-                        {expandedItems[item.id] ? '▲' : '▼'}
-                      </Text>
+                    <TouchableOpacity
+                      onPress={() => toggleExpand(item)}
+                      style={styles.iconButton}
+                      activeOpacity={0.7}
+                      accessibilityRole="button"
+                      accessibilityLabel={isExpanded ? 'Collapse item' : 'Expand item'}
+                    >
+                      <MaterialIcons
+                        name={isExpanded ? 'keyboard-arrow-up' : 'keyboard-arrow-down'}
+                        size={moderateScale(22)}
+                        color={CustomColors.appThemeColor}
+                      />
                     </TouchableOpacity>
                   </View>
                 </View>
 
-                {expandedItems[item.id] && (
+                {isExpanded && (
                   <View style={styles.cardContent}>
-                    {/* S.No */}
-                    <EditableRow
-                      label="S.No"
-                      value={itemDataForDisplay.sno || index + 1}
-                      onChangeText={(text) => handleChange(item.id, 'sno', text)}
-                      isEditing={true}
-                      isDisabled={!isItemEditable}
-                      placeholderTextColor={CustomColors.textGray}
-                      CustomColors={CustomColors}
-                      styles={styles}
-                    />
+                    {/* ---- General ---- */}
+                    {renderGroupHeader('info-outline', 'General')}
+                    <View style={styles.fieldRow}>
+                      <EditableRow
+                        label="S.No"
+                        value={itemDataForDisplay.sno || index + 1}
+                        onChangeText={(text) => handleChange(item.id, 'sno', text)}
+                        isEditing={true}
+                        isDisabled={!isItemEditable}
+                        placeholderTextColor={CustomColors.textGray}
+                        CustomColors={CustomColors}
+                        styles={styles}
+                        containerStyle={{ flex: 0.45 }}
+                      />
+                      <EditableRow
+                        label="City"
+                        value={itemDataForDisplay.city}
+                        onChangeText={(text) => handleChange(item.id, 'city', text)}
+                        isEditing={true}
+                        isDisabled={!isItemEditable}
+                        placeholder="Enter city"
+                        isRequired={true}
+                        placeholderTextColor={CustomColors.textGray}
+                        CustomColors={CustomColors}
+                        styles={styles}
+                        containerStyle={{ flex: 1 }}
+                      />
+                    </View>
 
-                    {/* City Dropdown */}
-                    <Text allowFontScaling={false} style={styles.dropdownLabel}>
-                      City:{<Text allowFontScaling={false} style={{ color: CustomColors.dangerRed }}>*</Text>}
-                    </Text>
-                    <TouchableOpacity
-                      style={styles.actionSheetTriggerButton}
-                      onPress={() => setActivePickerId(`${item.id}-city`)}
-                      disabled={!isItemEditable}
-                    >
-                      <Text allowFontScaling={false} style={[styles.actionSheetTriggerButtonText, !itemDataForDisplay.city && styles.placeholderText, !isItemEditable && styles.disabledText]}>
-                        {cityOptions.find(opt => opt.value === itemDataForDisplay.city)?.name || itemDataForDisplay.city || "Joka"}
-                      </Text>
-                      <Text allowFontScaling={false} style={styles.dropdownArrow}>▼</Text>
-                    </TouchableOpacity>
-
-                    <CustomActionSheetPicker
-                      pickerStatus={activePickerId === `${item.id}-city`}
-                      setPickerStatus={() => setActivePickerId(null)}
-                      title="Select City"
-                      optionsData={cityOptions}
-                      RenderItem={ActionSheetPickerItem}
-                      onPress={(selectedItem) => handleChange(item.id, 'city', selectedItem.value)}
-                      selected={itemDataForDisplay.city || 'Joka'}
-                      isDisabled={!isItemEditable}
-                    />
-
-                    {/* From Date */}
+                    {/* ---- Duration ---- */}
+                    {renderGroupHeader('schedule', 'Duration')}
                     <EditableRow
                       label="From Date"
                       value={formatDateTime(itemDataForDisplay.fromdate)}
@@ -1242,7 +1540,7 @@ const DailyReimbursementScreen = ({ route }) => {
                       isEditing={true}
                       placeholder='DD-MM-YYYY HH:MM'
                       isDatePicker={true}
-                      onPressDatePicker={isItemEditable ? () => showDatepicker(item.id, 'fromdate', minDate, maxDate) : null}
+                      onPressDatePicker={isItemEditable ? () => showDatepicker(item.id, 'fromdate') : null}
                       isDisabled={false}
                       isRequired={true}
                       placeholderTextColor={CustomColors.textGray}
@@ -1250,7 +1548,6 @@ const DailyReimbursementScreen = ({ route }) => {
                       styles={styles}
                     />
 
-                    {/* From Time */}
                     <EditableRow
                       label="From Time"
                       value={itemDataForDisplay.fromtime || (itemDataForDisplay.fromdate ? formatTimeForApi(null, itemDataForDisplay.fromdate) : '')}
@@ -1264,7 +1561,6 @@ const DailyReimbursementScreen = ({ route }) => {
                       styles={styles}
                     />
 
-                    {/* To Date */}
                     <EditableRow
                       label="To Date"
                       value={formatDateTime(itemDataForDisplay.todate)}
@@ -1272,7 +1568,7 @@ const DailyReimbursementScreen = ({ route }) => {
                       isEditing={true}
                       placeholder='DD-MM-YYYY HH:MM'
                       isDatePicker={true}
-                      onPressDatePicker={isItemEditable ? () => showDatepicker(item.id, 'todate', parseCustomDate(itemDataForDisplay.fromdate), maxDate) : null}
+                      onPressDatePicker={isItemEditable ? () => showDatepicker(item.id, 'todate') : null}
                       isDisabled={false}
                       isRequired={true}
                       placeholderTextColor={CustomColors.textGray}
@@ -1280,7 +1576,6 @@ const DailyReimbursementScreen = ({ route }) => {
                       styles={styles}
                     />
 
-                    {/* To Time */}
                     <EditableRow
                       label="To Time"
                       value={itemDataForDisplay.totime || (itemDataForDisplay.todate ? formatTimeForApi(null, itemDataForDisplay.todate) : '')}
@@ -1294,107 +1589,45 @@ const DailyReimbursementScreen = ({ route }) => {
                       styles={styles}
                     />
 
-                    {/* System Calculated No of Hours */}
-                    <EditableRow
-                      label="System Calculated No of Hours"
-                      value={itemDataForDisplay.systemHours || calculateHoursDifference(itemDataForDisplay.fromdate, itemDataForDisplay.todate)}
-                      isEditing={true}
-                      keyboardType="numeric"
-                      isDisabled={true}
-                      placeholder="0.00"
-                      placeholderTextColor={CustomColors.textGray}
-                      CustomColors={CustomColors}
-                      styles={styles}
-                    />
+                    {/* ---- Hours ---- */}
+                    {renderGroupHeader('hourglass-empty', 'Hours')}
+                    <View style={styles.fieldRow}>
+                      <EditableRow
+                        label="System Hours"
+                        value={itemDataForDisplay.systemHours || calculateHoursDifference(itemDataForDisplay.fromdate, itemDataForDisplay.todate)}
+                        isEditing={true}
+                        keyboardType="numeric"
+                        isDisabled={true}
+                        placeholder="0.00"
+                        placeholderTextColor={CustomColors.textGray}
+                        CustomColors={CustomColors}
+                        styles={styles}
+                        containerStyle={styles.fieldHalf}
+                      />
+                      <EditableRow
+                        label="No of Hours"
+                        value={itemDataForDisplay.noOfHours}
+                        onChangeText={(text) => handleChange(item.id, 'noOfHours', text)}
+                        isEditing={true}
+                        keyboardType="numeric"
+                        placeholder="0.00"
+                        isDisabled={!isItemEditable}
+                        isRequired={true}
+                        placeholderTextColor={CustomColors.textGray}
+                        CustomColors={CustomColors}
+                        styles={styles}
+                        containerStyle={styles.fieldHalf}
+                      />
+                    </View>
 
-                    {/* No of Hours */}
-                    <EditableRow
-                      label="No of Hours"
-                      value={itemDataForDisplay.noOfHours}
-                      onChangeText={(text) => handleChange(item.id, 'noOfHours', text)}
-                      isEditing={true}
-                      keyboardType="numeric"
-                      placeholder="0.00"
-                      isDisabled={!isItemEditable}
-                      isRequired={true}
-                      placeholderTextColor={CustomColors.textGray}
-                      CustomColors={CustomColors}
-                      styles={styles}
-                    />
+                    {/* ---- Bank provisions ---- */}
+                    {renderGroupHeader('apartment', 'Bank Provisions')}
+                    {renderYesNoDropdown(item, itemDataForDisplay, isItemEditable, 'accommodationProvided', 'Accommodation Provided By Bank')}
+                    {renderYesNoDropdown(item, itemDataForDisplay, isItemEditable, 'boardingProvided', 'Boarding Provided By Bank')}
+                    {renderYesNoDropdown(item, itemDataForDisplay, isItemEditable, 'boardingDeclaration', 'Declaration For Boarding Submitted')}
 
-                    {/* Accommodation Provided By Bank */}
-                    <Text allowFontScaling={false} style={styles.dropdownLabel}>Accommodation Provided By Bank:</Text>
-                    <TouchableOpacity
-                      style={styles.actionSheetTriggerButton}
-                      onPress={() => setActivePickerId(`${item.id}-accommodationProvided`)}
-                      disabled={!isItemEditable}
-                    >
-                      <Text allowFontScaling={false} style={[styles.actionSheetTriggerButtonText, !isItemEditable && styles.disabledText]}>
-                        {ynOptions.find(opt => opt.value === itemDataForDisplay.accommodationProvided)?.name || itemDataForDisplay.accommodationProvided || "No"}
-                      </Text>
-                      <Text allowFontScaling={false} style={styles.dropdownArrow}>▼</Text>
-                    </TouchableOpacity>
-
-                    <CustomActionSheetPicker
-                      pickerStatus={activePickerId === `${item.id}-accommodationProvided`}
-                      setPickerStatus={() => setActivePickerId(null)}
-                      title="Accommodation Provided By Bank"
-                      optionsData={ynOptions}
-                      RenderItem={ActionSheetPickerItem}
-                      onPress={(selectedItem) => handleChange(item.id, 'accommodationProvided', selectedItem.value)}
-                      selected={itemDataForDisplay.accommodationProvided}
-                      isDisabled={!isItemEditable}
-                    />
-
-                    {/* Boarding Provided By Bank */}
-                    <Text allowFontScaling={false} style={styles.dropdownLabel}>Boarding Provided By Bank:</Text>
-                    <TouchableOpacity
-                      style={styles.actionSheetTriggerButton}
-                      onPress={() => setActivePickerId(`${item.id}-boardingProvided`)}
-                      disabled={!isItemEditable}
-                    >
-                      <Text allowFontScaling={false} style={[styles.actionSheetTriggerButtonText, !isItemEditable && styles.disabledText]}>
-                        {ynOptions.find(opt => opt.value === itemDataForDisplay.boardingProvided)?.name || itemDataForDisplay.boardingProvided || "No"}
-                      </Text>
-                      <Text allowFontScaling={false} style={styles.dropdownArrow}>▼</Text>
-                    </TouchableOpacity>
-
-                    <CustomActionSheetPicker
-                      pickerStatus={activePickerId === `${item.id}-boardingProvided`}
-                      setPickerStatus={() => setActivePickerId(null)}
-                      title="Boarding Provided By Bank"
-                      optionsData={ynOptions}
-                      RenderItem={ActionSheetPickerItem}
-                      onPress={(selectedItem) => handleChange(item.id, 'boardingProvided', selectedItem.value)}
-                      selected={itemDataForDisplay.boardingProvided}
-                      isDisabled={!isItemEditable}
-                    />
-
-                    {/* Declaration For Boarding Submitted */}
-                    <Text allowFontScaling={false} style={styles.dropdownLabel}>Declaration For Boarding Submitted:</Text>
-                    <TouchableOpacity
-                      style={styles.actionSheetTriggerButton}
-                      onPress={() => setActivePickerId(`${item.id}-boardingDeclaration`)}
-                      disabled={!isItemEditable}
-                    >
-                      <Text allowFontScaling={false} style={[styles.actionSheetTriggerButtonText, !isItemEditable && styles.disabledText]}>
-                        {ynOptions.find(opt => opt.value === itemDataForDisplay.boardingDeclaration)?.name || itemDataForDisplay.boardingDeclaration || "No"}
-                      </Text>
-                      <Text allowFontScaling={false} style={styles.dropdownArrow}>▼</Text>
-                    </TouchableOpacity>
-
-                    <CustomActionSheetPicker
-                      pickerStatus={activePickerId === `${item.id}-boardingDeclaration`}
-                      setPickerStatus={() => setActivePickerId(null)}
-                      title="Declaration For Boarding Submitted"
-                      optionsData={ynOptions}
-                      RenderItem={ActionSheetPickerItem}
-                      onPress={(selectedItem) => handleChange(item.id, 'boardingDeclaration', selectedItem.value)}
-                      selected={itemDataForDisplay.boardingDeclaration}
-                      isDisabled={!isItemEditable}
-                    />
-
-                    {/* No of Leave Days */}
+                    {/* ---- Amount ---- */}
+                    {renderGroupHeader('payments', 'Amount')}
                     <EditableRow
                       label="No of Leave Days"
                       value={itemDataForDisplay.noOfLeaveDays}
@@ -1409,33 +1642,35 @@ const DailyReimbursementScreen = ({ route }) => {
                       styles={styles}
                     />
 
-                    {/* Eligible Amount */}
-                    <EditableRow
-                      label="Eligible Amount"
-                      value={itemDataForDisplay.eligibleAmount || '750'}
-                      onChangeText={(text) => handleChange(item.id, 'eligibleAmount', text)}
-                      isEditing={true}
-                      keyboardType='numeric'
-                      placeholder="750"
-                      isDisabled={!isItemEditable}
-                      placeholderTextColor={CustomColors.textGray}
-                      CustomColors={CustomColors}
-                      styles={styles}
-                    />
-
-                    {/* Claim Amount */}
-                    <EditableRow
-                      label="Claim Amount"
-                      value={itemDataForDisplay.claimedamount}
-                      onChangeText={(text) => handleChange(item.id, 'claimedamount', text)}
-                      isEditing={true}
-                      keyboardType='numeric'
-                      isDisabled={!isItemEditable}
-                      isRequired={true}
-                      placeholderTextColor={CustomColors.textGray}
-                      CustomColors={CustomColors}
-                      styles={styles}
-                    />
+                    <View style={styles.fieldRow}>
+                      <EditableRow
+                        label="Eligible Amount"
+                        value={itemDataForDisplay.eligibleAmount || '750'}
+                        onChangeText={(text) => handleChange(item.id, 'eligibleAmount', text)}
+                        isEditing={true}
+                        keyboardType='numeric'
+                        placeholder="750"
+                        isDisabled={!isItemEditable}
+                        placeholderTextColor={CustomColors.textGray}
+                        CustomColors={CustomColors}
+                        styles={styles}
+                        containerStyle={styles.fieldHalf}
+                      />
+                      <EditableRow
+                        label="Claim Amount"
+                        value={itemDataForDisplay.claimedamount}
+                        onChangeText={(text) => handleChange(item.id, 'claimedamount', text)}
+                        isEditing={true}
+                        keyboardType='numeric'
+                        placeholder="0.00"
+                        isDisabled={!isItemEditable}
+                        isRequired={true}
+                        placeholderTextColor={CustomColors.textGray}
+                        CustomColors={CustomColors}
+                        styles={styles}
+                        containerStyle={styles.fieldHalf}
+                      />
+                    </View>
                   </View>
                 )}
               </View>
@@ -1452,8 +1687,6 @@ const DailyReimbursementScreen = ({ route }) => {
             mode="datetime"
             is24Hour={true}
             display="default"
-            minimumDate={minDate}
-            maximumDate={maxDate}
             onChange={handleDateChange}
           />
         )}
@@ -1461,6 +1694,17 @@ const DailyReimbursementScreen = ({ route }) => {
 
       {from !== 'Checker' && (
         <Animated.View style={[styles.bottomActionBar, { opacity: submitButtonOpacity }]}>
+          <TouchableOpacity
+            style={[styles.actionButton, styles.backButton]}
+            onPress={() => navigation.goBack()}
+            activeOpacity={0.8}
+          >
+            <MaterialIcons name="arrow-back" size={moderateScale(18)} color={CustomColors.textDark} />
+            <Text allowFontScaling={false} style={[styles.actionButtonText, { marginLeft: horizontalScale(6) }]}>
+              Back
+            </Text>
+          </TouchableOpacity>
+
           <TouchableOpacity
             style={[
               styles.actionButton,
@@ -1474,18 +1718,15 @@ const DailyReimbursementScreen = ({ route }) => {
             ]}
             onPress={handleSubmitAllChanges}
             disabled={!hasUnsavedChanges || isSubmitting || !isEditable}
+            activeOpacity={0.85}
           >
-            <Text allowFontScaling={false} style={styles.actionButtonText}>
+            {isSubmitting ? (
+              <ActivityIndicator size="small" color={CustomColors.textWhite} />
+            ) : (
+              <MaterialIcons name="check-circle" size={moderateScale(18)} color={CustomColors.textWhite} />
+            )}
+            <Text allowFontScaling={false} style={[styles.actionButtonText, styles.submitButtonText]}>
               {isSubmitting ? 'Submitting...' : 'Submit'}
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.actionButton, styles.backButton]}
-            onPress={() => navigation.goBack()}
-          >
-            <Text allowFontScaling={false} style={styles.actionButtonText}>
-              Back
             </Text>
           </TouchableOpacity>
         </Animated.View>

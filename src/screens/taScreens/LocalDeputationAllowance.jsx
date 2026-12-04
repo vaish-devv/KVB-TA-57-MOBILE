@@ -290,7 +290,7 @@ const LocalDeputationAllowance = ({ route }) => {
         </Text>
       ),
     });
-  }, [navigation, CustomColors, globalStyles]);
+  }, [navigation, isDark]);
 
   // Load Existing Tour Deputation Data
   useEffect(() => {
@@ -737,7 +737,7 @@ const LocalDeputationAllowance = ({ route }) => {
     },
     sectionTitle: {
       fontSize: moderateScale(16),
-      fontFamily: Fonts.semibold,
+      fontFamily: Fonts.semiBold,
       color: CustomColors.textDark,
       marginBottom: verticalScale(12),
     },
@@ -818,7 +818,7 @@ const LocalDeputationAllowance = ({ route }) => {
       marginRight: horizontalScale(8),
     },
     sNoText: { color: '#fff', fontSize: moderateScale(12), fontFamily: Fonts.bold },
-    cardTitle: { fontSize: moderateScale(14), fontFamily: Fonts.semibold, color: CustomColors.textDark },
+    cardTitle: { fontSize: moderateScale(14), fontFamily: Fonts.semiBold, color: CustomColors.textDark },
     cardBody: { padding: moderateScale(14) },
     detailItemContainer: { marginBottom: verticalScale(12) },
     labelContainer: { flexDirection: 'row', alignItems: 'center', marginBottom: verticalScale(4) },
@@ -850,7 +850,7 @@ const LocalDeputationAllowance = ({ route }) => {
       borderRadius: moderateScale(8),
       marginVertical: verticalScale(10),
     },
-    calcEligibleBtnText: { color: '#fff', fontSize: moderateScale(13), fontFamily: Fonts.semibold },
+    calcEligibleBtnText: { color: '#fff', fontSize: moderateScale(13), fontFamily: Fonts.semiBold },
     bottomActionBar: {
       position: 'absolute',
       bottom: 0,
@@ -1358,7 +1358,7 @@ const LocalDeputationAllowance = ({ route }) => {
                 style={[styles.cityRow, { backgroundColor: CustomColors.appThemeColor + '15' }]}
                 onPress={() => handleCitySelect(citySearchText.trim())}
               >
-                <Text allowFontScaling={false} style={[styles.cityRowText, { color: CustomColors.appThemeColor, fontFamily: Fonts.semibold }]}>
+                <Text allowFontScaling={false} style={[styles.cityRowText, { color: CustomColors.appThemeColor, fontFamily: Fonts.semiBold }]}>
                   Use "{citySearchText.trim()}"
                 </Text>
                 <MaterialIcons name="check" size={moderateScale(20)} color={CustomColors.appThemeColor} />

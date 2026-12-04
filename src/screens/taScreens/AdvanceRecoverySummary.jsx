@@ -769,15 +769,16 @@ const AdvanceRecoverySummary = ({ navigation, route }) => {
         style={[
           cardStyles.card,
           {
-            backgroundColor: isDark ? "#1e293b" : "#ffffff",
-            borderColor: isDark ? "#334155" : "#EAEFF5",
+            backgroundColor: isDark ? "#19231f" : "#ffffff",
+            borderColor: isDark ? "#2d3a34" : "#dfe6e1",
+            borderLeftColor: CustomColors.appThemeColor,
           },
         ]}
       >
         {/* Card Header: Tour No & Date */}
         <View style={cardStyles.cardHeader}>
           <View style={cardStyles.tourBadgeContainer}>
-            <View style={cardStyles.tourBadge}>
+            <View style={[cardStyles.tourBadge, { backgroundColor: CustomColors.appThemeColor }]}>
               <Ionicons name="airplane" size={13} color="#ffffff" style={{ marginRight: 4 }} />
               <Text style={cardStyles.tourBadgeText}>
                 #{item.tour_no || item.invoiceheader_invoiceno || "-"}
@@ -788,7 +789,7 @@ const AdvanceRecoverySummary = ({ navigation, route }) => {
             </Text>
           </View>
 
-          <View style={[cardStyles.dateBadge, { backgroundColor: isDark ? "#334155" : "#F1F5F9" }]}>
+          <View style={[cardStyles.dateBadge, { backgroundColor: isDark ? "#26372f" : "#f2f5f2" }]}>
             <Ionicons name="calendar-outline" size={13} color={isDark ? "#94a3b8" : "#555"} style={{ marginRight: 4 }} />
             <Text style={[cardStyles.dateText, { color: isDark ? "#cbd5e1" : "#475569" }]}>
               {formatDateToDisplay(item.ppxheader_date)}
@@ -799,8 +800,8 @@ const AdvanceRecoverySummary = ({ navigation, route }) => {
         {/* Employee & Branch Section */}
         <View style={cardStyles.infoSection}>
           <View style={cardStyles.infoRow}>
-            <View style={[cardStyles.iconCircle, { backgroundColor: isDark ? "#334155" : "#EFF6FF" }]}>
-              <MaterialIcons name="person" size={16} color={isDark ? "#60a5fa" : "#0C4DA2"} />
+            <View style={[cardStyles.iconCircle, { backgroundColor: isDark ? "#26372f" : "#edf3ee" }]}>
+              <MaterialIcons name="person" size={16} color={CustomColors.appThemeColor} />
             </View>
             <View style={{ flex: 1, marginLeft: 8 }}>
               <Text style={[cardStyles.infoLabel, { color: isDark ? "#94a3b8" : "#94A3B8" }]}>Employee</Text>
@@ -817,8 +818,8 @@ const AdvanceRecoverySummary = ({ navigation, route }) => {
           </View>
 
           <View style={[cardStyles.infoRow, { marginTop: 6 }]}>
-            <View style={[cardStyles.iconCircle, { backgroundColor: isDark ? "#334155" : "#EFF6FF" }]}>
-              <MaterialIcons name="apartment" size={16} color={isDark ? "#60a5fa" : "#0C4DA2"} />
+            <View style={[cardStyles.iconCircle, { backgroundColor: isDark ? "#26372f" : "#edf3ee" }]}>
+              <MaterialIcons name="apartment" size={16} color={CustomColors.appThemeColor} />
             </View>
             <View style={{ flex: 1, marginLeft: 8 }}>
               <Text style={[cardStyles.infoLabel, { color: isDark ? "#94a3b8" : "#94A3B8" }]}>Branch</Text>
@@ -830,16 +831,16 @@ const AdvanceRecoverySummary = ({ navigation, route }) => {
         </View>
 
         {/* Divider */}
-        <View style={[cardStyles.divider, { backgroundColor: isDark ? "#334155" : "#F1F5F9" }]} />
+        <View style={[cardStyles.divider, { backgroundColor: isDark ? "#2d3a34" : "#e8ede9" }]} />
 
         {/* Financial Details Row */}
         <View
           style={[
             cardStyles.amountGrid,
             {
-              backgroundColor: isDark ? "#0f172a" : "#F8FAFC",
+              backgroundColor: isDark ? "#121c18" : "#f7f9f7",
               borderWidth: isDark ? 1 : 0,
-              borderColor: isDark ? "#334155" : "transparent",
+              borderColor: isDark ? "#2d3a34" : "transparent",
             },
           ]}
         >
@@ -976,18 +977,18 @@ const AdvanceRecoverySummary = ({ navigation, route }) => {
 
   return (
     <SafeAreaView
-      style={[globalStyles.container, { backgroundColor: isDark ? "#0f172a" : (CustomColors.backgroundLightGray || "#F3F5F8") }]}
+      style={[globalStyles.container, { backgroundColor: isDark ? "#111a17" : "#f4f6f3" }]}
       edges={["bottom"]}
     >
       {permissionDenied ? (
-        <View style={[permStyles.wrapper, { backgroundColor: isDark ? "#0f172a" : "#F3F5F8" }]}>
+        <View style={[permStyles.wrapper, { backgroundColor: isDark ? "#111a17" : "#f4f6f3" }]}>
           <View
             style={[
               permStyles.card,
               {
-                backgroundColor: isDark ? "#1e293b" : "#FFFFFF",
+                backgroundColor: isDark ? "#19231f" : "#FFFFFF",
                 borderWidth: isDark ? 1 : 0,
-                borderColor: isDark ? "#334155" : "transparent",
+                borderColor: isDark ? "#2d3a34" : "transparent",
               },
             ]}
           >
@@ -1050,9 +1051,9 @@ const AdvanceRecoverySummary = ({ navigation, route }) => {
               style={[
                 statStyles.singleCard,
                 {
-                  backgroundColor: isDark ? "#1e293b" : "#ffffff",
+                  backgroundColor: isDark ? "#19231f" : "#ffffff",
                   borderWidth: isDark ? 1 : 0,
-                  borderColor: isDark ? "#334155" : "transparent",
+                  borderColor: isDark ? "#2d3a34" : "transparent",
                   borderLeftWidth: 4,
                   borderLeftColor: "#3B82F6",
                 },
@@ -1072,9 +1073,9 @@ const AdvanceRecoverySummary = ({ navigation, route }) => {
               style={[
                 statStyles.singleCard,
                 {
-                  backgroundColor: isDark ? "#1e293b" : "#ffffff",
+                  backgroundColor: isDark ? "#19231f" : "#ffffff",
                   borderWidth: isDark ? 1 : 0,
-                  borderColor: isDark ? "#334155" : "transparent",
+                  borderColor: isDark ? "#2d3a34" : "transparent",
                   borderLeftWidth: 4,
                   borderLeftColor: isDark ? "#60a5fa" : "#0C4DA2",
                 },
@@ -1096,9 +1097,9 @@ const AdvanceRecoverySummary = ({ navigation, route }) => {
               style={[
                 statStyles.singleCard,
                 {
-                  backgroundColor: isDark ? "#1e293b" : "#ffffff",
+                  backgroundColor: isDark ? "#19231f" : "#ffffff",
                   borderWidth: isDark ? 1 : 0,
-                  borderColor: isDark ? "#334155" : "transparent",
+                  borderColor: isDark ? "#2d3a34" : "transparent",
                   borderLeftWidth: 4,
                   borderLeftColor: isDark ? "#4ade80" : "#10B981",
                 },
@@ -1120,9 +1121,9 @@ const AdvanceRecoverySummary = ({ navigation, route }) => {
               style={[
                 statStyles.singleCard,
                 {
-                  backgroundColor: isDark ? "#1e293b" : "#ffffff",
+                  backgroundColor: isDark ? "#19231f" : "#ffffff",
                   borderWidth: isDark ? 1 : 0,
-                  borderColor: isDark ? "#334155" : "transparent",
+                  borderColor: isDark ? "#2d3a34" : "transparent",
                   borderLeftWidth: 4,
                   borderLeftColor: isDark ? "#f87171" : "#EF4444",
                 },
@@ -1145,9 +1146,9 @@ const AdvanceRecoverySummary = ({ navigation, route }) => {
           {hasActiveFilters && (
             <View style={searchStyles.activeFilterPillsRow}>
               {tourNo.trim().length > 0 && (
-                <View style={[searchStyles.activePill, { backgroundColor: isDark ? "#334155" : "#E0E7FF" }]}>
-                  <Ionicons name="search" size={12} color={isDark ? "#93c5fd" : "#0C4DA2"} style={{ marginRight: 4 }} />
-                  <Text style={[searchStyles.activePillText, { color: isDark ? "#f8fafc" : "#1E1B4B" }]} numberOfLines={1}>
+                <View style={[searchStyles.activePill, { backgroundColor: isDark ? "#26372f" : "#edf3ee" }]}>
+                  <Ionicons name="search" size={12} color={isDark ? "#B7D2BF" : CustomColors.appThemeColor} style={{ marginRight: 4 }} />
+                  <Text style={[searchStyles.activePillText, { color: isDark ? "#dbe8df" : "#42634d" }]} numberOfLines={1}>
                     Tour: {tourNo.trim()}
                   </Text>
                   <TouchableOpacity
@@ -1163,9 +1164,9 @@ const AdvanceRecoverySummary = ({ navigation, route }) => {
               )}
 
               {invoiceCrNo.trim().length > 0 && (
-                <View style={[searchStyles.activePill, { backgroundColor: isDark ? "#334155" : "#E0E7FF" }]}>
-                  <Ionicons name="barcode-outline" size={12} color={isDark ? "#93c5fd" : "#0C4DA2"} style={{ marginRight: 4 }} />
-                  <Text style={[searchStyles.activePillText, { color: isDark ? "#f8fafc" : "#1E1B4B" }]} numberOfLines={1}>
+                <View style={[searchStyles.activePill, { backgroundColor: isDark ? "#26372f" : "#edf3ee" }]}>
+                  <Ionicons name="barcode-outline" size={12} color={isDark ? "#B7D2BF" : CustomColors.appThemeColor} style={{ marginRight: 4 }} />
+                  <Text style={[searchStyles.activePillText, { color: isDark ? "#dbe8df" : "#42634d" }]} numberOfLines={1}>
                     CR: {invoiceCrNo.trim()}
                   </Text>
                   <TouchableOpacity
@@ -1181,9 +1182,9 @@ const AdvanceRecoverySummary = ({ navigation, route }) => {
               )}
 
               {selectedBranch && (
-                <View style={[searchStyles.activePill, { backgroundColor: isDark ? "#334155" : "#E0E7FF" }]}>
-                  <MaterialIcons name="apartment" size={12} color={isDark ? "#93c5fd" : "#0C4DA2"} style={{ marginRight: 4 }} />
-                  <Text style={[searchStyles.activePillText, { color: isDark ? "#f8fafc" : "#1E1B4B" }]} numberOfLines={1}>
+                <View style={[searchStyles.activePill, { backgroundColor: isDark ? "#26372f" : "#edf3ee" }]}>
+                  <MaterialIcons name="apartment" size={12} color={isDark ? "#B7D2BF" : CustomColors.appThemeColor} style={{ marginRight: 4 }} />
+                  <Text style={[searchStyles.activePillText, { color: isDark ? "#dbe8df" : "#42634d" }]} numberOfLines={1}>
                     Branch: {selectedBranch.name || selectedBranch.code}
                   </Text>
                   <TouchableOpacity
@@ -1199,9 +1200,9 @@ const AdvanceRecoverySummary = ({ navigation, route }) => {
               )}
 
               {selectedEmployee && (
-                <View style={[searchStyles.activePill, { backgroundColor: isDark ? "#334155" : "#E0E7FF" }]}>
-                  <MaterialIcons name="person" size={12} color={isDark ? "#93c5fd" : "#0C4DA2"} style={{ marginRight: 4 }} />
-                  <Text style={[searchStyles.activePillText, { color: isDark ? "#f8fafc" : "#1E1B4B" }]} numberOfLines={1}>
+                <View style={[searchStyles.activePill, { backgroundColor: isDark ? "#26372f" : "#edf3ee" }]}>
+                  <MaterialIcons name="person" size={12} color={isDark ? "#B7D2BF" : CustomColors.appThemeColor} style={{ marginRight: 4 }} />
+                  <Text style={[searchStyles.activePillText, { color: isDark ? "#dbe8df" : "#42634d" }]} numberOfLines={1}>
                     Emp: {selectedEmployee.name || selectedEmployee.code}
                   </Text>
                   <TouchableOpacity
@@ -1804,16 +1805,16 @@ export default AdvanceRecoverySummary;
 
 const statStyles = StyleSheet.create({
   statWrapper: {
-    paddingHorizontal: 12,
-    paddingTop: 8,
-    paddingBottom: 2,
+    paddingHorizontal: 14,
+    paddingTop: 10,
+    paddingBottom: 4,
   },
   singleCard: {
     backgroundColor: "#ffffff",
-    borderRadius: 8,
-    paddingVertical: 10,
+    borderRadius: 10,
+    paddingVertical: 11,
     paddingHorizontal: 12,
-    marginBottom: 6,
+    marginBottom: 8,
     borderLeftWidth: 4,
     flexDirection: "row",
     alignItems: "center",
@@ -1826,7 +1827,7 @@ const statStyles = StyleSheet.create({
   iconCircle: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: 10,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -1863,12 +1864,12 @@ const searchStyles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "#ffffff",
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: "#CBD5E1",
-    borderRadius: 8,
+    borderRadius: 7,
     height: verticalScale(42),
     paddingHorizontal: 12,
-    elevation: 2,
+    elevation: 1,
     shadowColor: "#000",
     shadowOpacity: 0.05,
     shadowRadius: 3,
@@ -1901,9 +1902,9 @@ const searchStyles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: "#ffffff",
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: "#CBD5E1",
-    borderRadius: 8,
+    borderRadius: 7,
     height: verticalScale(40),
     paddingHorizontal: 12,
     elevation: 2,
@@ -1975,7 +1976,7 @@ const searchStyles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "#E0E7FF",
-    borderRadius: 14,
+    borderRadius: 7,
     paddingHorizontal: 10,
     paddingVertical: 5,
     marginRight: 6,
@@ -2006,15 +2007,16 @@ const searchStyles = StyleSheet.create({
 const cardStyles = StyleSheet.create({
   card: {
     backgroundColor: "#ffffff",
-    borderRadius: 10,
-    padding: 12,
-    marginVertical: 5,
-    elevation: 2,
+    borderRadius: 12,
+    padding: 14,
+    marginVertical: 6,
+    elevation: 1,
     shadowColor: "#000",
-    shadowOpacity: 0.05,
+    shadowOpacity: 0.04,
     shadowRadius: 4,
     shadowOffset: { width: 0, height: 1 },
     borderWidth: 1,
+    borderLeftWidth: moderateScale(3),
     borderColor: "#EAEFF5",
   },
   cardHeader: {
@@ -2032,9 +2034,9 @@ const cardStyles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "#0C4DA2",
-    borderRadius: 5,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
+    borderRadius: 6,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
     marginRight: 8,
   },
   tourBadgeText: {
@@ -2055,7 +2057,7 @@ const cardStyles = StyleSheet.create({
     backgroundColor: "#F1F5F9",
     paddingHorizontal: 7,
     paddingVertical: 3,
-    borderRadius: 5,
+    borderRadius: 6,
   },
   dateText: {
     fontSize: moderateScale(11),
@@ -2137,7 +2139,7 @@ const cardStyles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 5,
+    borderRadius: 6,
   },
   statusFullyRecovered: {
     backgroundColor: "#DCFCE7",
@@ -2263,7 +2265,7 @@ const stateStyles = StyleSheet.create({
 const modalStyles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.55)",
+    backgroundColor: "rgba(23, 39, 30, 0.42)",
     justifyContent: "center",
     alignItems: "center",
     padding: 16,
@@ -2272,7 +2274,7 @@ const modalStyles = StyleSheet.create({
     backgroundColor: "#ffffff",
     width: "100%",
     maxWidth: 440,
-    borderRadius: 16,
+    borderRadius: 12,
     padding: 18,
     maxHeight: "86%",
     elevation: 10,
@@ -2285,7 +2287,7 @@ const modalStyles = StyleSheet.create({
     backgroundColor: "#ffffff",
     width: "100%",
     maxWidth: 440,
-    borderRadius: 16,
+    borderRadius: 12,
     padding: 18,
     maxHeight: "85%",
     elevation: 10,
@@ -2320,7 +2322,7 @@ const modalStyles = StyleSheet.create({
     alignItems: "center",
     borderWidth: 1,
     borderColor: "#CBD5E1",
-    borderRadius: 8,
+    borderRadius: 7,
     paddingHorizontal: 10,
     height: verticalScale(40),
     backgroundColor: "#F8FAFC",
@@ -2335,7 +2337,7 @@ const modalStyles = StyleSheet.create({
     alignItems: "center",
     borderWidth: 1,
     borderColor: "#CBD5E1",
-    borderRadius: 8,
+    borderRadius: 7,
     paddingHorizontal: 10,
     height: verticalScale(40),
     backgroundColor: "#F8FAFC",
@@ -2501,7 +2503,7 @@ const permStyles = StyleSheet.create({
   card: {
     width: "100%",
     backgroundColor: "#FFFFFF",
-    borderRadius: 16,
+    borderRadius: 12,
     paddingVertical: verticalScale(28),
     paddingHorizontal: horizontalScale(20),
     alignItems: "center",

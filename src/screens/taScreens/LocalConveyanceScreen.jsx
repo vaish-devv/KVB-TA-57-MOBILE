@@ -127,18 +127,21 @@ const EditableRow = ({
   isPicker = false,
   onPressPicker = null,
   isRequired = false,
+  icon = null,
+  prefixText = '',
+  containerStyle = null,
   styles,
   CustomColors,
 }) => (
-  <View style={styles.detailItemContainer}>
+  <View style={[styles.detailItemContainer, containerStyle]}>
     <View style={styles.labelContainer}>
       <Text allowFontScaling={false} style={styles.detailLabel}>
-        {label}:
+        {label}
       </Text>
       {isRequired && (
         <Text
           allowFontScaling={false}
-          style={{ color: CustomColors.dangerRed, marginLeft: 2 }}
+          style={{ color: CustomColors.dangerRed, marginLeft: 3, fontSize: moderateScale(14) }}
         >
           *
         </Text>
@@ -168,6 +171,14 @@ const EditableRow = ({
           disabled={isDisabled}
           style={[styles.editableTextInput, isDisabled && styles.disabledInput]}
         >
+          {icon ? (
+            <MaterialIcons
+              name={icon}
+              size={moderateScale(18)}
+              color={isDisabled ? CustomColors.textLightGray : CustomColors.appThemeColor}
+              style={styles.fieldIcon}
+            />
+          ) : null}
           <Text
             allowFontScaling={false}
             style={[
@@ -180,18 +191,34 @@ const EditableRow = ({
           </Text>
           <MaterialIcons
             name="keyboard-arrow-down"
-            size={moderateScale(20)}
+            size={moderateScale(22)}
             color={isDisabled ? CustomColors.textLightGray : CustomColors.textDarkGray}
           />
         </TouchableOpacity>
       ) : (
-        <TextInput
-          allowFontScaling={false}
+        <View
           style={[
             styles.editableTextInput,
-            multiline && styles.multilineInput,
+            multiline && styles.fieldBoxMultiline,
             isDisabled && styles.disabledInput,
           ]}
+        >
+          {icon ? (
+            <MaterialIcons
+              name={icon}
+              size={moderateScale(18)}
+              color={isDisabled ? CustomColors.textLightGray : CustomColors.appThemeColor}
+              style={[styles.fieldIcon, multiline && { marginTop: verticalScale(2) }]}
+            />
+          ) : null}
+          {prefixText ? (
+            <Text allowFontScaling={false} style={styles.fieldPrefix}>
+              {prefixText}
+            </Text>
+          ) : null}
+        <TextInput
+          allowFontScaling={false}
+          style={[styles.fieldInput, multiline && styles.multilineInput]}
           value={value ? String(value) : ''}
           onChangeText={onChangeText}
           keyboardType={keyboardType}
@@ -201,6 +228,7 @@ const EditableRow = ({
           placeholderTextColor={CustomColors.textLightGray}
           editable={!isDisabled}
         />
+        </View>
       )
     ) : (
       <Text
@@ -210,6 +238,20 @@ const EditableRow = ({
         {value || 'N/A'}
       </Text>
     )}
+  </View>
+);
+
+const FieldSectionHeader = ({ title, icon, styles, CustomColors }) => (
+  <View style={styles.sectionHeaderRow}>
+    <MaterialIcons
+      name={icon}
+      size={moderateScale(16)}
+      color={CustomColors.appThemeColor}
+    />
+    <Text allowFontScaling={false} style={styles.sectionHeaderText}>
+      {title}
+    </Text>
+    <View style={styles.sectionHeaderLine} />
   </View>
 );
 
@@ -266,7 +308,6 @@ const LocalConveyanceExpenseScreen = ({ route }) => {
     route?.params?.tour_id ||
     route?.params?.tourgid ||
     4796;
-  const employeeCode = expenseFromRoute?.employee_code || claimdata?.employee_code;
   const employeeName = expenseFromRoute?.employee_name || claimdata?.employee_name;
   const employeeGrade =
     claimdata?.empgrade ||
@@ -328,74 +369,87 @@ const LocalConveyanceExpenseScreen = ({ route }) => {
   const styles = StyleSheet.create({
     keyboardAvoidingContainer: {
       flex: 1,
+      backgroundColor: CustomColors.appScreenColor,
     },
     flatListOverallContent: {
       flexGrow: 1,
-      padding: moderateScale(16),
+      paddingHorizontal: moderateScale(14),
+      paddingTop: moderateScale(14),
       backgroundColor: CustomColors.appScreenColor,
       paddingBottom: verticalScale(120),
     },
+
+    // ---------- Tour details card ----------
     sectionCard: {
       backgroundColor: CustomColors.cardBackground,
-      borderRadius: moderateScale(15),
-      padding: moderateScale(25),
-      marginBottom: verticalScale(25),
+      borderRadius: moderateScale(16),
+      paddingVertical: moderateScale(18),
+      paddingHorizontal: moderateScale(18),
+      marginBottom: verticalScale(18),
       shadowColor: CustomColors.iconBlack,
-      shadowOffset: { width: 0, height: verticalScale(4) },
-      shadowOpacity: 0.08,
-      shadowRadius: moderateScale(8),
-      elevation: 5,
-      borderLeftWidth: moderateScale(8),
-      borderLeftColor: CustomColors.appThemeColor,
-      margin: horizontalScale(10),
+      shadowOffset: { width: 0, height: verticalScale(3) },
+      shadowOpacity: 0.07,
+      shadowRadius: moderateScale(10),
+      elevation: 3,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: CustomColors.lightGray,
+      borderTopWidth: moderateScale(4),
+      borderTopColor: CustomColors.appThemeColor,
     },
     sectionTitle: {
-      fontSize: moderateScale(22),
+      fontSize: moderateScale(17),
       fontWeight: '700',
-      marginBottom: verticalScale(15),
+      marginBottom: verticalScale(10),
       color: CustomColors.appThemeColor,
-      borderBottomWidth: 1,
+      borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: CustomColors.lightGray,
       paddingBottom: verticalScale(10),
       fontFamily: Fonts.bold,
+      letterSpacing: 0.3,
     },
     dailyItemsHeader: {
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
-      marginBottom: verticalScale(20),
-      paddingHorizontal: horizontalScale(10),
+      marginBottom: verticalScale(10),
+      paddingHorizontal: horizontalScale(4),
     },
     mainHeading: {
-      fontSize: moderateScale(20),
+      fontSize: moderateScale(17),
       fontWeight: 'bold',
       color: CustomColors.appThemeColor,
-      marginVertical: verticalScale(15),
+      marginVertical: verticalScale(8),
       fontFamily: Fonts.bold,
       flex: 1,
+      letterSpacing: 0.3,
     },
     plusicon: {
-      padding: moderateScale(5),
+      padding: moderateScale(4),
+      borderRadius: moderateScale(24),
     },
+
+    // ---------- Expense item card ----------
     itemCard: {
       backgroundColor: CustomColors.cardBackground,
-      borderRadius: moderateScale(12),
+      borderRadius: moderateScale(14),
       elevation: 3,
-      shadowColor: CustomColors.textBlack,
-      shadowOffset: { width: 0, height: 1 },
-      shadowOpacity: 0.1,
-      shadowRadius: 3,
-      marginBottom: verticalScale(15),
+      shadowColor: CustomColors.iconBlack,
+      shadowOffset: { width: 0, height: verticalScale(2) },
+      shadowOpacity: 0.08,
+      shadowRadius: moderateScale(6),
+      marginBottom: verticalScale(14),
       overflow: 'hidden',
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: CustomColors.lightGray,
     },
     cardHeader: {
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
-      paddingVertical: verticalScale(15),
-      paddingHorizontal: horizontalScale(16),
-      backgroundColor: CustomColors.appliteThemecolor + '10',
-      borderBottomWidth: 1,
+      paddingVertical: verticalScale(14),
+      paddingHorizontal: horizontalScale(14),
+      backgroundColor: CustomColors.appliteThemecolor + '14',
+      borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: CustomColors.lightGray,
     },
     cardHeaderLeft: {
@@ -405,20 +459,21 @@ const LocalConveyanceExpenseScreen = ({ route }) => {
     },
     sNoBadge: {
       backgroundColor: CustomColors.appThemeColor,
-      borderRadius: moderateScale(12),
-      paddingHorizontal: horizontalScale(8),
-      paddingVertical: verticalScale(2),
+      borderRadius: moderateScale(20),
+      paddingHorizontal: horizontalScale(10),
+      paddingVertical: verticalScale(4),
       marginRight: horizontalScale(10),
     },
     sNoText: {
       color: CustomColors.white,
-      fontSize: moderateScale(12),
+      fontSize: moderateScale(11),
       fontFamily: Fonts.bold,
+      letterSpacing: 0.4,
     },
     cardTitle: {
-      fontSize: moderateScale(16),
+      fontSize: moderateScale(15),
       fontFamily: Fonts.semiBold,
-      color: CustomColors.appThemeColor,
+      color: CustomColors.textDark,
       flex: 1,
     },
     cardHeaderActions: {
@@ -426,74 +481,152 @@ const LocalConveyanceExpenseScreen = ({ route }) => {
       alignItems: 'center',
     },
     deleteIconBtn: {
-      padding: moderateScale(4),
-      marginRight: horizontalScale(8),
+      padding: moderateScale(6),
+      marginRight: horizontalScale(6),
+      borderRadius: moderateScale(20),
+      backgroundColor: (CustomColors.dangerRed || '#E53935') + '14',
     },
     cardDetails: {
-      padding: moderateScale(16),
-      paddingTop: verticalScale(10),
+      paddingHorizontal: moderateScale(16),
+      paddingTop: verticalScale(16),
+      paddingBottom: verticalScale(6),
     },
+
+    // ---------- Tour detail rows ----------
     detailRow: {
       flexDirection: 'row',
       alignItems: 'flex-start',
-      marginBottom: verticalScale(12),
+      paddingVertical: verticalScale(9),
       justifyContent: 'space-between',
       flexWrap: 'wrap',
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: CustomColors.lightGray,
     },
     boldText: {
       fontWeight: '600',
-      color: CustomColors.textDark,
-      fontSize: moderateScale(15),
+      color: CustomColors.textGray,
+      fontSize: moderateScale(13),
       marginRight: horizontalScale(10),
       minWidth: horizontalScale(120),
       fontFamily: Fonts.semiBold,
     },
     detailValueText: {
-      fontSize: moderateScale(15),
+      fontSize: moderateScale(14),
       color: CustomColors.textDark,
       flex: 1,
       fontFamily: Fonts.regular,
     },
+
+    // ---------- Form fields ----------
     detailItemContainer: {
-      marginBottom: verticalScale(15),
+      marginBottom: verticalScale(14),
     },
     labelContainer: {
       flexDirection: 'row',
       alignItems: 'center',
-      marginBottom: verticalScale(5),
+      marginBottom: verticalScale(6),
     },
     detailLabel: {
-      fontSize: moderateScale(15),
+      fontSize: moderateScale(12),
       fontWeight: '600',
-      color: CustomColors.textDark,
+      color: CustomColors.textGray,
       fontFamily: Fonts.semiBold,
+      letterSpacing: 0.3,
     },
     editableTextInput: {
       borderWidth: 1,
       borderColor: CustomColors.lightGray,
-      borderRadius: moderateScale(8),
-      paddingVertical: verticalScale(10),
-      paddingHorizontal: horizontalScale(10),
+      borderRadius: moderateScale(10),
+      paddingVertical: verticalScale(11),
+      paddingHorizontal: horizontalScale(12),
       fontSize: moderateScale(14),
       color: CustomColors.textDark,
+      backgroundColor: CustomColors.appScreenColor,
       fontFamily: Fonts.regular,
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
     },
     multilineInput: {
-      minHeight: verticalScale(80),
-      paddingTop: verticalScale(10),
+      minHeight: verticalScale(72),
+      paddingTop: verticalScale(2),
+    },
+    fieldBoxMultiline: {
+      alignItems: 'flex-start',
+    },
+    fieldInput: {
+      flex: 1,
+      paddingVertical: 0,
+      fontSize: moderateScale(14),
+      color: CustomColors.textDark,
+      fontFamily: Fonts.regular,
+    },
+    fieldIcon: {
+      marginRight: horizontalScale(8),
+    },
+    fieldPrefix: {
+      fontSize: moderateScale(15),
+      color: CustomColors.appThemeColor,
+      fontFamily: Fonts.bold,
+      marginRight: horizontalScale(6),
+    },
+    sectionHeaderRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginTop: verticalScale(4),
+      marginBottom: verticalScale(12),
+    },
+    sectionHeaderText: {
+      fontSize: moderateScale(11),
+      fontFamily: Fonts.bold,
+      color: CustomColors.appThemeColor,
+      letterSpacing: 1,
+      marginLeft: horizontalScale(6),
+      marginRight: horizontalScale(10),
+    },
+    sectionHeaderLine: {
+      flex: 1,
+      height: StyleSheet.hairlineWidth,
+      backgroundColor: CustomColors.lightGray,
+    },
+    twoColRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+    },
+    colHalf: {
+      width: '48.5%',
+    },
+    cardTitleWrap: {
+      flex: 1,
+    },
+    cardSubtitle: {
+      fontSize: moderateScale(12),
+      color: CustomColors.textGray,
+      fontFamily: Fonts.regular,
+      marginTop: verticalScale(2),
+    },
+    amountChip: {
+      backgroundColor: CustomColors.appThemeColor + '18',
+      borderRadius: moderateScale(14),
+      paddingHorizontal: horizontalScale(10),
+      paddingVertical: verticalScale(4),
+      marginRight: horizontalScale(8),
+    },
+    amountChipText: {
+      fontSize: moderateScale(12),
+      color: CustomColors.appThemeColor,
+      fontFamily: Fonts.bold,
     },
     disabledInput: {
-      backgroundColor: CustomColors.lightGray,
+      backgroundColor: CustomColors.lightGray + '80',
       color: CustomColors.textGray,
+      opacity: 0.75,
     },
     disabledText: {
       color: CustomColors.textLightGray,
     },
     actionSheetTriggerButtonText: {
-      fontSize: moderateScale(15),
+      fontSize: moderateScale(14),
       color: CustomColors.textDark,
       flex: 1,
       fontFamily: Fonts.regular,
@@ -501,6 +634,8 @@ const LocalConveyanceExpenseScreen = ({ route }) => {
     placeholderText: {
       color: CustomColors.textLightGray,
     },
+
+    // ---------- Picker items ----------
     actionSheetItem: {
       paddingVertical: verticalScale(15),
       paddingHorizontal: horizontalScale(20),
@@ -509,9 +644,11 @@ const LocalConveyanceExpenseScreen = ({ route }) => {
     },
     actionSheetItemSelected: {
       backgroundColor: CustomColors.primaryBlue + '15',
+      borderLeftWidth: moderateScale(4),
+      borderLeftColor: CustomColors.primaryBlue,
     },
     actionSheetItemText: {
-      fontSize: moderateScale(16),
+      fontSize: moderateScale(15),
       color: CustomColors.textDark,
       fontFamily: Fonts.regular,
     },
@@ -519,6 +656,8 @@ const LocalConveyanceExpenseScreen = ({ route }) => {
       color: CustomColors.primaryBlue,
       fontFamily: Fonts.semiBold,
     },
+
+    // ---------- Bottom bar ----------
     bottomActionBar: {
       position: 'absolute',
       bottom: 0,
@@ -526,24 +665,28 @@ const LocalConveyanceExpenseScreen = ({ route }) => {
       right: 0,
       backgroundColor: CustomColors.cardBackground,
       paddingVertical: verticalScale(12),
-      paddingHorizontal: horizontalScale(16),
-      borderTopWidth: 1,
+      paddingHorizontal: horizontalScale(14),
+      borderTopLeftRadius: moderateScale(18),
+      borderTopRightRadius: moderateScale(18),
+      borderTopWidth: StyleSheet.hairlineWidth,
       borderTopColor: CustomColors.lightGray,
-      shadowColor: CustomColors.textBlack,
-      shadowOffset: { width: 0, height: -2 },
-      shadowOpacity: 0.1,
-      shadowRadius: 3,
+      shadowColor: CustomColors.iconBlack,
+      shadowOffset: { width: 0, height: -3 },
+      shadowOpacity: 0.12,
+      shadowRadius: 8,
+      elevation: 12,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
     },
     bottomButton: {
       flex: 1,
-      paddingVertical: verticalScale(12),
-      borderRadius: moderateScale(8),
+      paddingVertical: verticalScale(13),
+      borderRadius: moderateScale(12),
       alignItems: 'center',
       justifyContent: 'center',
       marginHorizontal: horizontalScale(5),
+      elevation: 2,
     },
     backButton: {
       backgroundColor: CustomColors.mediumGray,
@@ -556,11 +699,13 @@ const LocalConveyanceExpenseScreen = ({ route }) => {
       fontSize: moderateScale(15),
       fontWeight: 'bold',
       fontFamily: Fonts.bold,
+      letterSpacing: 0.5,
     },
     noDataText: {
       textAlign: 'center',
-      marginTop: verticalScale(20),
-      fontSize: moderateScale(15),
+      marginTop: verticalScale(24),
+      marginBottom: verticalScale(10),
+      fontSize: moderateScale(14),
       color: CustomColors.textGray,
       fontFamily: Fonts.regular,
     },
@@ -1103,12 +1248,33 @@ const LocalConveyanceExpenseScreen = ({ route }) => {
                   S.No {index + 1}
                 </Text>
               </View>
-              <Text allowFontScaling={false} style={styles.cardTitle}>
-                {currentItemData.subCategory || 'New Item'}
-              </Text>
+              <View style={styles.cardTitleWrap}>
+                <Text allowFontScaling={false} style={styles.cardTitle} numberOfLines={1}>
+                  {currentItemData.subCategory || 'New Item'}
+                </Text>
+                {currentItemData.modeOfTravel || currentItemData.fromPlace || currentItemData.toPlace ? (
+                  <Text allowFontScaling={false} style={styles.cardSubtitle} numberOfLines={1}>
+                    {[
+                      currentItemData.modeOfTravel,
+                      currentItemData.fromPlace || currentItemData.toPlace
+                        ? `${currentItemData.fromPlace || '-'} → ${currentItemData.toPlace || '-'}`
+                        : '',
+                    ]
+                      .filter(Boolean)
+                      .join('  •  ')}
+                  </Text>
+                ) : null}
+              </View>
             </View>
 
             <View style={styles.cardHeaderActions}>
+              {currentItemData.claimAmount ? (
+                <View style={styles.amountChip}>
+                  <Text allowFontScaling={false} style={styles.amountChipText}>
+                    ₹ {currentItemData.claimAmount}
+                  </Text>
+                </View>
+              ) : null}
               {isItemEditable && (
                 <TouchableOpacity
                   onPress={() => handleDeleteItem(item.id)}
@@ -1116,7 +1282,7 @@ const LocalConveyanceExpenseScreen = ({ route }) => {
                 >
                   <MaterialIcons
                     name="delete"
-                    size={moderateScale(24)}
+                    size={moderateScale(22)}
                     color={CustomColors.dangerRed || 'red'}
                   />
                 </TouchableOpacity>
@@ -1131,10 +1297,17 @@ const LocalConveyanceExpenseScreen = ({ route }) => {
 
           {isExpanded && (
             <View style={styles.cardDetails}>
+              <FieldSectionHeader
+                title="Travel Details"
+                icon="commute"
+                styles={styles}
+                CustomColors={CustomColors}
+              />
               {/* Mode of Travel* */}
               <EditableRow
                 label="Mode of Travel"
                 value={currentItemData.modeOfTravel}
+                icon="directions-transit"
                 isPicker={true}
                 isEditing={isItemEditable}
                 isDisabled={!isItemEditable}
@@ -1153,6 +1326,7 @@ const LocalConveyanceExpenseScreen = ({ route }) => {
               <EditableRow
                 label="Subcategory"
                 value={currentItemData.subCategory}
+                icon="category"
                 isPicker={true}
                 isEditing={isItemEditable}
                 isDisabled={!isItemEditable}
@@ -1172,6 +1346,7 @@ const LocalConveyanceExpenseScreen = ({ route }) => {
                 label="Center"
                 value={currentItemData.center}
                 placeholder="Select Center"
+                icon="location-city"
                 isPicker={true}
                 isDisabled={!isCenterEnabled}
                 isEditing={isItemEditable}
@@ -1186,34 +1361,47 @@ const LocalConveyanceExpenseScreen = ({ route }) => {
                 styles={styles}
               />
 
-
-              {/* From Place */}
-              <EditableRow
-                label="From Place"
-                value={currentItemData.fromPlace}
-                onChangeText={(text) =>
-                  handleInputChange(text, item.id, 'fromPlace')
-                }
-                isEditing={isItemEditable}
-                isDisabled={!isItemEditable}
-                isRequired={true}
-                CustomColors={CustomColors}
+              <FieldSectionHeader
+                title="Journey"
+                icon="route"
                 styles={styles}
-              />
-
-              {/* To Place* */}
-              <EditableRow
-                label="To Place"
-                value={currentItemData.toPlace}
-                onChangeText={(text) =>
-                  handleInputChange(text, item.id, 'toPlace')
-                }
-                isEditing={isItemEditable}
-                isDisabled={!isItemEditable}
-                isRequired={true}
                 CustomColors={CustomColors}
-                styles={styles}
               />
+              <View style={styles.twoColRow}>
+                {/* From Place */}
+                <EditableRow
+                  label="From Place"
+                  value={currentItemData.fromPlace}
+                  icon="trip-origin"
+                  containerStyle={styles.colHalf}
+                  onChangeText={(text) =>
+                    handleInputChange(text, item.id, 'fromPlace')
+                  }
+                  isEditing={isItemEditable}
+                  isDisabled={!isItemEditable}
+                  isRequired={true}
+                  placeholder="Enter from place"
+                  CustomColors={CustomColors}
+                  styles={styles}
+                />
+
+                {/* To Place* */}
+                <EditableRow
+                  label="To Place"
+                  value={currentItemData.toPlace}
+                  icon="place"
+                  containerStyle={styles.colHalf}
+                  onChangeText={(text) =>
+                    handleInputChange(text, item.id, 'toPlace')
+                  }
+                  isEditing={isItemEditable}
+                  isDisabled={!isItemEditable}
+                  isRequired={true}
+                  placeholder="Enter to place"
+                  CustomColors={CustomColors}
+                  styles={styles}
+                />
+              </View>
 
               {/* Onward/Return */}
               <EditableRow
@@ -1229,6 +1417,7 @@ const LocalConveyanceExpenseScreen = ({ route }) => {
                     : '')
                 }
                 isPicker={true}
+                icon="swap-horiz"
                 isEditing={isItemEditable}
                 isDisabled={!isItemEditable}
                 isRequired={true}
@@ -1246,6 +1435,7 @@ const LocalConveyanceExpenseScreen = ({ route }) => {
               <EditableRow
                 label="Distance (KM)"
                 value={currentItemData.distance}
+                icon="straighten"
                 onChangeText={(text) =>
                   handleNumericInputValidate(text, 'distance', item.id)
                 }
@@ -1256,35 +1446,48 @@ const LocalConveyanceExpenseScreen = ({ route }) => {
                 styles={styles}
               />
 
-              {/* Eligible Amount Input Field */}
-              <EditableRow
-                label="Eligible Amount"
-                value={currentItemData.eligibleamount}
-                isEditing={isItemEditable}
-                isDisabled={!isItemEditable}
-                onChangeText={(text) =>
-                  handleNumericInputValidate(text, 'eligibleamount', item.id)
-                }
-                keyboardType="numeric"
-                placeholder="Enter Eligible Amount"
-                CustomColors={CustomColors}
+              <FieldSectionHeader
+                title="Claim Details"
+                icon="receipt-long"
                 styles={styles}
+                CustomColors={CustomColors}
               />
+              <View style={styles.twoColRow}>
+                {/* Eligible Amount Input Field */}
+                <EditableRow
+                  label="Eligible Amount"
+                  value={currentItemData.eligibleamount}
+                  icon="verified"
+                  containerStyle={styles.colHalf}
+                  isEditing={isItemEditable}
+                  isDisabled={!isItemEditable}
+                  onChangeText={(text) =>
+                    handleNumericInputValidate(text, 'eligibleamount', item.id)
+                  }
+                  keyboardType="numeric"
+                  placeholder="Enter eligible amount"
+                  CustomColors={CustomColors}
+                  styles={styles}
+                />
 
-              {/* Claim Amount* */}
-              <EditableRow
-                label="Claim Amount (INR)"
-                value={currentItemData.claimAmount}
-                isEditing={isItemEditable}
-                isDisabled={!isItemEditable}
-                onChangeText={(text) =>
-                  handleNumericInputValidate(text, 'claimAmount', item.id)
-                }
-                keyboardType="numeric"
-                isRequired={true}
-                CustomColors={CustomColors}
-                styles={styles}
-              />
+                {/* Claim Amount* */}
+                <EditableRow
+                  label="Claim Amount (INR)"
+                  value={currentItemData.claimAmount}
+                  icon="currency-rupee"
+                  containerStyle={styles.colHalf}
+                  isEditing={isItemEditable}
+                  isDisabled={!isItemEditable}
+                  onChangeText={(text) =>
+                    handleNumericInputValidate(text, 'claimAmount', item.id)
+                  }
+                  keyboardType="numeric"
+                  isRequired={true}
+                  placeholder="Enter claim amount"
+                  CustomColors={CustomColors}
+                  styles={styles}
+                />
+              </View>
 
               {/* Bill Number */}
               {/* <EditableRow
@@ -1303,6 +1506,7 @@ const LocalConveyanceExpenseScreen = ({ route }) => {
               <EditableRow
                 label="Remarks"
                 value={currentItemData.remarks}
+                icon="notes"
                 onChangeText={(text) =>
                   handleInputChange(text, item.id, 'remarks')
                 }
@@ -1351,14 +1555,6 @@ const LocalConveyanceExpenseScreen = ({ route }) => {
           </View>
           <View style={styles.detailRow}>
             <Text allowFontScaling={false} style={styles.boldText}>
-              Employee Code:
-            </Text>
-            <Text allowFontScaling={false} style={styles.detailValueText}>
-              {employeeCode || 'N/A'}
-            </Text>
-          </View>
-          <View style={styles.detailRow}>
-            <Text allowFontScaling={false} style={styles.boldText}>
               Employee Name:
             </Text>
             <Text allowFontScaling={false} style={styles.detailValueText}>
@@ -1375,7 +1571,7 @@ const LocalConveyanceExpenseScreen = ({ route }) => {
               </Text>
             </View>
           ) : null}
-          <View style={styles.detailRow}>
+          <View style={[styles.detailRow, { borderBottomWidth: 0 }]}>
             <Text allowFontScaling={false} style={styles.boldText}>
               Employee Grade:
             </Text>
@@ -1396,7 +1592,7 @@ const LocalConveyanceExpenseScreen = ({ route }) => {
             >
               <MaterialIcons
                 name="add-circle"
-                size={moderateScale(32)}
+                size={moderateScale(34)}
                 color={CustomColors.appThemeColor}
               />
             </TouchableOpacity>
@@ -1412,7 +1608,6 @@ const LocalConveyanceExpenseScreen = ({ route }) => {
     ),
     [
       travelNo,
-      employeeCode,
       employeeName,
       employeeDesignation,
       employeeGrade,

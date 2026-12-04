@@ -50,11 +50,39 @@ const formatDateToDisplay = (dateObj) => {
   return `${day}-${month}-${year}`;
 };
 
+// Classic palette: paper background, white sheets, ink text, hairline rules
+const getClassicPalette = (isDark) =>
+  isDark
+    ? {
+        page: "#12171F",
+        sheet: "#1B222C",
+        sheetAlt: "#222B37",
+        ink: "#EDEFF2",
+        muted: "#9AA5B4",
+        rule: "#2F3A48",
+        field: "#222B37",
+        fieldBorder: "#3A4757",
+        selectedTint: "#25364D",
+      }
+    : {
+        page: "#F2F1EC",
+        sheet: "#FFFFFF",
+        sheetAlt: "#F7F6F1",
+        ink: "#1B2430",
+        muted: "#5F6B7A",
+        rule: "#D9D6CB",
+        field: "#FFFFFF",
+        fieldBorder: "#C9C5B8",
+        selectedTint: "#E8EDF5",
+      };
+
 const CancelApprovalSummary = ({ navigation }) => {
   const dispatch = useDispatch();
   const isDark = useSelector((state) => state.theme?.isDark);
   const CustomColors = getCustomColors(isDark);
   const globalStyles = styles.styles(isDark);
+  const c = getClassicPalette(isDark);
+  const accent = CustomColors.appThemeColor || "#1F3A5F";
 
   // Tab: "Tour" (TourCancel), "Advance" (AdvanceCancel), "Claim" (claim)
   const [activeTab, setActiveTab] = useState("Tour");
@@ -426,7 +454,7 @@ const CancelApprovalSummary = ({ navigation }) => {
     }
     return {
       bg: isDark ? "#451a03" : "#FFF8E1",
-      text: isDark ? "#fde68a" : "#F57C00",
+      text: isDark ? "#fde68a" : "#B45F06",
       border: isDark ? "#78350f" : "#FFE082",
     };
   };
@@ -462,22 +490,21 @@ const CancelApprovalSummary = ({ navigation }) => {
         style={[
           cardStyles.cardContainer,
           {
-            backgroundColor: isDark ? "#1e293b" : (CustomColors.white || "#FFFFFF"),
-            borderColor: isDark ? "#334155" : (CustomColors.cardBorderColor || "#E0E0E0"),
+            backgroundColor: c.sheet,
+            borderColor: c.rule,
+            borderLeftColor: badgeStyle.text,
           },
         ]}
       >
-        {/* Top Header: S.No + Tour No + Status */}
-        <View style={cardStyles.headerRow}>
+        {/* Header band: S.No + Tour No + Status */}
+        <View style={[cardStyles.headerRow, { backgroundColor: c.sheetAlt, borderBottomColor: c.rule }]}>
           <View style={cardStyles.badgeRow}>
-            <View style={[cardStyles.sNoCircle, { backgroundColor: isDark ? "#1e3a5f" : "#E3F2FD" }]}>
-              <Text style={[cardStyles.sNoText, { color: isDark ? "#60a5fa" : "#1976D2" }]}>{sNo}</Text>
-            </View>
-            <View style={{ marginLeft: horizontalScale(8) }}>
-              <Text style={[cardStyles.tourNoText, { color: isDark ? "#60a5fa" : (CustomColors.appThemeColor || "#0C4DA2") }]}>
+            <Text style={[cardStyles.sNoText, { color: c.muted }]}>{sNo}.</Text>
+            <View style={{ marginLeft: horizontalScale(6), flex: 1 }}>
+              <Text style={[cardStyles.tourNoText, { color: isDark ? "#8FB4E8" : accent }]} numberOfLines={1}>
                 {tourNumber}
               </Text>
-              <Text style={[cardStyles.dateSubText, { color: isDark ? "#94a3b8" : "#888" }]}>
+              <Text style={[cardStyles.dateSubText, { color: c.muted }]}>
                 {formatDateToDisplay(dateDisplay)}
               </Text>
             </View>
@@ -498,82 +525,81 @@ const CancelApprovalSummary = ({ navigation }) => {
           </View>
         </View>
 
-        {/* Divider */}
-        <View style={[cardStyles.divider, { backgroundColor: isDark ? "#334155" : "#F0F0F0" }]} />
-
-        {/* Employee Info */}
-        <View style={cardStyles.infoRow}>
-          <Ionicons name="person-outline" size={16} color={isDark ? "#94a3b8" : "#666"} style={{ marginTop: 2 }} />
-          <View style={{ marginLeft: horizontalScale(8), flex: 1 }}>
-            <Text style={[cardStyles.employeeNameText, { color: isDark ? "#f8fafc" : "#222" }]}>
-              {employeeCode ? `(${employeeCode}) ` : ""}
-              {employeeName}
-            </Text>
-            {(designation || grade) && (
-              <Text style={[cardStyles.metaText, { color: isDark ? "#cbd5e1" : "#666" }]}>
-                {designation}
-                {designation && grade ? " • " : ""}
-                {grade ? `Grade: ${grade}` : ""}
+        <View style={cardStyles.body}>
+          {/* Employee Info */}
+          <View style={cardStyles.infoRow}>
+            <Ionicons name="person-outline" size={15} color={c.muted} style={{ marginTop: 2 }} />
+            <View style={{ marginLeft: horizontalScale(8), flex: 1 }}>
+              <Text style={[cardStyles.employeeNameText, { color: c.ink }]}>
+                {employeeCode ? `(${employeeCode}) ` : ""}
+                {employeeName}
               </Text>
-            )}
+              {(designation || grade) && (
+                <Text style={[cardStyles.metaText, { color: c.muted }]}>
+                  {designation}
+                  {designation && grade ? " • " : ""}
+                  {grade ? `Grade: ${grade}` : ""}
+                </Text>
+              )}
+            </View>
           </View>
-        </View>
 
-        {/* Branch Info */}
-        <View style={cardStyles.infoRow}>
-          <Ionicons name="business-outline" size={16} color={isDark ? "#94a3b8" : "#666"} style={{ marginTop: 2 }} />
-          <View style={{ marginLeft: horizontalScale(8), flex: 1 }}>
-            <Text style={[cardStyles.branchText, { color: isDark ? "#cbd5e1" : "#444" }]}>
-              {branchCode ? `${branchCode} - ` : ""}
-              {branchName}
-            </Text>
-          </View>
-        </View>
-
-        {/* Travel Route (if available) */}
-        {(fromPlace || toPlace) && (
+          {/* Branch Info */}
           <View style={cardStyles.infoRow}>
-            <Ionicons name="navigate-outline" size={16} color={isDark ? "#94a3b8" : "#666"} style={{ marginTop: 2 }} />
-            <Text style={[cardStyles.metaText, { marginLeft: horizontalScale(8), flex: 1, color: isDark ? "#cbd5e1" : "#666" }]}>
-              {fromPlace || "-"} <Ionicons name="arrow-forward" size={12} color={isDark ? "#94a3b8" : "#888"} /> {toPlace || "-"}
-            </Text>
+            <Ionicons name="business-outline" size={15} color={c.muted} style={{ marginTop: 2 }} />
+            <View style={{ marginLeft: horizontalScale(8), flex: 1 }}>
+              <Text style={[cardStyles.branchText, { color: c.ink }]}>
+                {branchCode ? `${branchCode} - ` : ""}
+                {branchName}
+              </Text>
+            </View>
           </View>
-        )}
 
-        {/* Reason */}
-        {reason !== "-" && (
-          <View style={cardStyles.infoRow}>
-            <Ionicons name="document-text-outline" size={16} color={isDark ? "#94a3b8" : "#666"} style={{ marginTop: 2 }} />
-            <Text style={[cardStyles.metaText, { marginLeft: horizontalScale(8), flex: 1, color: isDark ? "#cbd5e1" : "#666" }]}>
-              Reason: {reason}
-            </Text>
-          </View>
-        )}
+          {/* Travel Route (if available) */}
+          {(fromPlace || toPlace) && (
+            <View style={cardStyles.infoRow}>
+              <Ionicons name="navigate-outline" size={15} color={c.muted} style={{ marginTop: 2 }} />
+              <Text style={[cardStyles.metaText, { marginLeft: horizontalScale(8), flex: 1, marginTop: 0, color: c.ink }]}>
+                {fromPlace || "-"} <Ionicons name="arrow-forward" size={12} color={c.muted} /> {toPlace || "-"}
+              </Text>
+            </View>
+          )}
+
+          {/* Reason */}
+          {reason !== "-" && (
+            <View style={cardStyles.infoRow}>
+              <Ionicons name="document-text-outline" size={15} color={c.muted} style={{ marginTop: 2 }} />
+              <Text style={[cardStyles.metaText, { marginLeft: horizontalScale(8), flex: 1, marginTop: 0, color: c.muted }]}>
+                Reason: {reason}
+              </Text>
+            </View>
+          )}
+        </View>
 
         {/* Bottom Bar: Amount / Aging Diff Days + Action Button */}
-        <View style={[cardStyles.footerRow, { borderTopColor: isDark ? "#334155" : "#F5F5F5" }]}>
+        <View style={[cardStyles.footerRow, { borderTopColor: c.rule }]}>
           <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", flex: 1 }}>
             {claimAmt !== undefined && claimAmt !== null && (
               <View style={cardStyles.amountContainer}>
-                <Text style={[cardStyles.amountLabel, { color: isDark ? "#94a3b8" : "#888" }]}>Claim Amount</Text>
+                <Text style={[cardStyles.amountLabel, { color: c.muted }]}>Claim Amount</Text>
                 <Text style={[cardStyles.amountValue, { color: isDark ? "#4ade80" : "#2E7D32" }]}>₹{Number(claimAmt).toLocaleString()}</Text>
               </View>
             )}
             {diffDays !== undefined && diffDays !== null && (
-              <View style={[cardStyles.agingBadge, { backgroundColor: isDark ? "#451a03" : "#FEF3C7" }]}>
-                <Ionicons name="time-outline" size={12} color={isDark ? "#fde68a" : "#D97706"} />
-                <Text style={[cardStyles.agingBadgeText, { color: isDark ? "#fde68a" : "#D97706" }]}>{diffDays}d ago</Text>
+              <View style={[cardStyles.agingBadge, { borderColor: c.fieldBorder }]}>
+                <Ionicons name="time-outline" size={12} color={c.muted} />
+                <Text style={[cardStyles.agingBadgeText, { color: c.muted }]}>{diffDays}d ago</Text>
               </View>
             )}
           </View>
 
           {/* Action Button */}
           <TouchableOpacity
-            style={[cardStyles.actionBtn, { backgroundColor: CustomColors.appThemeColor }]}
+            style={[cardStyles.actionBtn, { backgroundColor: accent }]}
             onPress={() => handleActionClick(item)}
             activeOpacity={0.7}
           >
-            <MaterialIcons name="edit" size={16} color="#fff" />
+            <MaterialIcons name="edit" size={15} color="#fff" />
             <Text style={cardStyles.actionBtnText}>Review</Text>
           </TouchableOpacity>
         </View>
@@ -582,9 +608,9 @@ const CancelApprovalSummary = ({ navigation }) => {
   };
 
   return (
-    <SafeAreaView style={[globalStyles.container, { backgroundColor: isDark ? "#0f172a" : "#F4F6F9" }]} edges={["bottom"]}>
-      {/* 1. TABS: Tour vs Tour Advance vs Claim */}
-      <View style={[tabStyles.tabContainer, { backgroundColor: isDark ? "#1e293b" : "#FFFFFF", borderBottomColor: isDark ? "#334155" : "#EAEAEA" }]}>
+    <SafeAreaView style={[globalStyles.container, { backgroundColor: c.page }]} edges={["bottom"]}>
+      {/* 1. TABS: Tour vs Tour Advance vs Claim (underline style) */}
+      <View style={[tabStyles.tabContainer, { backgroundColor: c.sheet, borderBottomColor: c.rule }]}>
         {[
           { key: "Tour", label: "Tour", icon: "briefcase" },
           { key: "Advance", label: "Tour Advance", icon: "cash" },
@@ -596,21 +622,7 @@ const CancelApprovalSummary = ({ navigation }) => {
               key={tab.key}
               style={[
                 tabStyles.tabItem,
-                {
-                  backgroundColor: isSelected
-                    ? isDark
-                      ? "#1e293b"
-                      : "#FFFFFF"
-                    : isDark
-                      ? "#0f172a"
-                      : "#F9F9F9",
-                  borderColor: isSelected
-                    ? (CustomColors.appThemeColor || "#0C4DA2")
-                    : isDark
-                      ? "#334155"
-                      : "#E0E0E0",
-                },
-                isSelected && [tabStyles.activeTabItem, { borderColor: CustomColors.appThemeColor }],
+                { borderBottomColor: isSelected ? accent : "transparent" },
               ]}
               onPress={() => setActiveTab(tab.key)}
               activeOpacity={0.7}
@@ -618,19 +630,13 @@ const CancelApprovalSummary = ({ navigation }) => {
               <Ionicons
                 name={isSelected ? tab.icon : `${tab.icon}-outline`}
                 size={16}
-                color={isSelected ? (CustomColors.appThemeColor || "#0C4DA2") : isDark ? "#94a3b8" : "#666"}
+                color={isSelected ? (isDark ? "#8FB4E8" : accent) : c.muted}
               />
               <Text
                 style={[
                   tabStyles.tabText,
-                  {
-                    color: isSelected
-                      ? (CustomColors.appThemeColor || "#0C4DA2")
-                      : isDark
-                        ? "#94a3b8"
-                        : "#666",
-                  },
-                  isSelected && [tabStyles.activeTabText, { color: CustomColors.appThemeColor }],
+                  { color: isSelected ? (isDark ? "#8FB4E8" : accent) : c.muted },
+                  isSelected && tabStyles.activeTabText,
                 ]}
               >
                 {tab.label}
@@ -645,9 +651,8 @@ const CancelApprovalSummary = ({ navigation }) => {
         style={[
           searchStyles.searchCard,
           {
-            backgroundColor: isDark ? "#1e293b" : "#FFFFFF",
-            borderWidth: isDark ? 1 : 0,
-            borderColor: isDark ? "#334155" : "transparent",
+            backgroundColor: c.sheet,
+            borderColor: c.rule,
           },
         ]}
       >
@@ -657,16 +662,16 @@ const CancelApprovalSummary = ({ navigation }) => {
             style={[
               searchStyles.textInputContainer,
               {
-                backgroundColor: isDark ? "#334155" : "#F5F5F7",
-                borderColor: isDark ? "#475569" : "#E0E0E0",
+                backgroundColor: c.field,
+                borderColor: c.fieldBorder,
               },
             ]}
           >
-            <Ionicons name="search-outline" size={16} color={isDark ? "#94a3b8" : "#888"} style={{ marginLeft: 8 }} />
+            <Ionicons name="search-outline" size={16} color={c.muted} style={{ marginLeft: 8 }} />
             <TextInput
-              style={[searchStyles.textInput, { color: isDark ? "#f8fafc" : "#333" }]}
+              style={[searchStyles.textInput, { color: c.ink }]}
               placeholder="Tour No"
-              placeholderTextColor={isDark ? "#94a3b8" : "#999"}
+              placeholderTextColor={c.muted}
               value={tourNo}
               onChangeText={handleTourNoChange}
               returnKeyType="search"
@@ -674,7 +679,7 @@ const CancelApprovalSummary = ({ navigation }) => {
             />
             {tourNo.length > 0 && (
               <TouchableOpacity onPress={() => setTourNo("")} style={{ padding: 6 }}>
-                <Ionicons name="close-circle" size={16} color={isDark ? "#94a3b8" : "#999"} />
+                <Ionicons name="close-circle" size={16} color={c.muted} />
               </TouchableOpacity>
             )}
           </View>
@@ -684,15 +689,15 @@ const CancelApprovalSummary = ({ navigation }) => {
             style={[
               searchStyles.dateBtn,
               {
-                backgroundColor: isDark ? "#334155" : "#F5F5F7",
-                borderColor: isDark ? "#475569" : "#E0E0E0",
+                backgroundColor: c.field,
+                borderColor: c.fieldBorder,
               },
             ]}
             onPress={() => setShowDatePicker(true)}
             activeOpacity={0.7}
           >
-            <Ionicons name="calendar-outline" size={16} color={CustomColors.appThemeColor || "#0C4DA2"} />
-            <Text style={[searchStyles.dateBtnText, { color: isDark ? "#f8fafc" : "#333" }]}>
+            <Ionicons name="calendar-outline" size={16} color={isDark ? "#8FB4E8" : accent} />
+            <Text style={[searchStyles.dateBtnText, { color: requestDate ? c.ink : c.muted }]}>
               {requestDate ? formatDateToDisplay(requestDate) : "Req Date"}
             </Text>
             {requestDate && (
@@ -700,7 +705,7 @@ const CancelApprovalSummary = ({ navigation }) => {
                 onPress={() => setRequestDate(null)}
                 style={{ marginLeft: 4 }}
               >
-                <Ionicons name="close-circle" size={14} color={isDark ? "#94a3b8" : "#999"} />
+                <Ionicons name="close-circle" size={14} color={c.muted} />
               </TouchableOpacity>
             )}
           </TouchableOpacity>
@@ -709,26 +714,27 @@ const CancelApprovalSummary = ({ navigation }) => {
         {/* Buttons Row: Search & Clear */}
         <View style={searchStyles.btnRow}>
           <TouchableOpacity
-            style={[searchStyles.submitBtn, { backgroundColor: CustomColors.appThemeColor }]}
-            onPress={handleSearch}
-            activeOpacity={0.8}
-          >
-            <MaterialIcons name="search" size={18} color="#fff" />
-            <Text style={searchStyles.submitBtnText}>Search</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
             style={[
               searchStyles.clearBtn,
               {
-                backgroundColor: isDark ? "#334155" : "#FAFAFA",
-                borderColor: isDark ? "#475569" : "#CCC",
+                backgroundColor: "transparent",
+                borderColor: c.fieldBorder,
+                marginRight: horizontalScale(8),
               },
             ]}
             onPress={handleClear}
             activeOpacity={0.8}
           >
-            <Text style={[searchStyles.clearBtnText, { color: isDark ? "#cbd5e1" : "#666" }]}>Clear</Text>
+            <Text style={[searchStyles.clearBtnText, { color: c.muted }]}>Clear</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[searchStyles.submitBtn, { backgroundColor: accent }]}
+            onPress={handleSearch}
+            activeOpacity={0.8}
+          >
+            <MaterialIcons name="search" size={18} color="#fff" />
+            <Text style={searchStyles.submitBtnText}>Search</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -746,35 +752,22 @@ const CancelApprovalSummary = ({ navigation }) => {
         />
       )}
 
-      {/* 3. STATUS PILLS FILTER */}
-      <View style={statusStyles.statusContainer}>
-        {statusList.map((st) => {
+      {/* 3. STATUS FILTER (segmented control) */}
+      <View style={[statusStyles.statusContainer, { borderColor: accent }]}>
+        {statusList.map((st, idx) => {
           const isSelected =
             selectedStatusName === st.name || selectedStatusName === st.value;
+          const isLast = idx === statusList.length - 1;
           return (
             <TouchableOpacity
               key={st.id || st.value}
               style={[
                 statusStyles.statusPill,
                 {
-                  backgroundColor: isSelected
-                    ? (CustomColors.appThemeColor || "#0C4DA2")
-                    : isDark
-                      ? "#1e293b"
-                      : "#FFFFFF",
-                  borderColor: isSelected
-                    ? (CustomColors.appThemeColor || "#0C4DA2")
-                    : isDark
-                      ? "#334155"
-                      : "#DDD",
+                  backgroundColor: isSelected ? accent : c.sheet,
+                  borderRightColor: accent,
+                  borderRightWidth: isLast ? 0 : 1,
                 },
-                isSelected && [
-                  statusStyles.statusPillActive,
-                  {
-                    backgroundColor: CustomColors.appThemeColor,
-                    borderColor: CustomColors.appThemeColor,
-                  },
-                ],
               ]}
               onPress={() => handleStatusChange(st)}
               activeOpacity={0.7}
@@ -782,13 +775,7 @@ const CancelApprovalSummary = ({ navigation }) => {
               <Text
                 style={[
                   statusStyles.statusPillText,
-                  {
-                    color: isSelected
-                      ? "#FFFFFF"
-                      : isDark
-                        ? "#cbd5e1"
-                        : "#555",
-                  },
+                  { color: isSelected ? "#FFFFFF" : c.muted },
                   isSelected && statusStyles.statusPillTextActive,
                 ]}
               >
@@ -802,8 +789,8 @@ const CancelApprovalSummary = ({ navigation }) => {
       {/* 4. SUMMARY LIST OR EMPTY STATE */}
       {isFetching && !isRefreshing && summaryList.length === 0 ? (
         <View style={stateStyles.centeredContainer}>
-          <ActivityIndicator size="large" color={CustomColors.appThemeColor} />
-          <Text style={[stateStyles.loadingText, { color: isDark ? "#94a3b8" : "#666" }]}>Loading cancel approvals...</Text>
+          <ActivityIndicator size="large" color={accent} />
+          <Text style={[stateStyles.loadingText, { color: c.muted }]}>Loading cancel approvals...</Text>
         </View>
       ) : (
         <FlatList
@@ -823,8 +810,8 @@ const CancelApprovalSummary = ({ navigation }) => {
           ListFooterComponent={
             isLoadingMore ? (
               <View style={{ paddingVertical: verticalScale(16), alignItems: "center" }}>
-                <ActivityIndicator size="small" color={CustomColors.appThemeColor} />
-                <Text style={[stateStyles.loadingText, { marginTop: 4, fontSize: moderateScale(12), color: isDark ? "#94a3b8" : "#666" }]}>
+                <ActivityIndicator size="small" color={accent} />
+                <Text style={[stateStyles.loadingText, { marginTop: 4, fontSize: moderateScale(12), color: c.muted }]}>
                   Loading more approvals...
                 </Text>
               </View>
@@ -832,9 +819,9 @@ const CancelApprovalSummary = ({ navigation }) => {
           }
           ListEmptyComponent={
             <View style={stateStyles.emptyContainer}>
-              <FontAwesome5 name="inbox" size={54} color={isDark ? "#475569" : "#BDBDBD"} />
-              <Text style={[stateStyles.emptyTitle, { color: isDark ? "#f8fafc" : "#444" }]}>No Records Found</Text>
-              <Text style={[stateStyles.emptySubtitle, { color: isDark ? "#94a3b8" : "#888" }]}>
+              <FontAwesome5 name="inbox" size={46} color={c.fieldBorder} />
+              <Text style={[stateStyles.emptyTitle, { color: c.ink }]}>No Records Found</Text>
+              <Text style={[stateStyles.emptySubtitle, { color: c.muted }]}>
                 No cancel approvals available for the selected filters.
               </Text>
             </View>
@@ -854,41 +841,28 @@ const CancelApprovalSummary = ({ navigation }) => {
             style={[
               modalStyles.modalContainer,
               {
-                backgroundColor: isDark ? "#1e293b" : "#FFFFFF",
-                borderWidth: isDark ? 1 : 0,
-                borderColor: isDark ? "#334155" : "transparent",
+                backgroundColor: c.sheet,
+                borderColor: c.rule,
               },
             ]}
           >
             {/* Header */}
-            <View style={[modalStyles.modalHeader, { borderBottomColor: isDark ? "#334155" : "#F0F0F0", borderBottomWidth: 1, paddingBottom: 10 }]}>
-              <Text style={[modalStyles.modalTitle, { color: isDark ? "#f8fafc" : "#222" }]}>Filter Approvals</Text>
+            <View style={[modalStyles.modalHeader, { borderBottomColor: c.rule }]}>
+              <Text style={[modalStyles.modalTitle, { color: c.ink }]}>Filter Approvals</Text>
               <TouchableOpacity onPress={() => setFilterModalVisible(false)}>
-                <Ionicons name="close" size={24} color={isDark ? "#f8fafc" : "#333"} />
+                <Ionicons name="close" size={24} color={c.ink} />
               </TouchableOpacity>
             </View>
 
             {/* Aging Dropdown */}
-            <Text style={[modalStyles.filterLabel, { color: isDark ? "#cbd5e1" : "#444" }]}>Aging</Text>
+            <Text style={[modalStyles.filterLabel, { color: c.muted }]}>Aging</Text>
             <View style={modalStyles.agingPillsContainer}>
               <TouchableOpacity
                 style={[
                   modalStyles.agingChip,
                   {
-                    backgroundColor: selectedAging === null
-                      ? isDark
-                        ? "#1e3a5f"
-                        : "#E3F2FD"
-                      : isDark
-                        ? "#334155"
-                        : "#F5F5F5",
-                    borderColor: selectedAging === null
-                      ? isDark
-                        ? "#60a5fa"
-                        : "#1976D2"
-                      : isDark
-                        ? "#475569"
-                        : "#DDD",
+                    backgroundColor: selectedAging === null ? c.selectedTint : "transparent",
+                    borderColor: selectedAging === null ? accent : c.fieldBorder,
                   },
                 ]}
                 onPress={() => setSelectedAging(null)}
@@ -896,15 +870,7 @@ const CancelApprovalSummary = ({ navigation }) => {
                 <Text
                   style={[
                     modalStyles.agingChipText,
-                    {
-                      color: selectedAging === null
-                        ? isDark
-                          ? "#60a5fa"
-                          : "#1976D2"
-                        : isDark
-                          ? "#cbd5e1"
-                          : "#555",
-                    },
+                    { color: selectedAging === null ? (isDark ? "#8FB4E8" : accent) : c.muted },
                     selectedAging === null && modalStyles.agingChipTextActive,
                   ]}
                 >
@@ -919,20 +885,8 @@ const CancelApprovalSummary = ({ navigation }) => {
                     style={[
                       modalStyles.agingChip,
                       {
-                        backgroundColor: isSel
-                          ? isDark
-                            ? "#1e3a5f"
-                            : "#E3F2FD"
-                          : isDark
-                            ? "#334155"
-                            : "#F5F5F5",
-                        borderColor: isSel
-                          ? isDark
-                            ? "#60a5fa"
-                            : "#1976D2"
-                          : isDark
-                            ? "#475569"
-                            : "#DDD",
+                        backgroundColor: isSel ? c.selectedTint : "transparent",
+                        borderColor: isSel ? accent : c.fieldBorder,
                       },
                     ]}
                     onPress={() => setSelectedAging(aging)}
@@ -940,15 +894,7 @@ const CancelApprovalSummary = ({ navigation }) => {
                     <Text
                       style={[
                         modalStyles.agingChipText,
-                        {
-                          color: isSel
-                            ? isDark
-                              ? "#60a5fa"
-                              : "#1976D2"
-                            : isDark
-                              ? "#cbd5e1"
-                              : "#555",
-                        },
+                        { color: isSel ? (isDark ? "#8FB4E8" : accent) : c.muted },
                         isSel && modalStyles.agingChipTextActive,
                       ]}
                     >
@@ -960,13 +906,13 @@ const CancelApprovalSummary = ({ navigation }) => {
             </View>
 
             {/* Branch Selector */}
-            <Text style={[modalStyles.filterLabel, { color: isDark ? "#cbd5e1" : "#444" }]}>Branch</Text>
+            <Text style={[modalStyles.filterLabel, { color: c.muted }]}>Branch</Text>
             <TouchableOpacity
               style={[
                 modalStyles.selectorBtn,
                 {
-                  backgroundColor: isDark ? "#334155" : "#F5F5F7",
-                  borderColor: isDark ? "#475569" : "#E0E0E0",
+                  backgroundColor: c.field,
+                  borderColor: c.fieldBorder,
                 },
               ]}
               onPress={() => {
@@ -974,29 +920,29 @@ const CancelApprovalSummary = ({ navigation }) => {
                 setBranchModalVisible(true);
               }}
             >
-              <Ionicons name="business-outline" size={18} color={isDark ? "#94a3b8" : "#666"} />
-              <Text style={[modalStyles.selectorBtnText, { color: isDark ? "#f8fafc" : "#333" }]} numberOfLines={1}>
+              <Ionicons name="business-outline" size={18} color={c.muted} />
+              <Text style={[modalStyles.selectorBtnText, { color: c.ink }]} numberOfLines={1}>
                 {selectedBranch
                   ? selectedBranch.name_code || `${selectedBranch.code} - ${selectedBranch.name}`
                   : "Select Branch"}
               </Text>
               {selectedBranch ? (
                 <TouchableOpacity onPress={() => setSelectedBranch(null)}>
-                  <Ionicons name="close-circle" size={18} color={isDark ? "#94a3b8" : "#999"} />
+                  <Ionicons name="close-circle" size={18} color={c.muted} />
                 </TouchableOpacity>
               ) : (
-                <Ionicons name="chevron-forward" size={18} color={isDark ? "#94a3b8" : "#999"} />
+                <Ionicons name="chevron-forward" size={18} color={c.muted} />
               )}
             </TouchableOpacity>
 
             {/* Employee Selector */}
-            <Text style={[modalStyles.filterLabel, { color: isDark ? "#cbd5e1" : "#444" }]}>Employee</Text>
+            <Text style={[modalStyles.filterLabel, { color: c.muted }]}>Employee</Text>
             <TouchableOpacity
               style={[
                 modalStyles.selectorBtn,
                 {
-                  backgroundColor: isDark ? "#334155" : "#F5F5F7",
-                  borderColor: isDark ? "#475569" : "#E0E0E0",
+                  backgroundColor: c.field,
+                  borderColor: c.fieldBorder,
                 },
               ]}
               onPress={() => {
@@ -1004,18 +950,18 @@ const CancelApprovalSummary = ({ navigation }) => {
                 setEmployeeModalVisible(true);
               }}
             >
-              <Ionicons name="person-outline" size={18} color={isDark ? "#94a3b8" : "#666"} />
-              <Text style={[modalStyles.selectorBtnText, { color: isDark ? "#f8fafc" : "#333" }]} numberOfLines={1}>
+              <Ionicons name="person-outline" size={18} color={c.muted} />
+              <Text style={[modalStyles.selectorBtnText, { color: c.ink }]} numberOfLines={1}>
                 {selectedEmployee
                   ? selectedEmployee.full_name || `(${selectedEmployee.code}) ${selectedEmployee.name}`
                   : "Select Employee"}
               </Text>
               {selectedEmployee ? (
                 <TouchableOpacity onPress={() => setSelectedEmployee(null)}>
-                  <Ionicons name="close-circle" size={18} color={isDark ? "#94a3b8" : "#999"} />
+                  <Ionicons name="close-circle" size={18} color={c.muted} />
                 </TouchableOpacity>
               ) : (
-                <Ionicons name="chevron-forward" size={18} color={isDark ? "#94a3b8" : "#999"} />
+                <Ionicons name="chevron-forward" size={18} color={c.muted} />
               )}
             </TouchableOpacity>
 
@@ -1025,8 +971,8 @@ const CancelApprovalSummary = ({ navigation }) => {
                 style={[
                   modalStyles.resetBtn,
                   {
-                    backgroundColor: isDark ? "#334155" : "#FAFAFA",
-                    borderColor: isDark ? "#475569" : "#CCC",
+                    backgroundColor: "transparent",
+                    borderColor: c.fieldBorder,
                   },
                 ]}
                 onPress={() => {
@@ -1035,11 +981,11 @@ const CancelApprovalSummary = ({ navigation }) => {
                   setSelectedEmployee(null);
                 }}
               >
-                <Text style={[modalStyles.resetBtnText, { color: isDark ? "#cbd5e1" : "#666" }]}>Reset</Text>
+                <Text style={[modalStyles.resetBtnText, { color: c.muted }]}>Reset</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={[modalStyles.applyBtn, { backgroundColor: CustomColors.appThemeColor }]}
+                style={[modalStyles.applyBtn, { backgroundColor: accent }]}
                 onPress={() => {
                   setFilterModalVisible(false);
                   setPage(1);
@@ -1065,16 +1011,15 @@ const CancelApprovalSummary = ({ navigation }) => {
             style={[
               modalStyles.pickerModalContainer,
               {
-                backgroundColor: isDark ? "#1e293b" : "#FFFFFF",
-                borderWidth: isDark ? 1 : 0,
-                borderColor: isDark ? "#334155" : "transparent",
+                backgroundColor: c.sheet,
+                borderColor: c.rule,
               },
             ]}
           >
-            <View style={[modalStyles.modalHeader, { borderBottomColor: isDark ? "#334155" : "#F0F0F0", borderBottomWidth: 1, paddingBottom: 10 }]}>
-              <Text style={[modalStyles.modalTitle, { color: isDark ? "#f8fafc" : "#222" }]}>Select Branch</Text>
+            <View style={[modalStyles.modalHeader, { borderBottomColor: c.rule }]}>
+              <Text style={[modalStyles.modalTitle, { color: c.ink }]}>Select Branch</Text>
               <TouchableOpacity onPress={() => setBranchModalVisible(false)}>
-                <Ionicons name="close" size={24} color={isDark ? "#f8fafc" : "#333"} />
+                <Ionicons name="close" size={24} color={c.ink} />
               </TouchableOpacity>
             </View>
 
@@ -1082,16 +1027,16 @@ const CancelApprovalSummary = ({ navigation }) => {
               style={[
                 modalStyles.searchBox,
                 {
-                  backgroundColor: isDark ? "#334155" : "#F5F5F7",
-                  borderColor: isDark ? "#475569" : "#E0E0E0",
+                  backgroundColor: c.field,
+                  borderColor: c.fieldBorder,
                 },
               ]}
             >
-              <Ionicons name="search" size={18} color={isDark ? "#94a3b8" : "#888"} />
+              <Ionicons name="search" size={18} color={c.muted} />
               <TextInput
-                style={[modalStyles.searchInput, { color: isDark ? "#f8fafc" : "#333" }]}
+                style={[modalStyles.searchInput, { color: c.ink }]}
                 placeholder="Search branch by name or code..."
-                placeholderTextColor={isDark ? "#94a3b8" : "#888"}
+                placeholderTextColor={c.muted}
                 value={branchSearch}
                 onChangeText={(text) => {
                   setBranchSearch(text);
@@ -1101,20 +1046,20 @@ const CancelApprovalSummary = ({ navigation }) => {
             </View>
 
             {isBranchLoading ? (
-              <ActivityIndicator size="small" color={CustomColors.appThemeColor} style={{ marginTop: 20 }} />
+              <ActivityIndicator size="small" color={accent} style={{ marginTop: 20 }} />
             ) : (
               <FlatList
                 data={branchOptions}
                 keyExtractor={(item, index) => `${item.id || item.code || "branch"}_${index}`}
                 renderItem={({ item }) => (
                   <TouchableOpacity
-                    style={[modalStyles.pickerItem, { borderBottomColor: isDark ? "#334155" : "#F0F0F0" }]}
+                    style={[modalStyles.pickerItem, { borderBottomColor: c.rule }]}
                     onPress={() => {
                       setSelectedBranch(item);
                       setBranchModalVisible(false);
                     }}
                   >
-                    <Text style={[modalStyles.pickerItemTitle, { color: isDark ? "#f8fafc" : "#222" }]}>
+                    <Text style={[modalStyles.pickerItemTitle, { color: c.ink }]}>
                       {item.name_code || `${item.code} - ${item.name}`}
                     </Text>
                   </TouchableOpacity>
@@ -1137,16 +1082,15 @@ const CancelApprovalSummary = ({ navigation }) => {
             style={[
               modalStyles.pickerModalContainer,
               {
-                backgroundColor: isDark ? "#1e293b" : "#FFFFFF",
-                borderWidth: isDark ? 1 : 0,
-                borderColor: isDark ? "#334155" : "transparent",
+                backgroundColor: c.sheet,
+                borderColor: c.rule,
               },
             ]}
           >
-            <View style={[modalStyles.modalHeader, { borderBottomColor: isDark ? "#334155" : "#F0F0F0", borderBottomWidth: 1, paddingBottom: 10 }]}>
-              <Text style={[modalStyles.modalTitle, { color: isDark ? "#f8fafc" : "#222" }]}>Select Employee</Text>
+            <View style={[modalStyles.modalHeader, { borderBottomColor: c.rule }]}>
+              <Text style={[modalStyles.modalTitle, { color: c.ink }]}>Select Employee</Text>
               <TouchableOpacity onPress={() => setEmployeeModalVisible(false)}>
-                <Ionicons name="close" size={24} color={isDark ? "#f8fafc" : "#333"} />
+                <Ionicons name="close" size={24} color={c.ink} />
               </TouchableOpacity>
             </View>
 
@@ -1154,16 +1098,16 @@ const CancelApprovalSummary = ({ navigation }) => {
               style={[
                 modalStyles.searchBox,
                 {
-                  backgroundColor: isDark ? "#334155" : "#F5F5F7",
-                  borderColor: isDark ? "#475569" : "#E0E0E0",
+                  backgroundColor: c.field,
+                  borderColor: c.fieldBorder,
                 },
               ]}
             >
-              <Ionicons name="search" size={18} color={isDark ? "#94a3b8" : "#888"} />
+              <Ionicons name="search" size={18} color={c.muted} />
               <TextInput
-                style={[modalStyles.searchInput, { color: isDark ? "#f8fafc" : "#333" }]}
+                style={[modalStyles.searchInput, { color: c.ink }]}
                 placeholder="Search employee name or code..."
-                placeholderTextColor={isDark ? "#94a3b8" : "#888"}
+                placeholderTextColor={c.muted}
                 value={employeeSearch}
                 onChangeText={(text) => {
                   setEmployeeSearch(text);
@@ -1173,20 +1117,20 @@ const CancelApprovalSummary = ({ navigation }) => {
             </View>
 
             {isEmployeeLoading ? (
-              <ActivityIndicator size="small" color={CustomColors.appThemeColor} style={{ marginTop: 20 }} />
+              <ActivityIndicator size="small" color={accent} style={{ marginTop: 20 }} />
             ) : (
               <FlatList
                 data={employeeOptions}
                 keyExtractor={(item, index) => `${item.id || item.code || "emp"}_${index}`}
                 renderItem={({ item }) => (
                   <TouchableOpacity
-                    style={[modalStyles.pickerItem, { borderBottomColor: isDark ? "#334155" : "#F0F0F0" }]}
+                    style={[modalStyles.pickerItem, { borderBottomColor: c.rule }]}
                     onPress={() => {
                       setSelectedEmployee(item);
                       setEmployeeModalVisible(false);
                     }}
                   >
-                    <Text style={[modalStyles.pickerItemTitle, { color: isDark ? "#f8fafc" : "#222" }]}>
+                    <Text style={[modalStyles.pickerItemTitle, { color: c.ink }]}>
                       {item.full_name || `(${item.code}) ${item.name}`}
                     </Text>
                   </TouchableOpacity>
@@ -1203,39 +1147,27 @@ const CancelApprovalSummary = ({ navigation }) => {
 export default CancelApprovalSummary;
 
 /* ==========================================================================
-   STYLES
+   STYLES  (classic: square-ish corners, hairline rules, underline tabs)
    ========================================================================== */
 
 const tabStyles = StyleSheet.create({
   tabContainer: {
     flexDirection: "row",
-    backgroundColor: "#FFFFFF",
-    paddingHorizontal: horizontalScale(12),
-    paddingVertical: verticalScale(8),
+    paddingHorizontal: horizontalScale(8),
     borderBottomWidth: 1,
-    borderBottomColor: "#EAEAEA",
   },
   tabItem: {
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: verticalScale(8),
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: "#E0E0E0",
-    marginHorizontal: horizontalScale(4),
-    backgroundColor: "#F9F9F9",
-  },
-  activeTabItem: {
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1.5,
+    paddingVertical: verticalScale(11),
+    borderBottomWidth: 2.5,
   },
   tabText: {
     marginLeft: horizontalScale(6),
     fontSize: moderateScale(13),
     fontFamily: Fonts.Medium,
-    color: "#666",
   },
   activeTabText: {
     fontFamily: Fonts.Bold,
@@ -1244,16 +1176,11 @@ const tabStyles = StyleSheet.create({
 
 const searchStyles = StyleSheet.create({
   searchCard: {
-    backgroundColor: "#FFFFFF",
     marginHorizontal: horizontalScale(12),
-    marginTop: verticalScale(8),
-    borderRadius: 10,
+    marginTop: verticalScale(10),
+    borderRadius: 4,
+    borderWidth: 1,
     padding: moderateScale(10),
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 2,
   },
   inputRow: {
     flexDirection: "row",
@@ -1263,26 +1190,21 @@ const searchStyles = StyleSheet.create({
     flex: 1.2,
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F5F5F7",
-    borderRadius: 8,
+    borderRadius: 3,
     borderWidth: 1,
-    borderColor: "#E0E0E0",
     height: verticalScale(40),
   },
   textInput: {
     flex: 1,
     paddingHorizontal: horizontalScale(8),
     fontSize: moderateScale(13),
-    color: "#333",
   },
   dateBtn: {
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F5F5F7",
-    borderRadius: 8,
+    borderRadius: 3,
     borderWidth: 1,
-    borderColor: "#E0E0E0",
     height: verticalScale(40),
     paddingHorizontal: horizontalScale(10),
     marginLeft: horizontalScale(8),
@@ -1290,22 +1212,20 @@ const searchStyles = StyleSheet.create({
   dateBtnText: {
     marginLeft: horizontalScale(6),
     fontSize: moderateScale(12),
-    color: "#333",
     flex: 1,
   },
   btnRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "flex-end",
-    marginTop: verticalScale(8),
+    marginTop: verticalScale(10),
   },
   submitBtn: {
     flexDirection: "row",
     alignItems: "center",
-    paddingVertical: verticalScale(6),
-    paddingHorizontal: horizontalScale(16),
-    borderRadius: 6,
-    marginRight: horizontalScale(8),
+    paddingVertical: verticalScale(7),
+    paddingHorizontal: horizontalScale(18),
+    borderRadius: 3,
   },
   submitBtnText: {
     color: "#fff",
@@ -1314,15 +1234,12 @@ const searchStyles = StyleSheet.create({
     marginLeft: horizontalScale(4),
   },
   clearBtn: {
-    paddingVertical: verticalScale(6),
-    paddingHorizontal: horizontalScale(14),
-    borderRadius: 6,
+    paddingVertical: verticalScale(7),
+    paddingHorizontal: horizontalScale(16),
+    borderRadius: 3,
     borderWidth: 1,
-    borderColor: "#CCC",
-    backgroundColor: "#FAFAFA",
   },
   clearBtnText: {
-    color: "#666",
     fontSize: moderateScale(13),
     fontFamily: Fonts.Medium,
   },
@@ -1331,26 +1248,23 @@ const searchStyles = StyleSheet.create({
 const statusStyles = StyleSheet.create({
   statusContainer: {
     flexDirection: "row",
-    paddingHorizontal: horizontalScale(12),
-    marginVertical: verticalScale(8),
+    marginHorizontal: horizontalScale(12),
+    marginVertical: verticalScale(10),
+    borderWidth: 1,
+    borderRadius: 4,
+    overflow: "hidden",
   },
   statusPill: {
-    paddingHorizontal: horizontalScale(14),
-    paddingVertical: verticalScale(5),
-    borderRadius: 20,
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#DDD",
-    marginRight: horizontalScale(8),
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: verticalScale(7),
   },
-  statusPillActive: {},
   statusPillText: {
     fontSize: moderateScale(12),
     fontFamily: Fonts.Medium,
-    color: "#555",
   },
   statusPillTextActive: {
-    color: "#FFFFFF",
     fontFamily: Fonts.Bold,
   },
 });
@@ -1359,37 +1273,28 @@ const cardStyles = StyleSheet.create({
   cardContainer: {
     marginHorizontal: horizontalScale(12),
     marginBottom: verticalScale(10),
-    borderRadius: 12,
+    borderRadius: 4,
     borderWidth: 1,
-    padding: moderateScale(12),
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1.5 },
-    shadowOpacity: 0.08,
-    shadowRadius: 3,
-    elevation: 2,
+    borderLeftWidth: 4,
+    overflow: "hidden",
   },
   headerRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    paddingHorizontal: moderateScale(12),
+    paddingVertical: verticalScale(8),
+    borderBottomWidth: 1,
   },
   badgeRow: {
     flexDirection: "row",
     alignItems: "center",
     flex: 1,
-  },
-  sNoCircle: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    backgroundColor: "#E3F2FD",
-    alignItems: "center",
-    justifyContent: "center",
+    marginRight: horizontalScale(8),
   },
   sNoText: {
-    fontSize: moderateScale(11),
+    fontSize: moderateScale(12),
     fontFamily: Fonts.Bold,
-    color: "#1976D2",
   },
   tourNoText: {
     fontSize: moderateScale(14),
@@ -1397,83 +1302,77 @@ const cardStyles = StyleSheet.create({
   },
   dateSubText: {
     fontSize: moderateScale(11),
-    color: "#888",
+    marginTop: 1,
   },
   statusBadge: {
-    paddingHorizontal: horizontalScale(10),
-    paddingVertical: verticalScale(3),
-    borderRadius: 12,
+    paddingHorizontal: horizontalScale(8),
+    paddingVertical: verticalScale(2),
+    borderRadius: 3,
     borderWidth: 1,
   },
   statusBadgeText: {
     fontSize: moderateScale(11),
     fontFamily: Fonts.Bold,
   },
-  divider: {
-    height: 1,
-    backgroundColor: "#F0F0F0",
-    marginVertical: verticalScale(8),
+  body: {
+    paddingHorizontal: moderateScale(12),
+    paddingTop: verticalScale(10),
+    paddingBottom: verticalScale(4),
   },
   infoRow: {
     flexDirection: "row",
     alignItems: "flex-start",
-    marginBottom: verticalScale(4),
+    marginBottom: verticalScale(6),
   },
   employeeNameText: {
     fontSize: moderateScale(13),
     fontFamily: Fonts.SemiBold,
-    color: "#222",
   },
   metaText: {
     fontSize: moderateScale(11),
-    color: "#666",
     marginTop: 2,
   },
   branchText: {
     fontSize: moderateScale(12),
-    color: "#444",
   },
   footerRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginTop: verticalScale(8),
-    paddingTop: verticalScale(8),
+    marginHorizontal: moderateScale(12),
+    marginTop: verticalScale(4),
+    paddingVertical: verticalScale(10),
     borderTopWidth: 1,
-    borderTopColor: "#F5F5F5",
   },
   amountContainer: {
     marginRight: horizontalScale(12),
   },
   amountLabel: {
     fontSize: moderateScale(10),
-    color: "#888",
   },
   amountValue: {
     fontSize: moderateScale(14),
     fontFamily: Fonts.Bold,
-    color: "#2E7D32",
   },
   agingBadge: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#FEF3C7",
     paddingHorizontal: horizontalScale(6),
     paddingVertical: verticalScale(2),
-    borderRadius: 6,
+    borderRadius: 3,
+    borderWidth: 1,
   },
   agingBadgeText: {
     fontSize: moderateScale(11),
-    color: "#D97706",
     marginLeft: 3,
     fontFamily: Fonts.Medium,
   },
   actionBtn: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: horizontalScale(12),
-    paddingVertical: verticalScale(6),
-    borderRadius: 6,
+    paddingHorizontal: horizontalScale(14),
+    paddingVertical: verticalScale(7),
+    borderRadius: 3,
   },
   actionBtnText: {
     color: "#fff",
@@ -1493,7 +1392,6 @@ const stateStyles = StyleSheet.create({
   loadingText: {
     marginTop: 10,
     fontSize: moderateScale(13),
-    color: "#666",
   },
   emptyContainer: {
     alignItems: "center",
@@ -1504,12 +1402,10 @@ const stateStyles = StyleSheet.create({
   emptyTitle: {
     fontSize: moderateScale(16),
     fontFamily: Fonts.Bold,
-    color: "#444",
     marginTop: verticalScale(12),
   },
   emptySubtitle: {
     fontSize: moderateScale(12),
-    color: "#888",
     textAlign: "center",
     marginTop: verticalScale(4),
   },
@@ -1522,16 +1418,16 @@ const modalStyles = StyleSheet.create({
     justifyContent: "flex-end",
   },
   modalContainer: {
-    backgroundColor: "#FFFFFF",
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    borderTopLeftRadius: 8,
+    borderTopRightRadius: 8,
+    borderWidth: 1,
     padding: moderateScale(16),
     maxHeight: "85%",
   },
   pickerModalContainer: {
-    backgroundColor: "#FFFFFF",
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    borderTopLeftRadius: 8,
+    borderTopRightRadius: 8,
+    borderWidth: 1,
     padding: moderateScale(16),
     height: "75%",
   },
@@ -1540,16 +1436,16 @@ const modalStyles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     marginBottom: verticalScale(12),
+    paddingBottom: 10,
+    borderBottomWidth: 1,
   },
   modalTitle: {
     fontSize: moderateScale(16),
     fontFamily: Fonts.Bold,
-    color: "#222",
   },
   filterLabel: {
     fontSize: moderateScale(13),
     fontFamily: Fonts.SemiBold,
-    color: "#444",
     marginTop: verticalScale(10),
     marginBottom: verticalScale(6),
   },
@@ -1561,32 +1457,22 @@ const modalStyles = StyleSheet.create({
   agingChip: {
     paddingHorizontal: horizontalScale(12),
     paddingVertical: verticalScale(6),
-    borderRadius: 16,
-    backgroundColor: "#F5F5F5",
+    borderRadius: 3,
     borderWidth: 1,
-    borderColor: "#DDD",
     marginBottom: 6,
     marginRight: 6,
   },
-  agingChipActive: {
-    backgroundColor: "#E3F2FD",
-    borderColor: "#1976D2",
-  },
   agingChipText: {
     fontSize: moderateScale(12),
-    color: "#555",
   },
   agingChipTextActive: {
-    color: "#1976D2",
     fontFamily: Fonts.Bold,
   },
   selectorBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F5F5F7",
     borderWidth: 1,
-    borderColor: "#E0E0E0",
-    borderRadius: 8,
+    borderRadius: 3,
     paddingHorizontal: horizontalScale(12),
     height: verticalScale(44),
   },
@@ -1594,7 +1480,6 @@ const modalStyles = StyleSheet.create({
     flex: 1,
     marginLeft: horizontalScale(8),
     fontSize: moderateScale(13),
-    color: "#333",
   },
   footerBtns: {
     flexDirection: "row",
@@ -1608,22 +1493,20 @@ const modalStyles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     height: verticalScale(44),
-    borderRadius: 8,
+    borderRadius: 3,
     borderWidth: 1,
-    borderColor: "#CCC",
     marginRight: horizontalScale(8),
   },
   resetBtnText: {
     fontSize: moderateScale(14),
     fontFamily: Fonts.SemiBold,
-    color: "#666",
   },
   applyBtn: {
     flex: 2,
     alignItems: "center",
     justifyContent: "center",
     height: verticalScale(44),
-    borderRadius: 8,
+    borderRadius: 3,
     marginLeft: horizontalScale(8),
   },
   applyBtnText: {
@@ -1634,10 +1517,8 @@ const modalStyles = StyleSheet.create({
   searchBox: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F5F5F7",
     borderWidth: 1,
-    borderColor: "#E0E0E0",
-    borderRadius: 8,
+    borderRadius: 3,
     paddingHorizontal: horizontalScale(10),
     height: verticalScale(40),
     marginBottom: verticalScale(10),
@@ -1646,16 +1527,13 @@ const modalStyles = StyleSheet.create({
     flex: 1,
     marginLeft: horizontalScale(6),
     fontSize: moderateScale(13),
-    color: "#333",
   },
   pickerItem: {
     paddingVertical: verticalScale(12),
     paddingHorizontal: horizontalScale(10),
     borderBottomWidth: 1,
-    borderBottomColor: "#F0F0F0",
   },
   pickerItemTitle: {
     fontSize: moderateScale(13),
-    color: "#222",
   },
 });

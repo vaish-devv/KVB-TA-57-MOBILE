@@ -204,11 +204,22 @@ const EditableRow = React.memo(
     styles,
     suffixText = null,
     prefixText = null,
+    containerStyle,
+    labelIcon = null,
+    isHighlighted = false,
   }) => {
     return (
-      <View style={styles.detailItemContainer}>
+      <View style={[styles.detailItemContainer, containerStyle]}>
         <View style={styles.labelRow}>
-          <Text allowFontScaling={false} style={styles.detailLabel}>
+          {labelIcon ? (
+            <MaterialIcons
+              name={labelIcon}
+              size={moderateScale(14)}
+              color={CustomColors.appThemeColor}
+              style={styles.fieldLabelIcon}
+            />
+          ) : null}
+          <Text allowFontScaling={false} style={styles.detailLabel} numberOfLines={1}>
             {label}
           </Text>
           {isRequired && (
@@ -223,6 +234,7 @@ const EditableRow = React.memo(
             style={[
               styles.inputBox,
               isDisabled ? styles.disabledInputBox : styles.editableInputBox,
+              !isDisabled && isHighlighted && styles.highlightedInputBox,
             ]}
             onPress={isDisabled ? undefined : onPressPicker}
             activeOpacity={0.7}
@@ -257,6 +269,7 @@ const EditableRow = React.memo(
             style={[
               styles.inputBox,
               isDisabled ? styles.disabledInputBox : styles.editableInputBox,
+              !isDisabled && isHighlighted && styles.highlightedInputBox,
             ]}
             onPress={isDisabled ? undefined : onPressDatePicker}
             activeOpacity={0.7}
@@ -283,6 +296,7 @@ const EditableRow = React.memo(
             style={[
               styles.inputBox,
               styles.editableInputBox,
+              isHighlighted && styles.highlightedInputBox,
               multiline && styles.multilineInputBox,
             ]}
           >
@@ -1388,125 +1402,178 @@ const AssociatedExpenseScreen = () => {
                     {/* CARD BODY */}
                     {isExpanded && (
                       <View style={styles.tripCardBody}>
-                        {/* Mode of Travel */}
-                        <EditableRow
-                          label="Mode of Travel"
-                          value={item.modeoftravel || 'ROAD'}
-                          isPicker={true}
-                          isDisabled={!isMaker}
-                          isRequired={true}
-                          placeholder="Select Mode of Travel"
-                          onPressPicker={() => openPicker('modeoftravel', index)}
-                          CustomColors={CustomColors}
-                          styles={styles}
-                        />
+                        <View style={styles.fieldGroupCard}>
+                          <View style={styles.fieldGroupHeader}>
+                            <View style={styles.fieldGroupIconWrap}>
+                              <MaterialIcons
+                                name="directions-car"
+                                size={moderateScale(17)}
+                                color={CustomColors.appThemeColor}
+                              />
+                            </View>
+                            <Text allowFontScaling={false} style={styles.fieldGroupTitle}>
+                              Vehicle & Route
+                            </Text>
+                          </View>
+                          <View style={styles.fieldPair}>
+                            <EditableRow
+                              label="Mode of Travel"
+                              value={item.modeoftravel || 'ROAD'}
+                              isPicker={true}
+                              isDisabled={!isMaker}
+                              isRequired={true}
+                              placeholder="Select Mode"
+                              onPressPicker={() => openPicker('modeoftravel', index)}
+                              CustomColors={CustomColors}
+                              styles={styles}
+                              containerStyle={styles.halfField}
+                              labelIcon="commute"
+                            />
+                            <EditableRow
+                              label="Subcategory"
+                              value={subcatLabel}
+                              isPicker={true}
+                              isDisabled={!isMaker}
+                              isRequired={true}
+                              placeholder="Select Subcategory"
+                              onPressPicker={() => openPicker('subcatogory', index)}
+                              CustomColors={CustomColors}
+                              styles={styles}
+                              containerStyle={styles.halfField}
+                              labelIcon="category"
+                            />
+                          </View>
+                          <View style={styles.fieldPair}>
+                            <EditableRow
+                              label="From Place"
+                              value={item.fromplace}
+                              onChangeText={(txt) => updateField(index, 'fromplace', txt)}
+                              isDisabled={!isMaker}
+                              isRequired={true}
+                              placeholder="Enter From"
+                              CustomColors={CustomColors}
+                              styles={styles}
+                              containerStyle={styles.halfField}
+                              labelIcon="trip-origin"
+                            />
+                            <EditableRow
+                              label="To Place"
+                              value={item.toplace}
+                              onChangeText={(txt) => updateField(index, 'toplace', txt)}
+                              isDisabled={!isMaker}
+                              isRequired={true}
+                              placeholder="Enter To"
+                              CustomColors={CustomColors}
+                              styles={styles}
+                              containerStyle={styles.halfField}
+                              labelIcon="place"
+                            />
+                          </View>
+                          <View style={styles.fieldPair}>
+                            <EditableRow
+                              label="Distance (KM)"
+                              value={item.distance}
+                              onChangeText={(txt) => {
+                                const clean = txt.replace(/[^0-9.]/g, '');
+                                updateField(index, 'distance', clean);
+                              }}
+                              keyboardType="numeric"
+                              isDisabled={!isMaker}
+                              isRequired={true}
+                              placeholder="Distance"
+                              suffixText="KM"
+                              CustomColors={CustomColors}
+                              styles={styles}
+                              containerStyle={styles.halfField}
+                              labelIcon="straighten"
+                            />
+                            <EditableRow
+                              label="Onward/Return"
+                              value={onwardLabel}
+                              isPicker={true}
+                              isDisabled={!isMaker}
+                              isRequired={true}
+                              placeholder="Select"
+                              onPressPicker={() => openPicker('onwardreturn', index)}
+                              CustomColors={CustomColors}
+                              styles={styles}
+                              containerStyle={styles.halfField}
+                              labelIcon="sync-alt"
+                            />
+                          </View>
+                        </View>
 
-                        {/* Subcategory */}
-                        <EditableRow
-                          label="Subcategory"
-                          value={subcatLabel}
-                          isPicker={true}
-                          isDisabled={!isMaker}
-                          isRequired={true}
-                          placeholder="Select Subcategory"
-                          onPressPicker={() => openPicker('subcatogory', index)}
-                          CustomColors={CustomColors}
-                          styles={styles}
-                        />
+                        <View style={styles.fieldGroupCard}>
+                          <View style={styles.fieldGroupHeader}>
+                            <View style={styles.fieldGroupIconWrap}>
+                              <MaterialIcons
+                                name="account-balance-wallet"
+                                size={moderateScale(17)}
+                                color={CustomColors.appThemeColor}
+                              />
+                            </View>
+                            <Text allowFontScaling={false} style={styles.fieldGroupTitle}>
+                              Claim Details
+                            </Text>
+                          </View>
+                          <View style={styles.fieldPair}>
+                            <EditableRow
+                              label="Eligible Amount"
+                              value={item.eligibleamount || '0'}
+                              prefixText="₹"
+                              isDisabled={true}
+                              CustomColors={CustomColors}
+                              styles={styles}
+                              containerStyle={styles.halfField}
+                              labelIcon="verified"
+                            />
+                            <EditableRow
+                              label="Claim Amount"
+                              value={item.claimedamount}
+                              prefixText="₹"
+                              onChangeText={(txt) => {
+                                const clean = txt.replace(/[^0-9.]/g, '');
+                                updateField(index, 'claimedamount', clean);
+                              }}
+                              keyboardType="numeric"
+                              isDisabled={!isMaker}
+                              isRequired={true}
+                              placeholder="Enter Amount"
+                              CustomColors={CustomColors}
+                              styles={styles}
+                              containerStyle={styles.halfField}
+                              labelIcon="payments"
+                              isHighlighted={true}
+                            />
+                          </View>
+                        </View>
 
-                        {/* From Place */}
-                        <EditableRow
-                          label="From Place"
-                          value={item.fromplace}
-                          onChangeText={(txt) => updateField(index, 'fromplace', txt)}
-                          isDisabled={!isMaker}
-                          isRequired={true}
-                          placeholder="Enter From Place"
-                          CustomColors={CustomColors}
-                          styles={styles}
-                        />
-
-                        {/* To Place */}
-                        <EditableRow
-                          label="To Place"
-                          value={item.toplace}
-                          onChangeText={(txt) => updateField(index, 'toplace', txt)}
-                          isDisabled={!isMaker}
-                          isRequired={true}
-                          placeholder="Enter To Place"
-                          CustomColors={CustomColors}
-                          styles={styles}
-                        />
-
-                        {/* Distance (KM) */}
-                        <EditableRow
-                          label="Distance (KM)"
-                          value={item.distance}
-                          onChangeText={(txt) => {
-                            const clean = txt.replace(/[^0-9.]/g, '');
-                            updateField(index, 'distance', clean);
-                          }}
-                          keyboardType="numeric"
-                          isDisabled={!isMaker}
-                          isRequired={true}
-                          placeholder="Enter Distance in KM"
-                          suffixText="KM"
-                          CustomColors={CustomColors}
-                          styles={styles}
-                        />
-
-                        {/* Onward / Return */}
-                        <EditableRow
-                          label="Onward/Return"
-                          value={onwardLabel}
-                          isPicker={true}
-                          isDisabled={!isMaker}
-                          isRequired={true}
-                          placeholder="Select Onward/Return"
-                          onPressPicker={() => openPicker('onwardreturn', index)}
-                          CustomColors={CustomColors}
-                          styles={styles}
-                        />
-
-                        {/* Eligible Amount (Readonly) */}
-                        <EditableRow
-                          label="Eligible Amount"
-                          value={item.eligibleamount || '0'}
-                          prefixText="₹"
-                          isDisabled={true}
-                          CustomColors={CustomColors}
-                          styles={styles}
-                        />
-
-                        {/* Claim Amount */}
-                        <EditableRow
-                          label="Claim Amount"
-                          value={item.claimedamount}
-                          prefixText="₹"
-                          onChangeText={(txt) => {
-                            const clean = txt.replace(/[^0-9.]/g, '');
-                            updateField(index, 'claimedamount', clean);
-                          }}
-                          keyboardType="numeric"
-                          isDisabled={!isMaker}
-                          isRequired={true}
-                          placeholder="Enter Claim Amount"
-                          CustomColors={CustomColors}
-                          styles={styles}
-                        />
-
-                        {/* Remarks */}
-                        <EditableRow
-                          label="Remarks"
-                          value={item.remarks}
-                          onChangeText={(txt) => updateField(index, 'remarks', txt)}
-                          multiline={true}
-                          isDisabled={!isMaker}
-                          isRequired={true}
-                          placeholder="Enter remarks or justification"
-                          CustomColors={CustomColors}
-                          styles={styles}
-                        />
+                        <View style={styles.fieldGroupCard}>
+                          <View style={styles.fieldGroupHeader}>
+                            <View style={styles.fieldGroupIconWrap}>
+                              <MaterialIcons
+                                name="notes"
+                                size={moderateScale(17)}
+                                color={CustomColors.appThemeColor}
+                              />
+                            </View>
+                            <Text allowFontScaling={false} style={styles.fieldGroupTitle}>
+                              Remarks
+                            </Text>
+                          </View>
+                          <EditableRow
+                            label="Remarks"
+                            value={item.remarks}
+                            onChangeText={(txt) => updateField(index, 'remarks', txt)}
+                            multiline={true}
+                            isDisabled={!isMaker}
+                            isRequired={true}
+                            placeholder="Enter remarks or justification"
+                            CustomColors={CustomColors}
+                            styles={styles}
+                            labelIcon="edit-note"
+                          />
+                        </View>
 
                         {/* GST No */}
                         {/* <EditableRow
@@ -1982,6 +2049,8 @@ const createScreenStyles = (CustomColors) =>
     tourHeaderLeft: {
       flexDirection: 'row',
       alignItems: 'center',
+      flex: 1,
+      minWidth: 0,
     },
     tourIconWrap: {
       width: moderateScale(32),
@@ -1996,6 +2065,7 @@ const createScreenStyles = (CustomColors) =>
       fontSize: moderateScale(16),
       fontFamily: Fonts.bold,
       color: CustomColors.textDark,
+      flexShrink: 1,
     },
     tourReqBadge: {
       backgroundColor: CustomColors.primaryLight,
@@ -2004,6 +2074,7 @@ const createScreenStyles = (CustomColors) =>
       borderRadius: moderateScale(12),
       borderWidth: 1,
       borderColor: CustomColors.borderLight,
+      marginLeft: horizontalScale(8),
     },
     tourReqBadgeText: {
       fontSize: moderateScale(12),
@@ -2059,17 +2130,21 @@ const createScreenStyles = (CustomColors) =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
+      gap: horizontalScale(8),
       marginBottom: verticalScale(12),
       paddingHorizontal: horizontalScale(2),
     },
     sectionHeaderTitleWrap: {
       flexDirection: 'row',
       alignItems: 'center',
+      flex: 1,
+      minWidth: 0,
     },
     sectionHeaderTitle: {
       fontSize: moderateScale(16),
       fontFamily: Fonts.bold,
       color: CustomColors.textDark,
+      flexShrink: 1,
     },
     countBadge: {
       backgroundColor: CustomColors.appThemeColor,
@@ -2087,6 +2162,7 @@ const createScreenStyles = (CustomColors) =>
       flexDirection: 'row',
       alignItems: 'center',
       backgroundColor: CustomColors.appThemeColor,
+      flexShrink: 0,
       paddingHorizontal: horizontalScale(12),
       paddingVertical: verticalScale(7),
       borderRadius: moderateScale(8),
@@ -2199,6 +2275,7 @@ const createScreenStyles = (CustomColors) =>
       fontFamily: Fonts.semiBold,
       color: CustomColors.textDark,
       flex: 1,
+      minWidth: 0,
     },
     tripCardAmountBadge: {
       backgroundColor: CustomColors.cardBackground,
@@ -2227,6 +2304,52 @@ const createScreenStyles = (CustomColors) =>
     },
     tripCardBody: {
       padding: moderateScale(14),
+    },
+    fieldPair: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      gap: horizontalScale(10),
+      marginBottom: verticalScale(10),
+    },
+    halfField: {
+      flex: 1,
+      minWidth: 0,
+      marginBottom: 0,
+    },
+    fieldGroupCard: {
+      backgroundColor: CustomColors.appScreenColor,
+      borderRadius: moderateScale(14),
+      borderWidth: 1,
+      borderColor: CustomColors.borderLight,
+      padding: moderateScale(12),
+      marginBottom: verticalScale(12),
+      elevation: 1,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 1 },
+      shadowOpacity: 0.04,
+      shadowRadius: 2,
+    },
+    fieldGroupHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginBottom: verticalScale(12),
+      paddingBottom: verticalScale(8),
+      borderBottomWidth: 1,
+      borderBottomColor: CustomColors.borderLight,
+    },
+    fieldGroupIconWrap: {
+      width: moderateScale(30),
+      height: moderateScale(30),
+      borderRadius: moderateScale(9),
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: CustomColors.primaryLight,
+      marginRight: horizontalScale(8),
+    },
+    fieldGroupTitle: {
+      color: CustomColors.textDark,
+      fontSize: moderateScale(14),
+      fontFamily: Fonts.semiBold,
     },
     cardSectionDivider: {
       flexDirection: 'row',
@@ -2270,10 +2393,14 @@ const createScreenStyles = (CustomColors) =>
       alignItems: 'center',
       marginBottom: verticalScale(6),
     },
+    fieldLabelIcon: {
+      marginRight: horizontalScale(4),
+    },
     detailLabel: {
       fontSize: moderateScale(13),
       fontFamily: Fonts.medium,
       color: CustomColors.textDark,
+      flexShrink: 1,
     },
     requiredAsterisk: {
       color: CustomColors.dangerRed || '#EF4444',
@@ -2292,6 +2419,11 @@ const createScreenStyles = (CustomColors) =>
     editableInputBox: {
       borderColor: CustomColors.borderLight || '#E2E8F0',
       backgroundColor: CustomColors.cardBackground || '#FFFFFF',
+    },
+    highlightedInputBox: {
+      borderColor: CustomColors.appThemeColor,
+      borderWidth: 1.5,
+      backgroundColor: CustomColors.primaryLight,
     },
     disabledInputBox: {
       borderColor: CustomColors.borderLight || '#E2E8F0',
